@@ -17,6 +17,7 @@ If someone's printer stopped working on a Mac, check whether the model is in the
 - [Fix “Stopped - 'Filter' failed” on Mac](https://macprinterdrivers.com/fix/filter-failed-mac-printer/)
 - [Fix “Generic PostScript Printer” and blank pages on Mac](https://macprinterdrivers.com/fix/generic-postscript-printer-blank-pages/)
 - [Printer stopped working after the macOS 27 Golden Gate update?](https://macprinterdrivers.com/fix/printer-not-working-after-macos-update/)
+- [Apple HP printer drivers on Mac: native fix for older HP printers](https://macprinterdrivers.com/fix/apple-hp-printer-drivers-mac/)
 
 ## Supported printers
 

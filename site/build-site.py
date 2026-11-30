@@ -113,19 +113,19 @@ INDEXED_BRANDS_EN_ONLY = {"Toshiba", "Fuji Xerox", "Panasonic", "Kodak", "Sony",
 INDEXED_MODELS = {
     "samsung/m2020-series", "samsung/scx-3400", "samsung/ml-1640", "samsung/ml-2240",
     "samsung/m267x-287x-series", "samsung/ml-1865", "samsung/ml-2010", "samsung/ml-2160",
-    "samsung/ml-2165", "samsung/clp-310",
+    "samsung/ml-2165", "samsung/clp-310", "samsung/scx-4623f", "samsung/scx-3200",
     "brother/hl-1210w-series", "brother/hl-2130-series", "brother/hl-2030-series",
     "brother/hl-2270dw-series", "brother/hl-l2310d-series", "brother/hl-1110-series",
-    "brother/hl-2240-series", "brother/dcp-7030", "brother/dcp-7055w", "brother/dcp-7065dn",
-    "brother/dcp-1610w-series", "brother/mfc-7460dn", "brother/dcp-l2510d-series",
+    "brother/hl-2240-series", "brother/hl-2240d-series", "brother/dcp-7030", "brother/dcp-7055w", "brother/dcp-7065dn",
+    "brother/dcp-1610w-series", "brother/mfc-7460dn", "brother/mfc-7360n", "brother/dcp-l2510d-series",
     "brother/dcp-l2520dw-series", "brother/hl-l2300d-series",
     "canon/pixma-g3010", "canon/pixma-mp250", "canon/mg2500-series", "canon/pixma-ip4300",
     "canon/pixma-ip4700", "canon/pixma-ip110", "canon/pixma-mx885", "canon/mp490-series",
-    "canon/pixma-ix6550", "canon/pixma-mg4250", "canon/mg3600-series", "canon/pixma-mp280",
+    "canon/mx490-series", "canon/pixma-ix6550", "canon/pixma-mg4250", "canon/mg3600-series", "canon/pixma-mp280",
     "canon/pixma-ip2700", "canon/pixma-ts3140",
     "hp/laserjet-1010", "hp/laserjet-1018", "hp/laserjet-1020", "hp/laserjet-p1005",
     "hp/laserjet-p1006", "hp/laserjet-pro-m12w", "hp/laserjet-pro-p1102",
-    "hp/laserjet-pro-p1102w", "hp/laserjet-pro-m1132s-mfp", "hp/laserjet-1022",
+    "hp/laserjet-pro-p1102w", "hp/laserjet-m1120-mfp", "hp/laserjet-pro-m1132s-mfp", "hp/laserjet-1022",
     "hp/laserjet-1320",
     "xerox/phaser-3020", "xerox/workcentre-3025", "xerox/workcentre-6015",
     "xerox/phaser-3140",
@@ -657,7 +657,12 @@ def brand_page(b, l):
     alts = alts_for(f"{slug(b)}/") if (indexed and b in INDEXED_BRANDS_ALL_LANGS) else None
     fix_note = ""
     if l == "en" and indexed:
-        extra = f' or <a href="{BASE}/fix/filter-failed-mac-printer/">fix “Filter” failed</a>' if b in ("Samsung", "Xerox", "Brother") else ""
+        if b == "HP":
+            extra = f' or <a href="{BASE}/fix/apple-hp-printer-drivers-mac/">Apple HP printer drivers guide</a>'
+        elif b in ("Samsung", "Xerox", "Brother"):
+            extra = f' or <a href="{BASE}/fix/filter-failed-mac-printer/">fix “Filter” failed</a>'
+        else:
+            extra = ""
         fix_note = f'<p class="note">See also: <a href="{BASE}/fix/rosetta-printer-driver-macos-27/">Rosetta vs. native drivers on macOS 27 Golden Gate</a>, <a href="{BASE}/fix/printer-not-working-after-macos-update/">post-update checklist</a>{extra}.</p>'
     body = f"""
 <p class="note"><a href="{pre}">{t["crumb_home"]}</a> › <a href="{pre}brands/">{t["crumb_brands"]}</a> › {e}</p>

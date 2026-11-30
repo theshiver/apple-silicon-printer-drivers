@@ -101,6 +101,7 @@ FIX_GUIDES = [
             ),
         ],
         "related": [
+            ("Apple HP printer drivers on Mac", "/fix/apple-hp-printer-drivers-mac/"),
             ("Mac printing blank pages or Generic PostScript", "/fix/generic-postscript-printer-blank-pages/"),
             ("Printer not working after macOS 27 update", "/fix/printer-not-working-after-macos-update/"),
             ("Reinstall Rosetta vs. native driver", "/fix/rosetta-printer-driver-macos-27/"),
@@ -245,6 +246,62 @@ FIX_GUIDES = [
         ],
         "brands": ["Brother", "Canon", "HP", "Epson", "Samsung"],
     },
+    {
+        "slug": "apple-hp-printer-drivers-mac",
+        "title": "Apple HP Printer Drivers for Mac (macOS 27 & Apple Silicon)",
+        "desc": "Apple removed HP Printer Drivers 5.1, HP Printer Assistant is Windows-only, and HP Easy Start drops older USB lasers. Install native arm64 drivers for 415 HP printers.",
+        "keywords": "apple hp printers, apple hp printer, apple printer drivers hp, download hp printer assistant for mac, hp printer drivers 5.1 macos, hp easy start macos 27, hp laserjet apple silicon",
+        "h1": "Apple HP printer drivers on Mac: native fix for older HP printers",
+        "lead": "Apple retired its standalone HP Printer Drivers 5.1 package, HP Printer Assistant is Windows-only, and HP Smart or HP Easy Start skip older USB LaserJet and DeskJet printers on macOS 27 Golden Gate. Here is how to get 415 HP models printing natively on Apple Silicon.",
+        "sections": [
+            (
+                "1. Why Apple's HP package and HP Printer Assistant fail on modern Macs",
+                "<p>Older macOS guides point to Apple's <strong>HP Printer Drivers v5.1</strong> download or <strong>HP Printer Assistant</strong>. "
+                "Apple no longer serves the 5.1 package through Software Update, and its Intel-only CUPS filters trigger "
+                "<em>“The printer software is not compatible with this device”</em> on macOS 27 Golden Gate.</p>"
+                "<p><strong>HP Printer Assistant</strong> is Windows-only. On macOS, HP moved to HP Easy Start and HP Smart, which require an HP account and drop many older USB-only LaserJet, DeskJet, and OfficeJet printers.</p>",
+            ),
+            (
+                "2. Check AirPrint first for Wi-Fi or Ethernet HP printers",
+                "<p>Most network-capable HP printers built after ~2012 work without any driver download:</p>"
+                "<ol class=\"steps\">"
+                "<li>Connect the HP printer to the same Wi-Fi or Ethernet network as your Mac.</li>"
+                "<li>Open <strong>System Settings → Printers &amp; Scanners</strong>, remove any broken HP queue, and click <strong>Add Printer…</strong>.</li>"
+                "<li>Select your HP printer and check <strong>Use: AirPrint</strong> or <strong>Secure AirPrint</strong>.</li>"
+                "</ol>"
+                "<p>If your printer is USB-only or predates AirPrint (such as the HP LaserJet 1010, 1018, 1020, 1022, 1320, P1005, P1006, Pro P1102, M1120 MFP, or older DeskJet/PhotoSmart models), use the native Apple Silicon driver package above.</p>",
+            ),
+            (
+                "3. Native arm64 HP drivers vs. HP Smart and AirPrint",
+                "<table><thead><tr><th>Option</th><th>Works for old USB HP lasers?</th><th>HP account required?</th><th>Native arm64 (no Rosetta)?</th></tr></thead>"
+                "<tbody><tr><td><strong>Native Apple Silicon package</strong></td><td>Yes (415 HP models)</td><td>No</td><td>Yes (Gutenprint + foo2zjs)</td></tr>"
+                "<tr><td>Built-in AirPrint</td><td>No (network AirPrint models only)</td><td>No</td><td>Yes</td></tr>"
+                "<tr><td>HP Smart / HP Easy Start</td><td>Many legacy models dropped</td><td>Yes (HP Smart)</td><td>Varies by model</td></tr></tbody></table>"
+                "<p>After running the signed <code>.pkg</code> installer, USB printers set up automatically. "
+                "For network HP printers or manual setup, choose <strong>Use: Select Software…</strong> and pick the entry for your model with <strong>“Apple Silicon”</strong> or <strong>“CUPS+Gutenprint”</strong> in its name.</p>",
+            ),
+        ],
+        "faq": [
+            (
+                "Can I download HP Printer Assistant for Mac?",
+                "No. HP Printer Assistant is a Windows application. On Mac, HP replaced it with HP Smart and HP Easy Start, which drop many older USB printers. Use AirPrint for newer network models or this native arm64 driver package for legacy HP models.",
+            ),
+            (
+                "Where can I download Apple's HP Printer Drivers 5.1 for macOS?",
+                "Apple retired the legacy 5.1 package, and its Intel binaries are blocked on macOS 27 Golden Gate anyway. This open-source signed installer provides native Apple Silicon drivers for 415 HP models without Rosetta.",
+            ),
+            (
+                "Does this support HP LaserJet 1018, 1020, P1005, P1006 and Pro P1102?",
+                "Yes. Those host-based LaserJets run on our native arm64 foo2zjs and foo2xqx filters. Models that lose firmware on power-off (1018, 1020, P1005, P1006) get automatic USB firmware upload from the bundled launchd hotplug helper.",
+            ),
+        ],
+        "related": [
+            ("Fix “Software for this printer isn't available”", "/fix/software-for-this-printer-isnt-available/"),
+            ("Mac printing blank pages or Generic PostScript", "/fix/generic-postscript-printer-blank-pages/"),
+            ("Printer not working after macOS 27 update", "/fix/printer-not-working-after-macos-update/"),
+        ],
+        "brands": ["HP", "Canon", "Brother", "Samsung", "Epson"],
+    },
 ]
 
 TIER1_SPECIFIC_NOTES = {
@@ -273,6 +330,14 @@ TIER1_SPECIFIC_NOTES = {
         "The Samsung CLP-310 is a color SPL laser printer. Unlike monochrome Samsung models, color jobs use the updated native rastertoqpdl filter chain "
         "(without the broken pstoqpdl wrapper that triggers “Filter” failed errors)."
     ),
+    "samsung/scx-4623f": (
+        "The Samsung SCX-4623F / SCX-4623FN multifunction monochrome laser speaks Samsung's SPL language and prints natively via arm64 SpliX (rastertoqpdl) on Apple Silicon. "
+        "Delete any leftover legacy Samsung queue that triggers “Filter” failed first. Printing only; for scanning use macOS Image Capture, VueScan, or SANE."
+    ),
+    "samsung/scx-3200": (
+        "The Samsung SCX-3200 / SCX-3205 compact multifunction SPL laser works over USB with native arm64 SpliX (rastertoqpdl), avoiding broken Intel Samsung/HP installers on macOS 27 Golden Gate. "
+        "Toner save and print density are under Printer Features; scanning is not included."
+    ),
     "brother/hl-1210w-series": (
         "The Brother HL-1210W / HL-1212W compact mono laser does not support AirPrint and relies on Brother's host-based protocol. "
         "Because Brother's legacy macOS driver needs Rosetta on macOS 27 Golden Gate, our native arm64 brlaser driver runs directly on Apple Silicon without Rosetta. "
@@ -285,6 +350,10 @@ TIER1_SPECIFIC_NOTES = {
     "brother/hl-2270dw-series": (
         "The Brother HL-2270DW supports automatic duplex printing over USB, Ethernet, or Wi-Fi, but predates AirPrint on most firmware revisions. "
         "Two-sided printing, toner save, and 600/1200 dpi options work natively via brlaser."
+    ),
+    "brother/hl-2240d-series": (
+        "The Brother HL-2240D is a USB-only automatic duplex monochrome laser without AirPrint. "
+        "Our native arm64 brlaser driver supports two-sided printing, toner save, and 600/1200 dpi on macOS 27 Golden Gate without Rosetta; delete any old Brother Intel queue showing “Software not compatible”."
     ),
     "brother/hl-l2310d-series": (
         "The Brother HL-L2310D is a USB duplex mono laser without AirPrint. "
@@ -301,6 +370,10 @@ TIER1_SPECIFIC_NOTES = {
     "brother/mfc-7460dn": (
         "The Brother MFC-7460DN supports USB and wired Ethernet with hardware duplex printing. "
         "For Ethernet queues, add the printer via System Settings → Printers & Scanners → Select Software… → “Brother MFC-7460DN - Apple Silicon”."
+    ),
+    "brother/mfc-7360n": (
+        "The Brother MFC-7360N multifunction monochrome laser supports USB and wired Ethernet but has no AirPrint. "
+        "USB sets up automatically; for Ethernet, add it under System Settings → Printers & Scanners → Select Software… → “Brother MFC-7360N - Apple Silicon”. Printing only (no scanner driver)."
     ),
     "brother/dcp-l2510d-series": (
         "The Brother DCP-L2510D is a USB duplex laser MFP. Native arm64 brlaser handles printing and two-sided jobs on macOS 27 Golden Gate without Rosetta; "
@@ -326,6 +399,10 @@ TIER1_SPECIFIC_NOTES = {
     "canon/pixma-ip4700": (
         "The Canon PIXMA iP4700 works natively over USB on macOS 27 Golden Gate via Gutenprint. "
         "Restart once after installing if Canon's Intel USB driver was previously present."
+    ),
+    "canon/mx490-series": (
+        "The Canon PIXMA MX490 / MX492 / MX495 all-in-one inkjet prints over USB or Wi-Fi via native arm64 Gutenprint. "
+        "If Canon's older Intel USB driver was ever installed on this Mac, restart once after installing so the blocking kernel extension is cleared. Printing only; use macOS Image Capture or VueScan for scanning."
     ),
     "hp/laserjet-1010": (
         "Unlike the 1018 and 1020, the HP LaserJet 1010 uses Gutenprint's PCL driver directly and does not require RAM firmware upload. "
@@ -355,6 +432,10 @@ TIER1_SPECIFIC_NOTES = {
     "hp/laserjet-pro-m12w": (
         "The HP LaserJet Pro M12w works over USB (auto-configured) or Wi-Fi (via Add Printer → Select Software… → “HP LaserJet Pro M12w - Apple Silicon”) "
         "using the native arm64 foo2zjs filter."
+    ),
+    "hp/laserjet-m1120-mfp": (
+        "The HP LaserJet M1120 MFP is a host-based monochrome multifunction laser driven natively by the arm64 foo2xqx filter without needing RAM firmware upload or HP Easy Start. "
+        "Remove any Generic PostScript queue (which prints blank pages) and pick “HP LaserJet M1120 MFP - Apple Silicon”. Printing only (no scanner driver)."
     ),
     "xerox/phaser-3020": (
         "The Xerox Phaser 3020 uses Samsung-derived SPL rather than PostScript, which is why Xerox's old Intel driver triggers “Software not compatible” or “Filter” failed on macOS 27. "
