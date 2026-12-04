@@ -359,6 +359,10 @@ fi
         plist = plistlib.loads((ROOT / "pkgroot/Library/LaunchDaemons/com.github.apple-silicon-printer-drivers.foo2-firmware.plist").read_bytes())
         matches = plist["LaunchEvents"]["com.apple.iokit.matching"]
         self.assertEqual(len(matches), 10)
+        # with any other key launchd starts the loader but never hands it the event, so nothing is sent
+        for name, match in matches.items():
+            self.assertIs(match.get("IOMatchLaunchStream"), True, name)
+            self.assertNotIn("IOMatchStream", match, name)
         self.assertEqual(matches["HP_LaserJet_1020"]["idVendor"], 0x03f0)
         self.assertEqual(matches["HP_LaserJet_1020"]["idProduct"], 0x2b17)
 
