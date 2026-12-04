@@ -8,6 +8,8 @@
 	<array>
 		<string>/Library/Printers/Gutenprint/libexec/foo2-firmware-loader</string>
 	</array>
+	<key>StandardErrorPath</key>
+	<string>/Library/Logs/foo2-firmware-loader.log</string>
 	<key>LaunchEvents</key>
 	<dict>
 		<key>com.apple.iokit.matching</key>

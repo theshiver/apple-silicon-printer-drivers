@@ -9,7 +9,7 @@ for f in /etc/cups/ppd/*.ppd; do
 done
 FW_PLIST=/Library/LaunchDaemons/com.github.apple-silicon-printer-drivers.foo2-firmware.plist
 launchctl bootout system "$FW_PLIST" >/dev/null 2>&1 || true
-rm -f "$FW_PLIST"
+rm -f "$FW_PLIST" /Library/Logs/foo2-firmware-loader.log
 rm -f /usr/local/bin/gutenprint-add
 rm -rf "/Applications/Print from iPhone & iPad.app"
 rm -rf /Library/Printers/Gutenprint /Library/Printers/PPDs/Contents/Resources/Gutenprint-*.ppd /Library/Printers/PPDs/Contents/Resources/Gutenprint-*.ppd.gz

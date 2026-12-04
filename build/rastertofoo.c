@@ -26,6 +26,7 @@
 #include <unistd.h>
 
 #define FIRMWARE_DIR "/Library/Printers/Gutenprint/share/foo2zjs/firmware/"
+#define LOADER_WAIT 45 /* seconds the hotplug loader gets to send the firmware */
 #define MAX_ARGS 64
 
 int foo2_main(int argc, char **argv);
@@ -42,17 +43,27 @@ static int firmware_running(void)
 }
 
 /*
- * These printers lose their firmware at power off. Asking the backend first means no daemon
- * and no root: the first job after power on sends it, like upstream's hotplug script does.
+ * These printers lose their firmware at power off. The hotplug loader sends it; a second copy
+ * sent while it is at it can leave the printer taking no data at all, so give it time first.
+ * Only if the printer still has none does the job send it itself.
  */
 static void load_firmware(const char *name)
 {
     char path[1024], buf[65536];
     const char *dir = getenv("FOO2_FIRMWARE_DIR");
+    const char *wait = getenv("FOO2_LOADER_WAIT");
     int state = firmware_running();
     size_t n;
     FILE *f;
 
+    if (state == 0) {
+        fprintf(stderr, "INFO: Waiting for the printer's firmware\n");
+        for (int i = wait ? atoi(wait) : LOADER_WAIT; state == 0 && i > 0; i--) {
+            sleep(1);
+            state = firmware_running();
+        }
+    }
+    /* -1 after waiting: the printer went away, which is what new firmware makes it do */
     if (state != 0) {
         fprintf(stderr, "DEBUG: rastertofoo: firmware state %d, nothing to send\n", state);
         return;

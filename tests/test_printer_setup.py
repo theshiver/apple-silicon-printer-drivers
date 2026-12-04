@@ -291,7 +291,7 @@ fi
         self.assertEqual(named["foo2-hp-laserjet-p1008"], "sihpP1006.dl")
         self.assertEqual(len(named), 10)
 
-    def run_filter_against_backend(self, device_ids):
+    def run_filter_against_backend(self, device_ids, loader_wait=None):
         """Run the P1006 filter with a fake USB backend on the CUPS side channel (fd 4).
         device_ids: what GET_DEVICE_ID answers, in order; the last one repeats."""
         ppd = PAYLOAD / "share/foo2zjs/ppd/foo2-hp-laserjet-p1006.ppd"
@@ -301,6 +301,8 @@ fi
                                  capture_output=True).stdout
             (d / "t.pdf").write_bytes(pdf)
             env = {**os.environ, "PPD": str(ppd), "FOO2_FIRMWARE_DIR": str(PAYLOAD / "share/foo2zjs/firmware") + "/"}
+            if loader_wait is not None:
+                env["FOO2_LOADER_WAIT"] = str(loader_wait)
             ras = subprocess.run(["/usr/libexec/cups/filter/cgpdftoraster", "1", "u", "t", "1", "PageSize=A4", str(d / "t.pdf")],
                                  env=env, capture_output=True).stdout
             (d / "t.ras").write_bytes(ras)
@@ -339,11 +341,18 @@ fi
 
     def test_foo2_sends_firmware_before_the_job_after_power_on(self):
         firmware = (PAYLOAD / "share/foo2zjs/firmware/sihpP1006.dl").read_bytes()
-        run, requests = self.run_filter_against_backend(["MFG:HP;MDL:P1006;", "MFG:HP;MDL:P1006;FWVER:20071220;"])
+        run, requests = self.run_filter_against_backend(["MFG:HP;MDL:P1006;", "MFG:HP;MDL:P1006;FWVER:20071220;"], loader_wait=0)
         self.assertEqual(run.returncode, 0, run.stderr)
         self.assertEqual(requests, [4, 4])  # ask, confirm
         self.assertTrue(run.stdout.startswith(firmware))
         self.assertTrue(run.stdout[len(firmware):].startswith(b"\033%-12345X@PJL JOB"))
+
+    def test_foo2_waits_for_the_loader_instead_of_sending_firmware_twice(self):
+        run, requests = self.run_filter_against_backend(
+            ["MFG:HP;MDL:P1006;", "MFG:HP;MDL:P1006;", "MFG:HP;MDL:P1006;FWVER:20071220;"])
+        self.assertEqual(run.returncode, 0, run.stderr)
+        self.assertEqual(requests, [4, 4, 4])
+        self.assertTrue(run.stdout.startswith(b"\033%-12345X@PJL JOB"))
 
     def test_foo2_firmware_loader_uploads_only_when_fwver_missing(self):
         import plistlib
@@ -357,7 +366,8 @@ fi
         fake_usb = self.bin / "fake-usb"
         self.script(fake_usb, f'''
 if [ "$#" -eq 0 ]; then
-  printf 'direct usb://Hewlett-Packard/HP%%20LaserJet%%201020?serial=ABC "HP LaserJet 1020" "HP LaserJet 1020" "MFG:Hewlett-Packard;MDL:HP LaserJet 1020;CMD:ACL;CLS:PRINTER;DES:HP LaserJet 1020;" ""\\n'
+  fw=; [ -f "{uploads}" ] && fw='FWVER:20050309;'
+  printf 'direct usb://Hewlett-Packard/HP%%20LaserJet%%201020?serial=ABC "HP LaserJet 1020" "HP LaserJet 1020" "MFG:Hewlett-Packard;MDL:HP LaserJet 1020;CMD:ACL;CLS:PRINTER;DES:HP LaserJet 1020;%s" ""\\n' "$fw"
   printf 'direct usb://Hewlett-Packard/HP%%20LaserJet%%20P1006?serial=DEF "HP LaserJet P1006" "HP LaserJet P1006" "MFG:Hewlett-Packard;MDL:HP LaserJet P1006;FWVER:20071220;" ""\\n'
   printf 'direct usb://Brother/HL-1210W?serial=GHI "Brother HL-1210W" "Brother HL-1210W" "MFG:Brother;MDL:HL-1210W;" ""\\n'
 else
@@ -365,12 +375,42 @@ else
 fi
 ''')
         env = {**os.environ, "FOO2_USB_BACKEND": str(fake_usb),
+               "FOO2_FIRMWARE_DIR": str(PAYLOAD / "share/foo2zjs/firmware") + "/", "FOO2_CHECK_SECONDS": "0"}
+        run = subprocess.run([str(PAYLOAD / "libexec/foo2-firmware-loader"), "--once"],
+                             env=env, capture_output=True, text=True, timeout=15)
+        self.assertEqual(run.returncode, 0, run.stderr)
+        self.assertIn("firmware is running", run.stderr)
+        lines = uploads.read_text().splitlines()
+        self.assertEqual(lines, [f'usb://Hewlett-Packard/HP%20LaserJet%201020?serial=ABC|{PAYLOAD / "share/foo2zjs/firmware/sihp1020.dl"}'])
+
+    def run_loader_against_silent_printer(self, upload):
+        """A 1018 that never reports FWVER; upload is what the backend does when sent the file."""
+        uploads = self.root / "uploads.log"
+        fake_usb = self.bin / "fake-usb"
+        self.script(fake_usb, f'''
+if [ "$#" -eq 0 ]; then
+  printf 'direct usb://Hewlett-Packard/HP%%20LaserJet%%201018?serial=ABC "HP LaserJet 1018" "HP LaserJet 1018" "MFG:Hewlett-Packard;MDL:HP LaserJet 1018;" ""\\n'
+else
+  echo sent >> "{uploads}"
+  {upload}
+fi
+''')
+        env = {**os.environ, "FOO2_USB_BACKEND": str(fake_usb), "FOO2_CHECK_SECONDS": "0", "FOO2_UPLOAD_TIMEOUT": "1",
                "FOO2_FIRMWARE_DIR": str(PAYLOAD / "share/foo2zjs/firmware") + "/"}
         run = subprocess.run([str(PAYLOAD / "libexec/foo2-firmware-loader"), "--once"],
                              env=env, capture_output=True, text=True, timeout=15)
         self.assertEqual(run.returncode, 0, run.stderr)
-        lines = uploads.read_text().splitlines()
-        self.assertEqual(lines, [f'usb://Hewlett-Packard/HP%20LaserJet%201020?serial=ABC|{PAYLOAD / "share/foo2zjs/firmware/sihp1020.dl"}'])
+        return run.stderr, uploads.read_text().splitlines()
+
+    def test_foo2_firmware_loader_retries_once_when_fwver_stays_missing(self):
+        log, uploads = self.run_loader_against_silent_printer("exit 0")
+        self.assertEqual(len(uploads), 2, log)
+        self.assertIn("giving up", log)
+
+    def test_foo2_firmware_loader_stops_a_stuck_upload(self):
+        log, uploads = self.run_loader_against_silent_printer("exec sleep 30")
+        self.assertEqual(len(uploads), 1, log)
+        self.assertIn("timed out", log)
 
     def test_extra_pcl_models_are_shipped_and_listed(self):
         xml = (PAYLOAD / "share/gutenprint/5.3/xml/printers/pcl.xml").read_text()
