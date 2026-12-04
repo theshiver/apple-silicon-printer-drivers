@@ -162,7 +162,7 @@
   ],
   [
    "Czy mój HP LaserJet 1018, 1020, P1005 lub P1006 działa?",
-   "Tak, od wersji 2.0.1. Te drukarki tracą firmware po wyłączeniu, więc sterownik wysyła je ponownie z pierwszym zadaniem po włączeniu. To zadanie trwa kilka sekund dłużej. Ten sterownik jest nowy: jeśli twój model nie drukuje, zgłoś to na GitHubie."
+   "Tak, od wersji 2.0.1. Te drukarki tracą firmware po wyłączeniu, więc sterownik wysyła je ponownie po włączeniu lub podłączeniu drukarki. Przed drukowaniem odczekaj około pół minuty; zadanie wysłane od razu może trwać nawet o około 45 sekund dłużej. Ten sterownik jest nowy: jeśli twój model nie drukuje, zgłoś to na GitHubie."
   ],
   [
    "Czy skaner w moim urządzeniu wielofunkcyjnym działa?",
@@ -359,7 +359,7 @@
    "Stworzono Print from iPhone & iPad do bezprzewodowego druku z iOS na drukarkach USB."
   ],
   [
-   "v2.0.1 – v2.0.7",
+   "v2.0.1 – v2.0.8",
    "86 laserów host-based",
    "Dodano foo2zjs + automatyczne wgrywanie firmware USB dla HP 1018/1020/P1005/P1006 i Brother DCP-8080DN."
   ],

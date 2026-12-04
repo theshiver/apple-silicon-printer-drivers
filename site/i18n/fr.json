@@ -162,7 +162,7 @@
   ],
   [
    "Ma HP LaserJet 1018, 1020, P1005 ou P1006 fonctionne-t-elle ?",
-   "Oui, depuis la version 2.0.1. Ces imprimantes perdent leur firmware à l’arrêt : le pilote le renvoie donc avec la première impression après la mise sous tension. Cette impression prend quelques secondes de plus. Ce pilote est nouveau : si votre modèle n’imprime pas, ouvrez un ticket sur GitHub."
+   "Oui, depuis la version 2.0.1. Ces imprimantes perdent leur firmware à l’arrêt : le pilote le renvoie donc à la mise sous tension ou au branchement. Attendez environ une demi-minute avant d’imprimer ; une impression lancée tout de suite peut prendre jusqu’à environ 45 secondes de plus. Ce pilote est nouveau : si votre modèle n’imprime pas, ouvrez un ticket sur GitHub."
   ],
   [
    "Le scanner de mon imprimante multifonction fonctionne-t-il ?",
@@ -359,7 +359,7 @@
    "Création de Print from iPhone & iPad pour imprimer depuis iOS sur une imprimante USB."
   ],
   [
-   "v2.0.1 – v2.0.7",
+   "v2.0.1 – v2.0.8",
    "86 lasers GDI",
    "Ajout de foo2zjs + chargeur firmware USB auto pour HP 1018/1020/P1005/P1006 et Brother DCP-8080DN."
   ],

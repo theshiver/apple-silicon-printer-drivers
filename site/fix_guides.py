@@ -181,7 +181,7 @@ FIX_GUIDES = [
             (
                 "3. Printing blank pages even with the right model?",
                 "<p><strong>Inkjet (Canon / Epson):</strong> run a physical nozzle check from the printer's own buttons first—a dried or empty black cartridge often leaves pages blank while color tests appear fine. Also check <strong>Printer Features → Color Model</strong> in the print dialog.</p>"
-                "<p><strong>HP LaserJet 1018 / 1020 / P1005 / P1006:</strong> these models lose their firmware when powered off. Version 2.0.1+ uploads firmware automatically on USB plug-in and before the first print job; wait 5–10 seconds after powering the printer on before printing.</p>",
+                "<p><strong>HP LaserJet 1018 / 1020 / P1005 / P1006:</strong> these models lose their firmware when powered off. Version 2.0.1+ uploads firmware automatically on USB plug-in and before the first print job; wait about 30 seconds after powering the printer on before printing.</p>",
             ),
         ],
         "faq": [

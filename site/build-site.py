@@ -377,7 +377,7 @@ def model_page(m, b, siblings, is_indexed=False):
     if foo2:
         notes.append(f"<p>The {esc} is a host-based printer that doesn't understand PCL or PostScript, so it uses the bundled native arm64 foo2zjs driver. {"Paper size and color mode are" if "*ColorModel CMYK" in FOO2_PPDS[mid] else "Paper size is"} in the print dialog. This driver is new and hasn't been tested on every model. If yours doesn't print, <a href=\"{REPO}/issues\">tell us</a> and we'll fix it.</p>")
     if mid in FIRMWARE_MODELS:
-        notes.append(f"<p>The {esc} loses its firmware when switched off. The driver sends it again with the first job after power on, so that job takes a few seconds longer.</p>")
+        notes.append(f"<p>The {esc} loses its firmware when switched off. The driver sends it again when the printer is switched on or plugged in. Wait about half a minute before printing; a job sent right away can take up to about 45 seconds longer.</p>")
     extra_notes = tier1_extra_notes(m, b, mid, path, BASE) if is_indexed else ""
     sib = " · ".join(f'<a href="{BASE}/{model_path(s)}/">{html.escape(s["name"])}</a>' for s in siblings)
     title = fit(f"{name} Driver for Mac (macOS 27, Apple Silicon) – Free", f"{name} Driver for Mac (macOS 27, Apple Silicon)",

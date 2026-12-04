@@ -162,7 +162,7 @@
   ],
   [
    "¿Funciona mi HP LaserJet 1018, 1020, P1005 o P1006?",
-   "Sí, desde la versión 2.0.1. Estas impresoras pierden su firmware al apagarse, así que el driver lo envía de nuevo con el primer trabajo tras encenderlas. Ese trabajo tarda unos segundos más. Este driver es nuevo: si tu modelo no imprime, abre una incidencia en GitHub."
+   "Sí, desde la versión 2.0.1. Estas impresoras pierden su firmware al apagarse, así que el driver lo envía de nuevo al encenderlas o conectarlas. Espera alrededor de medio minuto antes de imprimir; un trabajo enviado enseguida puede tardar hasta unos 45 segundos más. Este driver es nuevo: si tu modelo no imprime, abre una incidencia en GitHub."
   ],
   [
    "¿Funciona el escáner de mi multifunción?",
@@ -359,7 +359,7 @@
    "Se creó Print from iPhone & iPad para imprimir desde iOS en impresoras USB antiguas."
   ],
   [
-   "v2.0.1 – v2.0.7",
+   "v2.0.1 – v2.0.8",
    "86 láser host-based",
    "Se añadió foo2zjs + carga automática de firmware USB para HP 1018/1020/P1005/P1006 y Brother DCP-8080DN."
   ],

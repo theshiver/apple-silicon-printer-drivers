@@ -162,7 +162,7 @@
   ],
   [
    "Does my HP LaserJet 1018, 1020, P1005 or P1006 work?",
-   "Yes, since version 2.0.1. These printers lose their firmware when switched off, so the driver sends it again with the first job after power on. That job takes a few seconds longer. This driver is new, so if your model doesn't print, please open an issue on GitHub."
+   "Yes, since version 2.0.1. These printers lose their firmware when switched off, so the driver sends it again when the printer is switched on or plugged in. Wait about half a minute before printing; a job sent right away can take up to about 45 seconds longer. This driver is new, so if your model doesn't print, please open an issue on GitHub."
   ],
   [
    "Does the scanner on my all-in-one work?",
@@ -359,7 +359,7 @@
    "Built Print from iPhone & iPad so old USB printers work wirelessly from iOS."
   ],
   [
-   "v2.0.1 – v2.0.7",
+   "v2.0.1 – v2.0.8",
    "86 Host-Based Lasers",
    "Added foo2zjs + automatic USB firmware loader for HP 1018/1020/P1005/P1006 & Brother DCP-8080DN."
   ],

@@ -162,7 +162,7 @@
   ],
   [
    "Funktioniert mein HP LaserJet 1018, 1020, P1005 oder P1006?",
-   "Ja, seit Version 2.0.1. Diese Drucker verlieren beim Ausschalten ihre Firmware, deshalb sendet der Treiber sie mit dem ersten Auftrag nach dem Einschalten erneut. Dieser Auftrag dauert einige Sekunden länger. Der Treiber ist neu: Wenn dein Modell nicht druckt, eröffne bitte ein Issue auf GitHub."
+   "Ja, seit Version 2.0.1. Diese Drucker verlieren beim Ausschalten ihre Firmware, deshalb sendet der Treiber sie beim Einschalten oder Anschließen erneut. Warte vor dem Drucken etwa eine halbe Minute; ein sofort gesendeter Auftrag kann bis zu etwa 45 Sekunden länger dauern. Der Treiber ist neu: Wenn dein Modell nicht druckt, eröffne bitte ein Issue auf GitHub."
   ],
   [
    "Funktioniert der Scanner meines Multifunktionsgeräts?",
@@ -359,7 +359,7 @@
    "Print from iPhone & iPad entwickelt, damit alte USB-Drucker kabellos von iOS drucken."
   ],
   [
-   "v2.0.1 – v2.0.7",
+   "v2.0.1 – v2.0.8",
    "86 Host-Laserdrucker",
    "foo2zjs + automatischer USB-Firmware-Loader für HP 1018/1020/P1005/P1006 und Brother DCP-8080DN."
   ],

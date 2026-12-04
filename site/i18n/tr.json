@@ -162,7 +162,7 @@
   ],
   [
    "HP LaserJet 1018, 1020, P1005 veya P1006 modelim çalışır mı?",
-   "Evet, 2.0.1 sürümünden beri. Bu yazıcılar kapanınca yazılımlarını kaybeder, bu yüzden sürücü açılıştan sonraki ilk işle birlikte yazılımı yeniden gönderir. Bu iş birkaç saniye daha uzun sürer. Bu sürücü yeni: modeliniz yazdırmıyorsa GitHub'da bir issue açın."
+   "Evet, 2.0.1 sürümünden beri. Bu yazıcılar kapanınca yazılımlarını kaybeder, bu yüzden sürücü yazıcı açıldığında veya takıldığında yazılımı yeniden gönderir. Yazdırmadan önce yaklaşık yarım dakika bekleyin; hemen gönderilen bir iş yaklaşık 45 saniyeye kadar daha uzun sürebilir. Bu sürücü yeni: modeliniz yazdırmıyorsa GitHub'da bir issue açın."
   ],
   [
    "Çok işlevli cihazımın tarayıcısı çalışır mı?",
@@ -359,7 +359,7 @@
    "Eski USB yazıcıların iPhone ve iPad'den kablosuz yazdırması için AirPrint uygulaması eklendi."
   ],
   [
-   "v2.0.1 – v2.0.7",
+   "v2.0.1 – v2.0.8",
    "86 Host-Based Lazer",
    "HP 1018/1020/P1005/P1006 ve Brother DCP-8080DN için foo2zjs + otomatik USB firmware yükleyici eklendi."
   ],
