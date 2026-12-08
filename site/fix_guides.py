@@ -310,9 +310,19 @@ TIER1_SPECIFIC_NOTES = {
         "Over Wi-Fi on the M2020W, add the printer via System Settings → Printers & Scanners → Select Software… and pick the “Apple Silicon” entry; USB sets up automatically. "
         "If an older Samsung package left a broken queue with “Filter” failed, delete the old queue first."
     ),
+    "samsung/m2070-series": (
+        "Samsung Xpress M2070 / M2070W / M2070FW multifunction monochrome lasers speak Samsung's SPL protocol and print natively via arm64 SpliX (rastertoqpdl) on Apple Silicon. "
+        "USB sets up automatically; over Wi-Fi on the M2070W/M2070FW, add it via System Settings → Printers & Scanners → Select Software… → “Samsung M2070 Series - Apple Silicon”. "
+        "Printing only; for scanning use macOS Image Capture, VueScan, or SANE."
+    ),
     "samsung/scx-3400": (
         "The Samsung SCX-3400 / SCX-3405 multifunction laser prints natively via arm64 SpliX (rastertoqpdl) on Apple Silicon. "
         "Note that this package covers printing only; flatbed/ADF scanning requires Apple Image Capture, VueScan, or SANE."
+    ),
+    "samsung/scx-4300": (
+        "The Samsung SCX-4300 is a USB monochrome multifunction SPL laser without AirPrint. "
+        "Native arm64 SpliX (rastertoqpdl) restores printing on macOS 27 Golden Gate without Rosetta; delete any leftover Samsung Intel queue showing “Filter” failed first. "
+        "Printing only (scanning requires macOS Image Capture, VueScan, or SANE)."
     ),
     "samsung/ml-1640": (
         "The Samsung ML-1640 is a USB-only monochrome SPL laser without AirPrint. "
@@ -367,6 +377,11 @@ TIER1_SPECIFIC_NOTES = {
         "The Brother DCP-7030 is a USB multifunction monochrome laser. This package restores printing natively on Apple Silicon without Rosetta; "
         "for scanning, use macOS Image Capture or VueScan."
     ),
+    "brother/dcp-7040": (
+        "The Brother DCP-7040 is a USB multifunction monochrome laser with an automatic document feeder (ADF) that lacks AirPrint and PostScript. "
+        "Native arm64 brlaser restores printing on macOS 27 Golden Gate without Rosetta; delete any leftover Brother Intel queue first. "
+        "Printing only (for flatbed/ADF scanning use macOS Image Capture or VueScan)."
+    ),
     "brother/mfc-7460dn": (
         "The Brother MFC-7460DN supports USB and wired Ethernet with hardware duplex printing. "
         "For Ethernet queues, add the printer via System Settings → Printers & Scanners → Select Software… → “Brother MFC-7460DN - Apple Silicon”."
@@ -387,6 +402,16 @@ TIER1_SPECIFIC_NOTES = {
     "canon/pixma-mp250": (
         "The Canon PIXMA MP250 is a classic USB all-in-one inkjet whose official Canon driver stopped at Intel Macs. "
         "Restart once after installing if Canon's old driver was ever installed on this Mac, then print to the new “Apple Silicon” queue. Printing only (no scanner driver)."
+    ),
+    "canon/pixma-mp495": (
+        "The Canon PIXMA MP495 wireless all-in-one inkjet predates AirPrint and prints over USB or Wi-Fi via native arm64 Gutenprint. "
+        "USB sets up automatically (restart once if Canon's older Intel USB driver was ever installed); for Wi-Fi, add it via System Settings → Printers & Scanners → Select Software… → “Canon PIXMA MP495 - CUPS+Gutenprint”. "
+        "Printing only; use macOS Image Capture or VueScan for scanning."
+    ),
+    "canon/pixma-mg5150": (
+        "The Canon PIXMA MG5150 5-ink photo all-in-one supports automatic duplex and photo printing over USB via native arm64 Gutenprint without Rosetta. "
+        "If Canon's legacy Intel driver was previously installed, restart your Mac once after installing so the blocking USB kernel extension is moved aside. "
+        "Printing only (scanning is handled separately by macOS Image Capture or VueScan)."
     ),
     "canon/mg2500-series": (
         "The Canon PIXMA MG2500 series (MG2510, MG2520, MG2522, MG2540, MG2550) is USB-only and has no AirPrint. "
@@ -424,6 +449,10 @@ TIER1_SPECIFIC_NOTES = {
     "hp/laserjet-p1006": (
         "The HP LaserJet P1006 requires sihpP1006.dl firmware on power-on and does not support AirPrint or PCL. "
         "Our native arm64 foo2xqx driver checks device firmware status and uploads it automatically on the first job."
+    ),
+    "hp/laserjet-p1007": (
+        "The HP LaserJet P1007 is a host-based USB monochrome laser (regional variant of the P1005) that loses its firmware whenever powered off and does not support AirPrint or PostScript. "
+        "Our installer includes both the native arm64 foo2xqx filter and a launchd USB hotplug loader that uploads sihpP1005.dl firmware automatically—wait a few seconds after power-on before printing."
     ),
     "hp/laserjet-pro-p1102": (
         "The HP LaserJet Pro P1102 is a host-based printer whose official HP Easy Start driver often fails on macOS 27 Golden Gate. "
