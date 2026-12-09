@@ -19,6 +19,7 @@
 #include <errno.h>
 #include <fcntl.h>
 #include <signal.h>
+#include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -199,6 +200,84 @@ static int read_page(cups_raster_t *r, const cups_page_header2_t *h, unsigned ch
     return 0;
 }
 
+static int read_rgb_page(cups_raster_t *r, const cups_page_header2_t *h, unsigned char **planes, unsigned w, unsigned rows)
+{
+    size_t bpl = (w + 7) / 8;
+    unsigned char *line = malloc(h->cupsBytesPerLine);
+    unsigned x0 = (unsigned)(h->cupsImagingBBox[0] * h->HWResolution[0] / 72 + 0.5);
+    unsigned y0 = (unsigned)((h->cupsPageSize[1] - h->cupsImagingBBox[3]) * h->HWResolution[1] / 72 + 0.5);
+    unsigned cw = h->cupsWidth;
+    int16_t *err_cur = calloc((size_t)cw * 4, sizeof(int16_t));
+    int16_t *err_nxt = calloc((size_t)cw * 4, sizeof(int16_t));
+
+    if (!line || !err_cur || !err_nxt) {
+        free(line);
+        free(err_cur);
+        free(err_nxt);
+        return -1;
+    }
+    for (int p = 0; p < 4; p++)
+        memset(planes[p], 0, bpl * rows);
+    for (unsigned y = 0; y < h->cupsHeight; y++) {
+        if (cupsRasterReadPixels(r, line, h->cupsBytesPerLine) != h->cupsBytesPerLine) {
+            free(line);
+            free(err_cur);
+            free(err_nxt);
+            return -1;
+        }
+        if (y + y0 >= rows)
+            continue;
+        size_t row_off = (size_t)(y + y0) * bpl;
+        int rev = (int)(y & 1);
+        int dir = rev ? -1 : 1;
+        unsigned x = rev ? cw - 1 : 0;
+
+        memset(err_nxt, 0, (size_t)cw * 4 * sizeof(int16_t));
+        for (unsigned i = 0; i < cw; i++, x += (unsigned)dir) {
+            unsigned px = x + x0;
+            if (px >= w)
+                continue;
+            const unsigned char *rgb = line + (size_t)x * 3;
+            int c = 255 - rgb[0], m = 255 - rgb[1], yy = 255 - rgb[2];
+            int k = c < m ? (c < yy ? c : yy) : (m < yy ? m : yy);
+            int ch[4] = { c - k, m - k, yy - k, k };
+            size_t byte_idx = row_off + (px >> 3);
+            unsigned char mask = (unsigned char)(0x80 >> (px & 7));
+
+            for (int p = 0; p < 4; p++) {
+                int raw = ch[p];
+                if (raw == 0)
+                    continue;
+                if (raw == 255) {
+                    planes[p][byte_idx] |= mask;
+                    continue;
+                }
+                int val = raw + err_cur[(size_t)x * 4 + p];
+                int bit = val >= 128;
+                if (bit)
+                    planes[p][byte_idx] |= mask;
+                int e = val - (bit ? 255 : 0);
+                int nx = (int)x + dir;
+                int bx = (int)x - dir;
+                if (nx >= 0 && (unsigned)nx < cw) {
+                    err_cur[(size_t)nx * 4 + p] += (int16_t)((e * 7) / 16);
+                    err_nxt[(size_t)nx * 4 + p] += (int16_t)(e / 16);
+                }
+                err_nxt[(size_t)x * 4 + p] += (int16_t)((e * 5) / 16);
+                if (bx >= 0 && (unsigned)bx < cw)
+                    err_nxt[(size_t)bx * 4 + p] += (int16_t)((e * 3) / 16);
+            }
+        }
+        int16_t *tmp = err_cur;
+        err_cur = err_nxt;
+        err_nxt = tmp;
+    }
+    free(line);
+    free(err_cur);
+    free(err_nxt);
+    return 0;
+}
+
 int main(int argc, char **argv)
 {
     cups_raster_t *raster;
@@ -228,10 +307,13 @@ int main(int argc, char **argv)
     raster = cupsRasterOpen(input, CUPS_RASTER_READ);
 
     while (cupsRasterReadHeader2(raster, &h)) {
-        int color = h.cupsColorSpace == CUPS_CSPACE_CMYK;
+        int rgb = h.cupsColorSpace == CUPS_CSPACE_RGB || h.cupsColorSpace == CUPS_CSPACE_SRGB;
+        int color = rgb || h.cupsColorSpace == CUPS_CSPACE_CMYK;
         int n = color ? 4 : 1;
 
-        if (h.cupsBitsPerColor != 1 || (color && h.cupsColorOrder != CUPS_ORDER_BANDED) || !h.cupsWidth || !h.cupsHeight) {
+        if (!h.cupsWidth || !h.cupsHeight ||
+            (rgb ? (h.cupsBitsPerColor != 8 || h.cupsColorOrder != CUPS_ORDER_CHUNKED)
+                 : (h.cupsBitsPerColor != 1 || (color && h.cupsColorOrder != CUPS_ORDER_BANDED)))) {
             fprintf(stderr, "ERROR: rastertofoo: unexpected raster: %u bits, space %d, order %d\n",
                     h.cupsBitsPerColor, h.cupsColorSpace, h.cupsColorOrder);
             return 1;
@@ -258,7 +340,7 @@ int main(int argc, char **argv)
             out = fdopen(fd, "wb");
         }
         fprintf(stderr, "PAGE: %d %u\n", ++pages, h.NumCopies ? h.NumCopies : 1);
-        if (read_page(raster, &h, planes, n, w, rows)) {
+        if (rgb ? read_rgb_page(raster, &h, planes, w, rows) : read_page(raster, &h, planes, n, w, rows)) {
             fprintf(stderr, "ERROR: rastertofoo: raster ended early\n");
             return 1;
         }

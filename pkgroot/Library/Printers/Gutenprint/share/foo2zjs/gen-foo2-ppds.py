@@ -24,7 +24,7 @@ SKIP = {"Generic-OAKT_Printer", "Generic-ZjStream_Printer", "Minolta-magicolor_2
 BRANDS = {"KONICA MINOLTA": "Konica Minolta", "Fuji Xerox": "Fuji Xerox"}
 # Print dialog names for what cgpdftoraster needs; 1-bit like SpliX, banded for color.
 GRAY = "<</cupsColorSpace 3/cupsColorOrder 0/cupsBitsPerColor 1>>setpagedevice"
-CMYK = "<</cupsColorSpace 6/cupsColorOrder 1/cupsBitsPerColor 1>>setpagedevice"
+CMYK = "<</cupsColorSpace 1/cupsColorOrder 0/cupsBitsPerColor 8>>setpagedevice"
 
 stub = pathlib.Path(tempfile.mkdtemp())
 cap = stub / "cap"

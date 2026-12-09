@@ -89,7 +89,7 @@
 *OrderDependency: 10 AnySetup *ColorModel
 *DefaultColorModel: CMYK
 *ColorModel Gray/Grayscale: "<</cupsColorSpace 3/cupsColorOrder 0/cupsBitsPerColor 1>>setpagedevice"
-*ColorModel CMYK/Color: "<</cupsColorSpace 6/cupsColorOrder 1/cupsBitsPerColor 1>>setpagedevice"
+*ColorModel CMYK/Color: "<</cupsColorSpace 1/cupsColorOrder 0/cupsBitsPerColor 8>>setpagedevice"
 *CloseUI: *ColorModel
 *foo2GrayArgs Letter: "-r600x600 -g5100x6600 -p2 -m0 -n1 -d1 -s0 -u 75x100 -l 75x100 -D0"
 *foo2GrayArgs A4: "-r600x600 -g4960x7016 -p1 -m0 -n1 -d1 -s0 -u 75x100 -l 75x100 -D0"
