@@ -67,7 +67,7 @@ for p in "$W"/all/*.ppd; do
   # "Samsung ML-1640" -> splix-samsung-ml-1640, "HP Laser 10x Series" -> splix-hp-laser-10x
   ID=splix-$(printf '%s' "$NAME" | sed 's/ [Ss]eries$//' | tr 'A-Z' 'a-z' | tr -c 'a-z0-9\n' '-' | sed 's/--*/-/g; s/-$//')
   sed -e "s#^\*ShortNickName: .*#*ShortNickName: \"$NAME\"#" \
-      -e 's#^\(\*NickName: ".*\)"$#\1 - Apple Silicon"#' \
+      -e 's#^\(\*NickName: ".*\)"$#\1 - macprinterdrivers.com"#' \
       -e 's#\(\*cupsFilter: *"application/vnd.cups-raster [0-9]* \)rastertoqpdl"#\1/Library/Printers/Gutenprint/libexec/rastertoqpdl"#' \
       -e 's#^\*cupsFilter: *"application/vnd\.cups-postscript [0-9]* pstoqpdl"$#*cupsFilter: "application/vnd.cups-raster 0 /Library/Printers/Gutenprint/libexec/rastertoqpdl"#' \
       "$p" > "$OUT/share/splix/ppd/$ID.ppd"

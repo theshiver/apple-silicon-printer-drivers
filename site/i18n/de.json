@@ -51,7 +51,7 @@
  "symptoms": [
   [
    "„Die Druckersoftware ist nicht mit diesem Gerät kompatibel“",
-   "Der alte Treiber läuft nicht mehr. Installiere diesen Treiber und drucke über den neuen Eintrag, der auf „Apple Silicon“ endet."
+   "Der alte Treiber läuft nicht mehr. Installiere diesen Treiber und drucke über den neuen Eintrag, der auf „macprinterdrivers.com“ endet."
   ],
   [
    "„Für diesen Drucker ist keine Software verfügbar“",
@@ -59,7 +59,7 @@
   ],
   [
    "„Generic PostScript Printer“, leere Seiten oder fehlende Optionen",
-   "macOS hat einen allgemeinen Treiber gewählt. Installiere diesen Treiber, füge den Drucker neu hinzu und wähle dein Modell mit „Apple Silicon“ oder „CUPS+Gutenprint“ im Namen."
+   "macOS hat einen allgemeinen Treiber gewählt. Installiere diesen Treiber, füge den Drucker neu hinzu und wähle dein Modell mit „macprinterdrivers.com“ oder „CUPS+Gutenprint“ im Namen."
   ],
   [
    "„Gestoppt - 'Filter' fehlgeschlagen“ oder „'Data' failed“",
@@ -134,11 +134,11 @@
   ],
   [
    "Mein Drucker ist im WLAN, nicht per USB angeschlossen.",
-   "Installiere den Treiber, öffne dann Systemeinstellungen → Drucker & Scanner, klicke auf Hinzufügen, wähle deinen Drucker, wähle bei Verwenden „Software auswählen…“ und nimm dein Modell mit „Apple Silicon“ oder „CUPS+Gutenprint“ im Namen."
+   "Installiere den Treiber, öffne dann Systemeinstellungen → Drucker & Scanner, klicke auf Hinzufügen, wähle deinen Drucker, wähle bei Verwenden „Software auswählen…“ und nimm dein Modell mit „macprinterdrivers.com“ oder „CUPS+Gutenprint“ im Namen."
   ],
   [
    "Das Installationsprogramm hat meinen Drucker nicht hinzugefügt.",
-   "Installiere den Treiber, öffne dann Systemeinstellungen → Drucker & Scanner, klicke auf Hinzufügen, wähle deinen Drucker, wähle bei Verwenden „Software auswählen…“ und nimm dein Modell mit „Apple Silicon“ oder „CUPS+Gutenprint“ im Namen."
+   "Installiere den Treiber, öffne dann Systemeinstellungen → Drucker & Scanner, klicke auf Hinzufügen, wähle deinen Drucker, wähle bei Verwenden „Software auswählen…“ und nimm dein Modell mit „macprinterdrivers.com“ oder „CUPS+Gutenprint“ im Namen."
   ],
   [
    "Wo finde ich Druckqualität und Schwarzweiß?",
@@ -170,7 +170,7 @@
   ],
   [
    "Kann ich vom iPhone oder iPad drucken?",
-   "Ja. Öffne auf dem Mac Print from iPhone & iPad und schalte deinen Drucker ein. Dein Mac fügt ihm AirPrint hinzu, auch über USB, solange der Mac eingeschaltet bleibt."
+   "Ja. Öffne auf dem Mac Mac Printer Drivers AirPrint und schalte deinen Drucker ein. Dein Mac fügt ihm AirPrint hinzu, auch über USB, solange der Mac eingeschaltet bleibt."
   ],
   [
    "Ist das sicher? Meckert macOS?",
@@ -217,7 +217,7 @@
   ],
   [
    "Mein Drucker ist im WLAN oder wurde nicht automatisch eingerichtet.",
-   "Installiere den Treiber, öffne dann Systemeinstellungen → Drucker & Scanner, klicke auf Hinzufügen, wähle deinen Drucker, wähle bei Verwenden „Software auswählen…“ und nimm dein Modell mit „Apple Silicon“ oder „CUPS+Gutenprint“ im Namen."
+   "Installiere den Treiber, öffne dann Systemeinstellungen → Drucker & Scanner, klicke auf Hinzufügen, wähle deinen Drucker, wähle bei Verwenden „Software auswählen…“ und nimm dein Modell mit „macprinterdrivers.com“ oder „CUPS+Gutenprint“ im Namen."
   ]
  ],
  "brands_title": "Unterstützte Druckermarken: Mac-Druckertreiber für Apple Silicon",
@@ -232,23 +232,23 @@
  "trouble": [
   [
    "Nach der Installation steht immer noch „Die Druckersoftware ist nicht mit diesem Gerät kompatibel“.",
-   "Die Meldung gehört zum alten Druckereintrag, der noch den Intel-Treiber des Herstellers nutzt. Das Installationsprogramm legt daneben einen neuen Eintrag an, benannt nach dem Modell und endend auf „Apple Silicon“. Entferne in Systemeinstellungen → Drucker & Scanner den alten Eintrag (auswählen, auf − klicken) und drucke über den Eintrag mit „Apple Silicon“. Gibt es keinen solchen Eintrag, starte den Mac einmal neu, stecke den Drucker aus und wieder ein und lies die nächste Frage."
+   "Die Meldung gehört zum alten Druckereintrag, der noch den Intel-Treiber des Herstellers nutzt. Das Installationsprogramm legt daneben einen neuen Eintrag an, benannt nach dem Modell und endend auf „macprinterdrivers.com“. Entferne in Systemeinstellungen → Drucker & Scanner den alten Eintrag (auswählen, auf − klicken) und drucke über den Eintrag mit „macprinterdrivers.com“. Gibt es keinen solchen Eintrag, starte den Mac einmal neu, stecke den Drucker aus und wieder ein und lies die nächste Frage."
   ],
   [
    "Mein Drucker erscheint nicht in der Liste.",
-   "Suche zuerst auf der Startseite dein Modell: Wird es nicht unterstützt, erscheint auch kein Eintrag. Wird es unterstützt und per USB angeschlossen, starte den Mac einmal neu, stecke den Drucker aus und wieder ein und schließe ihn direkt an, nicht über einen Hub oder eine Dockingstation. Füge ihn dann unter Systemeinstellungen → Drucker & Scanner → Hinzufügen hinzu, mit Verwenden: „Software auswählen…“ und dem Eintrag deines Modells mit „Apple Silicon“ oder „CUPS+Gutenprint“ im Namen."
+   "Suche zuerst auf der Startseite dein Modell: Wird es nicht unterstützt, erscheint auch kein Eintrag. Wird es unterstützt und per USB angeschlossen, starte den Mac einmal neu, stecke den Drucker aus und wieder ein und schließe ihn direkt an, nicht über einen Hub oder eine Dockingstation. Füge ihn dann unter Systemeinstellungen → Drucker & Scanner → Hinzufügen hinzu, mit Verwenden: „Software auswählen…“ und dem Eintrag deines Modells mit „macprinterdrivers.com“ oder „CUPS+Gutenprint“ im Namen."
   ],
   [
    "„Für diesen Drucker ist keine Software von Apple verfügbar“.",
-   "macOS zeigt das, wenn du einen Drucker hinzufügst, für den es keinen Treiber hat. Installiere zuerst dieses Paket. Füge den Drucker dann unter Systemeinstellungen → Drucker & Scanner → Hinzufügen erneut hinzu, wähle Verwenden: „Software auswählen…“ und nimm den Eintrag deines Modells mit „Apple Silicon“ oder „CUPS+Gutenprint“ im Namen."
+   "macOS zeigt das, wenn du einen Drucker hinzufügst, für den es keinen Treiber hat. Installiere zuerst dieses Paket. Füge den Drucker dann unter Systemeinstellungen → Drucker & Scanner → Hinzufügen erneut hinzu, wähle Verwenden: „Software auswählen…“ und nimm den Eintrag deines Modells mit „macprinterdrivers.com“ oder „CUPS+Gutenprint“ im Namen."
   ],
   [
    "„Keine AirPrint-Drucker gefunden“, oder AirPrint wird nicht angeboten.",
-   "Ältere Drucker unterstützen kein AirPrint. Füge sie am Mac nach der Installation dieses Pakets mit Verwenden: „Software auswählen…“ und dem Eintrag deines Modells mit „Apple Silicon“ oder „CUPS+Gutenprint“ im Namen hinzu. Um vom iPhone oder iPad zu drucken, schalte den Drucker in Print from iPhone & iPad ein. Das fügt AirPrint über deinen Mac hinzu, auch über USB."
+   "Ältere Drucker unterstützen kein AirPrint. Füge sie am Mac nach der Installation dieses Pakets mit Verwenden: „Software auswählen…“ und dem Eintrag deines Modells mit „macprinterdrivers.com“ oder „CUPS+Gutenprint“ im Namen hinzu. Um vom iPhone oder iPad zu drucken, schalte den Drucker in Mac Printer Drivers AirPrint ein. Das fügt AirPrint über deinen Mac hinzu, auch über USB."
   ],
   [
    "Mein Drucker ist im WLAN oder per Ethernet verbunden.",
-   "Das Installationsprogramm richtet nur USB-Drucker selbst ein. Einen Netzwerkdrucker fügst du unter Systemeinstellungen → Drucker & Scanner → Hinzufügen hinzu, mit Verwenden: „Software auswählen…“ und dem Eintrag deines Modells mit „Apple Silicon“ oder „CUPS+Gutenprint“ im Namen. Erscheint der Drucker nicht, verbinde ihn mit demselben Netzwerk wie den Mac und schalte ihn aus und wieder ein."
+   "Das Installationsprogramm richtet nur USB-Drucker selbst ein. Einen Netzwerkdrucker fügst du unter Systemeinstellungen → Drucker & Scanner → Hinzufügen hinzu, mit Verwenden: „Software auswählen…“ und dem Eintrag deines Modells mit „macprinterdrivers.com“ oder „CUPS+Gutenprint“ im Namen. Erscheint der Drucker nicht, verbinde ihn mit demselben Netzwerk wie den Mac und schalte ihn aus und wieder ein."
   ],
   [
    "Hilft es, Rosetta neu zu installieren?",
@@ -273,7 +273,7 @@
  "iphone_how": "So druckst du vom iPhone oder iPad",
  "iphone_steps": [
   "Den kostenlosen Treiber auf dem Mac installieren",
-  "Print from iPhone & iPad öffnen und den Drucker einschalten",
+  "Mac Printer Drivers AirPrint öffnen und den Drucker einschalten",
   "Auf dem iPhone oder iPad auf Teilen und dann auf Drucken tippen"
  ],
  "iphone_need_h2": "Was du brauchst",
@@ -286,7 +286,7 @@
   ],
   [
    "Kann ich vom iPhone auf einem Drucker ohne AirPrint drucken?",
-   "Ja. Richte den Drucker an deinem Mac ein und schalte ihn in Print from iPhone & iPad ein. Dann erscheint er im Drucken-Menü deines iPhones."
+   "Ja. Richte den Drucker an deinem Mac ein und schalte ihn in Mac Printer Drivers AirPrint ein. Dann erscheint er im Drucken-Menü deines iPhones."
   ],
   [
    "Funktioniert es mit Druckern von HP, Canon, Brother und Epson?",
@@ -356,7 +356,7 @@
   [
    "v2.0.0",
    "USB zu AirPrint",
-   "Print from iPhone & iPad entwickelt, damit alte USB-Drucker kabellos von iOS drucken."
+   "Mac Printer Drivers AirPrint entwickelt, damit alte USB-Drucker kabellos von iOS drucken."
   ],
   [
    "v2.0.1 – v2.0.9",

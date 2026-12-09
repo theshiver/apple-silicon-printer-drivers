@@ -51,7 +51,7 @@
  "symptoms": [
   [
    "“El software de la impresora no es compatible con este dispositivo”",
-   "El driver antiguo ya no funciona. Instala este driver y luego imprime con la entrada nueva que termina en “Apple Silicon”."
+   "El driver antiguo ya no funciona. Instala este driver y luego imprime con la entrada nueva que termina en “macprinterdrivers.com”."
   ],
   [
    "“El software para esta impresora no está disponible”",
@@ -59,7 +59,7 @@
   ],
   [
    "“Generic PostScript Printer”, páginas en blanco u opciones que faltan",
-   "macOS ha elegido un driver genérico. Instala este driver, añade la impresora de nuevo y elige tu modelo con “Apple Silicon” o “CUPS+Gutenprint” en el nombre."
+   "macOS ha elegido un driver genérico. Instala este driver, añade la impresora de nuevo y elige tu modelo con “macprinterdrivers.com” o “CUPS+Gutenprint” en el nombre."
   ],
   [
    "“Detenido - Error de 'Filter'” o “'Data' failed”",
@@ -134,11 +134,11 @@
   ],
   [
    "Mi impresora está en Wi-Fi, no en USB.",
-   "Instala el driver, abre Ajustes del Sistema → Impresoras y escáneres, haz clic en Añadir, selecciona tu impresora, elige Usar: Seleccionar software… y escoge tu modelo con “Apple Silicon” o “CUPS+Gutenprint” en el nombre."
+   "Instala el driver, abre Ajustes del Sistema → Impresoras y escáneres, haz clic en Añadir, selecciona tu impresora, elige Usar: Seleccionar software… y escoge tu modelo con “macprinterdrivers.com” o “CUPS+Gutenprint” en el nombre."
   ],
   [
    "El instalador no añadió mi impresora.",
-   "Instala el driver, abre Ajustes del Sistema → Impresoras y escáneres, haz clic en Añadir, selecciona tu impresora, elige Usar: Seleccionar software… y escoge tu modelo con “Apple Silicon” o “CUPS+Gutenprint” en el nombre."
+   "Instala el driver, abre Ajustes del Sistema → Impresoras y escáneres, haz clic en Añadir, selecciona tu impresora, elige Usar: Seleccionar software… y escoge tu modelo con “macprinterdrivers.com” o “CUPS+Gutenprint” en el nombre."
   ],
   [
    "¿Dónde están la calidad de impresión y el blanco y negro?",
@@ -170,7 +170,7 @@
   ],
   [
    "¿Puedo imprimir desde mi iPhone o iPad?",
-   "Sí. Abre Print from iPhone & iPad en tu Mac y activa tu impresora. Tu Mac le añade AirPrint, incluso por USB, mientras el Mac siga encendido."
+   "Sí. Abre Mac Printer Drivers AirPrint en tu Mac y activa tu impresora. Tu Mac le añade AirPrint, incluso por USB, mientras el Mac siga encendido."
   ],
   [
    "¿Es seguro? ¿Se quejará macOS?",
@@ -217,7 +217,7 @@
   ],
   [
    "Mi impresora está en Wi-Fi o no se configuró sola.",
-   "Instala el driver, abre Ajustes del Sistema → Impresoras y escáneres, haz clic en Añadir, selecciona tu impresora, elige Usar: Seleccionar software… y escoge tu modelo con “Apple Silicon” o “CUPS+Gutenprint” en el nombre."
+   "Instala el driver, abre Ajustes del Sistema → Impresoras y escáneres, haz clic en Añadir, selecciona tu impresora, elige Usar: Seleccionar software… y escoge tu modelo con “macprinterdrivers.com” o “CUPS+Gutenprint” en el nombre."
   ]
  ],
  "brands_title": "Marcas de impresora compatibles: drivers para Mac con Apple Silicon",
@@ -232,23 +232,23 @@
  "trouble": [
   [
    "Después de instalar sigue diciendo “El software de la impresora no es compatible con este dispositivo”.",
-   "Ese mensaje es de la entrada antigua de la impresora, que aún usa el driver del fabricante solo para Intel. El instalador añade una entrada nueva a su lado, con el nombre del modelo y terminada en “Apple Silicon”. En Ajustes del Sistema → Impresoras y escáneres, elimina la entrada antigua (selecciónala y haz clic en −) y luego imprime con la de “Apple Silicon”. Si no existe esa entrada, reinicia el Mac una vez, desconecta y vuelve a conectar la impresora y mira la pregunta siguiente."
+   "Ese mensaje es de la entrada antigua de la impresora, que aún usa el driver del fabricante solo para Intel. El instalador añade una entrada nueva a su lado, con el nombre del modelo y terminada en “macprinterdrivers.com”. En Ajustes del Sistema → Impresoras y escáneres, elimina la entrada antigua (selecciónala y haz clic en −) y luego imprime con la de “macprinterdrivers.com”. Si no existe esa entrada, reinicia el Mac una vez, desconecta y vuelve a conectar la impresora y mira la pregunta siguiente."
   ],
   [
    "Mi impresora no aparece en la lista.",
-   "Primero busca tu modelo en la página de inicio: si no es compatible, no aparecerá ninguna entrada. Si es compatible y está conectada por USB, reinicia el Mac una vez, desconecta y vuelve a conectar la impresora, y conéctala directamente, sin hub ni base. Luego añádela en Ajustes del Sistema → Impresoras y escáneres → Añadir, con Usar: Seleccionar software… y la entrada de tu modelo con “Apple Silicon” o “CUPS+Gutenprint” en el nombre."
+   "Primero busca tu modelo en la página de inicio: si no es compatible, no aparecerá ninguna entrada. Si es compatible y está conectada por USB, reinicia el Mac una vez, desconecta y vuelve a conectar la impresora, y conéctala directamente, sin hub ni base. Luego añádela en Ajustes del Sistema → Impresoras y escáneres → Añadir, con Usar: Seleccionar software… y la entrada de tu modelo con “macprinterdrivers.com” o “CUPS+Gutenprint” en el nombre."
   ],
   [
    "“El software para esta impresora no está disponible en Apple”.",
-   "macOS muestra esto cuando añades una impresora para la que no tiene driver. Instala primero este paquete y luego vuelve a añadir la impresora en Ajustes del Sistema → Impresoras y escáneres → Añadir, elige Usar: Seleccionar software… y escoge la entrada de tu modelo con “Apple Silicon” o “CUPS+Gutenprint” en el nombre."
+   "macOS muestra esto cuando añades una impresora para la que no tiene driver. Instala primero este paquete y luego vuelve a añadir la impresora en Ajustes del Sistema → Impresoras y escáneres → Añadir, elige Usar: Seleccionar software… y escoge la entrada de tu modelo con “macprinterdrivers.com” o “CUPS+Gutenprint” en el nombre."
   ],
   [
    "“No se han encontrado impresoras AirPrint”, o no se ofrece AirPrint.",
-   "Las impresoras antiguas no son compatibles con AirPrint. En tu Mac, añádelas con Usar: Seleccionar software… y la entrada de tu modelo con “Apple Silicon” o “CUPS+Gutenprint” en el nombre, después de instalar este paquete. Para imprimir desde un iPhone o iPad, activa la impresora en Print from iPhone & iPad, que añade AirPrint a través de tu Mac, incluso por USB."
+   "Las impresoras antiguas no son compatibles con AirPrint. En tu Mac, añádelas con Usar: Seleccionar software… y la entrada de tu modelo con “macprinterdrivers.com” o “CUPS+Gutenprint” en el nombre, después de instalar este paquete. Para imprimir desde un iPhone o iPad, activa la impresora en Mac Printer Drivers AirPrint, que añade AirPrint a través de tu Mac, incluso por USB."
   ],
   [
    "Mi impresora está en Wi-Fi o Ethernet.",
-   "El instalador solo configura por sí mismo las impresoras USB. Para una impresora de red, añádela en Ajustes del Sistema → Impresoras y escáneres → Añadir con Usar: Seleccionar software… y la entrada de tu modelo con “Apple Silicon” o “CUPS+Gutenprint” en el nombre. Si la impresora no aparece, conéctala a la misma red que el Mac y apágala y enciéndela."
+   "El instalador solo configura por sí mismo las impresoras USB. Para una impresora de red, añádela en Ajustes del Sistema → Impresoras y escáneres → Añadir con Usar: Seleccionar software… y la entrada de tu modelo con “macprinterdrivers.com” o “CUPS+Gutenprint” en el nombre. Si la impresora no aparece, conéctala a la misma red que el Mac y apágala y enciéndela."
   ],
   [
    "¿Se arregla reinstalando Rosetta?",
@@ -273,7 +273,7 @@
  "iphone_how": "Cómo imprimir desde iPhone o iPad",
  "iphone_steps": [
   "Instala el driver gratis en tu Mac",
-  "Abre Print from iPhone & iPad y activa tu impresora",
+  "Abre Mac Printer Drivers AirPrint y activa tu impresora",
   "En tu iPhone o iPad, toca Compartir y luego Imprimir"
  ],
  "iphone_need_h2": "Qué necesitas",
@@ -286,7 +286,7 @@
   ],
   [
    "¿Puedo imprimir desde el iPhone en una impresora sin AirPrint?",
-   "Sí. Configura la impresora en tu Mac, actívala en Print from iPhone & iPad y aparecerá en el menú Imprimir de tu iPhone."
+   "Sí. Configura la impresora en tu Mac, actívala en Mac Printer Drivers AirPrint y aparecerá en el menú Imprimir de tu iPhone."
   ],
   [
    "¿Funciona con impresoras HP, Canon, Brother y Epson?",
@@ -356,7 +356,7 @@
   [
    "v2.0.0",
    "USB a AirPrint",
-   "Se creó Print from iPhone & iPad para imprimir desde iOS en impresoras USB antiguas."
+   "Se creó Mac Printer Drivers AirPrint para imprimir desde iOS en impresoras USB antiguas."
   ],
   [
    "v2.0.1 – v2.0.9",

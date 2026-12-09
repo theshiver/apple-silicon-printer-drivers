@@ -1,11 +1,11 @@
 #!/bin/sh
-# Builds dist/AppleSilicon-Printer-Drivers-<ver>.pkg from pkgroot + scripts.
+# Builds dist/Mac-Printer-Drivers-<ver>.pkg from pkgroot + scripts.
 # With Developer ID certificates in the keychain (and a notarytool profile named "notary")
 # the binaries and the package are signed, notarized and stapled; otherwise ad-hoc signed.
 set -e
-HERE="$(cd "$(dirname "$0")" && pwd)"; ROOT="$HERE/.."; VER=${1:-1.0.0}
-OUT="$ROOT/dist/AppleSilicon-Printer-Drivers-$VER.pkg"
-APP="$ROOT/pkgroot/Applications/Print from iPhone & iPad.app"
+HERE="$(cd "$(dirname "$0")" && pwd)"; ROOT="$HERE/.."; VER=${1:-2.1.0}
+OUT="$ROOT/dist/Mac-Printer-Drivers${VER:+-$VER}.pkg"
+APP="$ROOT/pkgroot/Applications/Mac Printer Drivers AirPrint.app"
 mkdir -p "$ROOT/pkgroot/Applications"; rm -rf "${APP:?}"
 "$HERE/build-airprint-app.sh" "$APP"
 xattr -cr "$ROOT/pkgroot" 2>/dev/null; find "$ROOT/pkgroot" -name "._*" -delete
@@ -28,7 +28,7 @@ fi
 TMP="$OUT.unsigned"
 WORK=$(mktemp -d)
 pkgbuild --root "$ROOT/pkgroot" --scripts "$ROOT/scripts" --install-location / \
-  --identifier com.github.apple-silicon-printer-drivers --version "$VER" "$WORK/component.pkg"
+  --identifier com.macprinterdrivers --version "$VER" "$WORK/component.pkg"
 # a product archive, because only those can show the closing screen in build/installer
 sed "s/@VER@/$VER/" "$HERE/installer/distribution.xml" > "$WORK/distribution.xml"
 productbuild --distribution "$WORK/distribution.xml" --resources "$HERE/installer" --package-path "$WORK" "$TMP"

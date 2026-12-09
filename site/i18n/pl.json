@@ -51,7 +51,7 @@
  "symptoms": [
   [
    "„Oprogramowanie drukarki nie jest zgodne z tym urządzeniem”",
-   "Stary sterownik już nie działa. Zainstaluj ten sterownik i drukuj na nowej pozycji z dopiskiem „Apple Silicon”."
+   "Stary sterownik już nie działa. Zainstaluj ten sterownik i drukuj na nowej pozycji z dopiskiem „macprinterdrivers.com”."
   ],
   [
    "„Oprogramowanie dla tej drukarki jest niedostępne”",
@@ -59,7 +59,7 @@
   ],
   [
    "„Generic PostScript Printer”, puste strony albo brak opcji",
-   "macOS wybrał sterownik ogólny. Zainstaluj ten sterownik, dodaj drukarkę ponownie i wybierz pozycję swojego modelu z „Apple Silicon” lub „CUPS+Gutenprint” w nazwie."
+   "macOS wybrał sterownik ogólny. Zainstaluj ten sterownik, dodaj drukarkę ponownie i wybierz pozycję swojego modelu z „macprinterdrivers.com” lub „CUPS+Gutenprint” w nazwie."
   ],
   [
    "„Zatrzymano - Błąd 'Filter'” lub „'Data' failed”",
@@ -134,11 +134,11 @@
   ],
   [
    "Moja drukarka jest w Wi-Fi, nie przez USB.",
-   "Zainstaluj sterownik, potem otwórz Ustawienia systemowe → Drukarki i skanery, kliknij Dodaj, wybierz swoją drukarkę, wybierz Użyj: Wybierz oprogramowanie… i wskaż swój model z „Apple Silicon” lub „CUPS+Gutenprint” w nazwie."
+   "Zainstaluj sterownik, potem otwórz Ustawienia systemowe → Drukarki i skanery, kliknij Dodaj, wybierz swoją drukarkę, wybierz Użyj: Wybierz oprogramowanie… i wskaż swój model z „macprinterdrivers.com” lub „CUPS+Gutenprint” w nazwie."
   ],
   [
    "Instalator nie dodał mojej drukarki.",
-   "Zainstaluj sterownik, potem otwórz Ustawienia systemowe → Drukarki i skanery, kliknij Dodaj, wybierz swoją drukarkę, wybierz Użyj: Wybierz oprogramowanie… i wskaż swój model z „Apple Silicon” lub „CUPS+Gutenprint” w nazwie."
+   "Zainstaluj sterownik, potem otwórz Ustawienia systemowe → Drukarki i skanery, kliknij Dodaj, wybierz swoją drukarkę, wybierz Użyj: Wybierz oprogramowanie… i wskaż swój model z „macprinterdrivers.com” lub „CUPS+Gutenprint” w nazwie."
   ],
   [
    "Gdzie jest jakość druku i czerń i biel?",
@@ -170,7 +170,7 @@
   ],
   [
    "Czy mogę drukować z iPhone'a lub iPada?",
-   "Tak. Otwórz na Macu Print from iPhone & iPad i włącz swoją drukarkę. Mac doda dla niej AirPrint, także przez USB, dopóki jest włączony."
+   "Tak. Otwórz na Macu Mac Printer Drivers AirPrint i włącz swoją drukarkę. Mac doda dla niej AirPrint, także przez USB, dopóki jest włączony."
   ],
   [
    "Czy to bezpieczne? Czy macOS będzie ostrzegać?",
@@ -217,7 +217,7 @@
   ],
   [
    "Moja drukarka jest w Wi-Fi albo nie dodała się automatycznie.",
-   "Zainstaluj sterownik, potem otwórz Ustawienia systemowe → Drukarki i skanery, kliknij Dodaj, wybierz swoją drukarkę, wybierz Użyj: Wybierz oprogramowanie… i wskaż swój model z „Apple Silicon” lub „CUPS+Gutenprint” w nazwie."
+   "Zainstaluj sterownik, potem otwórz Ustawienia systemowe → Drukarki i skanery, kliknij Dodaj, wybierz swoją drukarkę, wybierz Użyj: Wybierz oprogramowanie… i wskaż swój model z „macprinterdrivers.com” lub „CUPS+Gutenprint” w nazwie."
   ]
  ],
  "brands_title": "Obsługiwane marki drukarek — sterowniki drukarek Mac dla Apple Silicon",
@@ -232,23 +232,23 @@
  "trouble": [
   [
    "Po instalacji nadal pojawia się „Oprogramowanie drukarki nie jest zgodne z tym urządzeniem”.",
-   "Ten komunikat dotyczy starej pozycji drukarki, która nadal używa sterownika producenta tylko dla Intela. Instalator dodaje obok nową pozycję, nazwaną od modelu i z dopiskiem „Apple Silicon”. W Ustawienia systemowe → Drukarki i skanery usuń starą pozycję (zaznacz ją, kliknij −), potem drukuj na tej z dopiskiem „Apple Silicon”. Jeśli takiej pozycji nie ma, raz uruchom Maca ponownie, odłącz drukarkę i podłącz ją jeszcze raz, a potem zobacz następne pytanie."
+   "Ten komunikat dotyczy starej pozycji drukarki, która nadal używa sterownika producenta tylko dla Intela. Instalator dodaje obok nową pozycję, nazwaną od modelu i z dopiskiem „macprinterdrivers.com”. W Ustawienia systemowe → Drukarki i skanery usuń starą pozycję (zaznacz ją, kliknij −), potem drukuj na tej z dopiskiem „macprinterdrivers.com”. Jeśli takiej pozycji nie ma, raz uruchom Maca ponownie, odłącz drukarkę i podłącz ją jeszcze raz, a potem zobacz następne pytanie."
   ],
   [
    "Mojej drukarki nie ma na liście.",
-   "Najpierw wyszukaj swój model na stronie głównej: jeśli nie jest obsługiwany, żadna pozycja się nie pojawi. Jeśli jest obsługiwany i podłączony przez USB, raz uruchom Maca ponownie, odłącz drukarkę i podłącz ją jeszcze raz, i to bezpośrednio, a nie przez hub czy stację dokującą. Potem dodaj ją w Ustawienia systemowe → Drukarki i skanery → Dodaj, z opcją Użyj: Wybierz oprogramowanie… i pozycją swojego modelu z „Apple Silicon” lub „CUPS+Gutenprint” w nazwie."
+   "Najpierw wyszukaj swój model na stronie głównej: jeśli nie jest obsługiwany, żadna pozycja się nie pojawi. Jeśli jest obsługiwany i podłączony przez USB, raz uruchom Maca ponownie, odłącz drukarkę i podłącz ją jeszcze raz, i to bezpośrednio, a nie przez hub czy stację dokującą. Potem dodaj ją w Ustawienia systemowe → Drukarki i skanery → Dodaj, z opcją Użyj: Wybierz oprogramowanie… i pozycją swojego modelu z „macprinterdrivers.com” lub „CUPS+Gutenprint” w nazwie."
   ],
   [
    "„Oprogramowanie dla tej drukarki jest niedostępne w Apple”.",
-   "macOS pokazuje to, gdy dodajesz drukarkę, dla której nie ma sterownika. Najpierw zainstaluj ten pakiet, potem dodaj drukarkę jeszcze raz w Ustawienia systemowe → Drukarki i skanery → Dodaj, wybierz Użyj: Wybierz oprogramowanie… i wskaż pozycję swojego modelu z „Apple Silicon” lub „CUPS+Gutenprint” w nazwie."
+   "macOS pokazuje to, gdy dodajesz drukarkę, dla której nie ma sterownika. Najpierw zainstaluj ten pakiet, potem dodaj drukarkę jeszcze raz w Ustawienia systemowe → Drukarki i skanery → Dodaj, wybierz Użyj: Wybierz oprogramowanie… i wskaż pozycję swojego modelu z „macprinterdrivers.com” lub „CUPS+Gutenprint” w nazwie."
   ],
   [
    "„Nie znaleziono drukarek AirPrint” albo AirPrint nie jest oferowany.",
-   "Starsze drukarki nie obsługują AirPrint. Po zainstalowaniu tego pakietu dodaj je na Macu przez Użyj: Wybierz oprogramowanie… i pozycję swojego modelu z „Apple Silicon” lub „CUPS+Gutenprint” w nazwie. Aby drukować z iPhone'a lub iPada, włącz drukarkę w Print from iPhone & iPad, który dodaje AirPrint przez twojego Maca, nawet przez USB."
+   "Starsze drukarki nie obsługują AirPrint. Po zainstalowaniu tego pakietu dodaj je na Macu przez Użyj: Wybierz oprogramowanie… i pozycję swojego modelu z „macprinterdrivers.com” lub „CUPS+Gutenprint” w nazwie. Aby drukować z iPhone'a lub iPada, włącz drukarkę w Mac Printer Drivers AirPrint, który dodaje AirPrint przez twojego Maca, nawet przez USB."
   ],
   [
    "Moja drukarka jest w Wi-Fi lub w Ethernecie.",
-   "Instalator sam konfiguruje tylko drukarki USB. Drukarkę sieciową dodaj w Ustawienia systemowe → Drukarki i skanery → Dodaj, z opcją Użyj: Wybierz oprogramowanie… i pozycją swojego modelu z „Apple Silicon” lub „CUPS+Gutenprint” w nazwie. Jeśli drukarka się nie pojawia, podłącz ją do tej samej sieci co Mac i wyłącz ją, a potem włącz."
+   "Instalator sam konfiguruje tylko drukarki USB. Drukarkę sieciową dodaj w Ustawienia systemowe → Drukarki i skanery → Dodaj, z opcją Użyj: Wybierz oprogramowanie… i pozycją swojego modelu z „macprinterdrivers.com” lub „CUPS+Gutenprint” w nazwie. Jeśli drukarka się nie pojawia, podłącz ją do tej samej sieci co Mac i wyłącz ją, a potem włącz."
   ],
   [
    "Czy ponowna instalacja Rosetta to naprawi?",
@@ -273,7 +273,7 @@
  "iphone_how": "Jak drukować z iPhone'a lub iPada",
  "iphone_steps": [
   "Zainstaluj darmowy sterownik na Macu",
-  "Otwórz Print from iPhone & iPad i włącz swoją drukarkę",
+  "Otwórz Mac Printer Drivers AirPrint i włącz swoją drukarkę",
   "Na iPhonie lub iPadzie stuknij Udostępnij, potem Drukuj"
  ],
  "iphone_need_h2": "Czego potrzebujesz",
@@ -286,7 +286,7 @@
   ],
   [
    "Czy mogę drukować z iPhone'a na drukarce bez AirPrint?",
-   "Tak. Skonfiguruj drukarkę na Macu, włącz ją w Print from iPhone & iPad, a pojawi się w menu Drukuj na iPhonie."
+   "Tak. Skonfiguruj drukarkę na Macu, włącz ją w Mac Printer Drivers AirPrint, a pojawi się w menu Drukuj na iPhonie."
   ],
   [
    "Czy działa z drukarkami HP, Canon, Brother i Epson?",
@@ -356,7 +356,7 @@
   [
    "v2.0.0",
    "USB na AirPrint",
-   "Stworzono Print from iPhone & iPad do bezprzewodowego druku z iOS na drukarkach USB."
+   "Stworzono Mac Printer Drivers AirPrint do bezprzewodowego druku z iOS na drukarkach USB."
   ],
   [
    "v2.0.1 – v2.0.9",

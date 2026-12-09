@@ -41,7 +41,7 @@ FIX_GUIDES = [
         "faq": [
             (
                 "What if reinstalling Rosetta didn't fix my printer?",
-                "Remove the old printer entry in System Settings → Printers & Scanners, install the native Apple Silicon driver package above, restart once, and add the printer again, picking the entry for your model with “Apple Silicon” or “CUPS+Gutenprint” in its name.",
+                "Remove the old printer entry in System Settings → Printers & Scanners, install the native Apple Silicon driver package above, restart once, and add the printer again, picking the entry for your model with “macprinterdrivers.com” or “CUPS+Gutenprint” in its name.",
             ),
             (
                 "Does this driver work alongside Rosetta?",
@@ -86,7 +86,7 @@ FIX_GUIDES = [
                 "<ol class=\"steps\">"
                 "<li>Download and run the signed <code>.pkg</code> installer above.</li>"
                 "<li>If connected over <strong>USB</strong>, the installer sets up supported models automatically. If nothing appears, unplug and re-plug the USB cable (directly into the Mac, avoiding unpowered hubs).</li>"
-                "<li>For <strong>Wi-Fi / network</strong> printers or manual setup: click <strong>Add Printer…</strong>, select your printer, set <strong>Use: Select Software…</strong>, type your model number and pick the entry with <strong>“Apple Silicon”</strong> or <strong>“CUPS+Gutenprint”</strong> in its name, then click <strong>Add</strong>.</li>"
+                "<li>For <strong>Wi-Fi / network</strong> printers or manual setup: click <strong>Add Printer…</strong>, select your printer, set <strong>Use: Select Software…</strong>, type your model number and pick the entry with <strong>“macprinterdrivers.com”</strong> or <strong>“CUPS+Gutenprint”</strong> in its name, then click <strong>Add</strong>.</li>"
                 "</ol>",
             ),
         ],
@@ -135,7 +135,7 @@ FIX_GUIDES = [
                 "<ol class=\"steps\">"
                 "<li>Delete the failing printer queue in <strong>System Settings → Printers &amp; Scanners</strong>.</li>"
                 "<li>Install the native Apple Silicon driver package above (every filter—<code>rastertogutenprint.5.3</code>, <code>rastertobrlaser</code>, <code>rastertoqpdl</code> and <code>rastertofoo-*</code>—is compiled natively for <code>arm64</code> and signed).</li>"
-                "<li>Re-add the printer and make sure you pick the entry with <strong>“Apple Silicon”</strong> or <strong>“CUPS+Gutenprint”</strong> in its name, not the old manufacturer entry.</li>"
+                "<li>Re-add the printer and make sure you pick the entry with <strong>“macprinterdrivers.com”</strong> or <strong>“CUPS+Gutenprint”</strong> in its name, not the old manufacturer entry.</li>"
                 "</ol>",
             ),
         ],
@@ -146,7 +146,7 @@ FIX_GUIDES = [
             ),
             (
                 "I installed the package but the queue still says Filter failed.",
-                "Your queue is almost certainly still bound to the old manufacturer PPD. Remove that queue completely in Printers & Scanners and add it again, picking the entry for your model with “Apple Silicon” or “CUPS+Gutenprint” in its name.",
+                "Your queue is almost certainly still bound to the old manufacturer PPD. Remove that queue completely in Printers & Scanners and add it again, picking the entry for your model with “macprinterdrivers.com” or “CUPS+Gutenprint” in its name.",
             ),
         ],
         "related": [
@@ -175,7 +175,7 @@ FIX_GUIDES = [
                 "<li>Install the free native Apple Silicon driver package above.</li>"
                 "<li>Open <strong>System Settings → Printers &amp; Scanners</strong> and remove the <em>Generic PostScript</em> queue.</li>"
                 "<li>Click <strong>Add Printer…</strong>, select your printer, open the <strong>Use:</strong> dropdown and choose <strong>Select Software…</strong>.</li>"
-                "<li>Type your model number and pick the entry with <strong>“Apple Silicon”</strong> or <strong>“CUPS+Gutenprint”</strong> in its name (for example, <code>Canon MP250 series - CUPS+Gutenprint v5.3.5</code>).</li>"
+                "<li>Type your model number and pick the entry with <strong>“macprinterdrivers.com”</strong> or <strong>“CUPS+Gutenprint”</strong> in its name (for example, <code>Canon MP250 series - CUPS+Gutenprint v5.3.5</code>).</li>"
                 "</ol>",
             ),
             (
@@ -216,7 +216,7 @@ FIX_GUIDES = [
             ),
             (
                 "Step 2: Delete the old incompatible queue after installing",
-                "<p>Installing the package adds a new printer entry ending in <strong>“Apple Silicon”</strong>, but does not delete your old queue. "
+                "<p>Installing the package adds a new printer entry ending in <strong>“macprinterdrivers.com”</strong>, but does not delete your old queue. "
                 "If you print to the old entry, you will still see <em>“The printer software is not compatible with this device”</em>. Remove the old queue in <strong>Printers &amp; Scanners</strong> and print to the new one.</p>",
             ),
             (
@@ -225,7 +225,7 @@ FIX_GUIDES = [
                 "<li><strong>Canon USB printers:</strong> Canon's old driver leaves a kernel extension that blocks macOS USB printing. The installer moves it aside automatically, but you must <strong>restart your Mac once</strong>, then unplug and re-plug the USB cable.</li>"
                 "<li><strong>HP LaserJet 1018 / 1020 / P1005 / P1006:</strong> these host-based lasers require RAM firmware upload after power-on; our launchd hotplug helper and filter handle this automatically.</li>"
                 "<li><strong>USB hubs and docks:</strong> if macOS doesn't detect the printer at all, plug the USB cable directly into the Mac (or through a simple USB-C adapter) instead of an unpowered hub.</li>"
-                "<li><strong>Wi-Fi / Ethernet printers:</strong> the installer auto-configures USB printers only. For network printers, use <strong>Add Printer → Use: Select Software…</strong> and pick your model with <strong>“Apple Silicon”</strong> or <strong>“CUPS+Gutenprint”</strong> in its name.</li>"
+                "<li><strong>Wi-Fi / Ethernet printers:</strong> the installer auto-configures USB printers only. For network printers, use <strong>Add Printer → Use: Select Software…</strong> and pick your model with <strong>“macprinterdrivers.com”</strong> or <strong>“CUPS+Gutenprint”</strong> in its name.</li>"
                 "</ul>",
             ),
         ],
@@ -236,7 +236,7 @@ FIX_GUIDES = [
             ),
             (
                 "Can I also print from my iPhone or iPad to a USB printer?",
-                "Yes. The installer includes the Print from iPhone & iPad app, which shares any printer set up on your Mac over AirPrint while the Mac stays awake.",
+                "Yes. The installer includes the Mac Printer Drivers AirPrint app, which shares any printer set up on your Mac over AirPrint while the Mac stays awake.",
             ),
         ],
         "related": [
@@ -278,7 +278,7 @@ FIX_GUIDES = [
                 "<tr><td>Built-in AirPrint</td><td>No (network AirPrint models only)</td><td>No</td><td>Yes</td></tr>"
                 "<tr><td>HP Smart / HP Easy Start</td><td>Many legacy models dropped</td><td>Yes (HP Smart)</td><td>Varies by model</td></tr></tbody></table>"
                 "<p>After running the signed <code>.pkg</code> installer, USB printers set up automatically. "
-                "For network HP printers or manual setup, choose <strong>Use: Select Software…</strong> and pick the entry for your model with <strong>“Apple Silicon”</strong> or <strong>“CUPS+Gutenprint”</strong> in its name.</p>",
+                "For network HP printers or manual setup, choose <strong>Use: Select Software…</strong> and pick the entry for your model with <strong>“macprinterdrivers.com”</strong> or <strong>“CUPS+Gutenprint”</strong> in its name.</p>",
             ),
         ],
         "faq": [
@@ -307,12 +307,12 @@ FIX_GUIDES = [
 TIER1_SPECIFIC_NOTES = {
     "samsung/m2020-series": (
         "Samsung Xpress M2020 / M2020W / M2022 monochrome lasers use Samsung's SPL printer language rather than PostScript or PCL. "
-        "Over Wi-Fi on the M2020W, add the printer via System Settings → Printers & Scanners → Select Software… and pick the “Apple Silicon” entry; USB sets up automatically. "
+        "Over Wi-Fi on the M2020W, add the printer via System Settings → Printers & Scanners → Select Software… and pick the “macprinterdrivers.com” entry; USB sets up automatically. "
         "If an older Samsung package left a broken queue with “Filter” failed, delete the old queue first."
     ),
     "samsung/m2070-series": (
         "Samsung Xpress M2070 / M2070W / M2070FW multifunction monochrome lasers speak Samsung's SPL protocol and print natively via arm64 SpliX (rastertoqpdl) on Apple Silicon. "
-        "USB sets up automatically; over Wi-Fi on the M2070W/M2070FW, add it via System Settings → Printers & Scanners → Select Software… → “Samsung M2070 Series - Apple Silicon”. "
+        "USB sets up automatically; over Wi-Fi on the M2070W/M2070FW, add it via System Settings → Printers & Scanners → Select Software… → “Samsung M2070 Series - macprinterdrivers.com”. "
         "Printing only; for scanning use macOS Image Capture, VueScan, or SANE."
     ),
     "samsung/scx-3400": (
@@ -326,7 +326,7 @@ TIER1_SPECIFIC_NOTES = {
     ),
     "samsung/ml-1640": (
         "The Samsung ML-1640 is a USB-only monochrome SPL laser without AirPrint. "
-        "Once installed, connect it directly to your Mac (avoiding unpowered hubs) and select the new “Apple Silicon” queue instead of any leftover Samsung Intel queue."
+        "Once installed, connect it directly to your Mac (avoiding unpowered hubs) and select the new “macprinterdrivers.com” queue instead of any leftover Samsung Intel queue."
     ),
     "samsung/ml-2160": (
         "The Samsung ML-2160 / ML-2165 series speaks SPL and was left behind when Samsung's macOS support shifted to HP. "
@@ -334,7 +334,7 @@ TIER1_SPECIFIC_NOTES = {
     ),
     "samsung/ml-2165": (
         "The Samsung ML-2165 / ML-2165W uses the SPL protocol rather than PostScript. "
-        "For the wireless ML-2165W, connect it to your Wi-Fi first, then add it manually with Use: Select Software… → Samsung ML-2165 - Apple Silicon."
+        "For the wireless ML-2165W, connect it to your Wi-Fi first, then add it manually with Use: Select Software… → Samsung ML-2165 - macprinterdrivers.com."
     ),
     "samsung/clp-310": (
         "The Samsung CLP-310 is a color SPL laser printer. Unlike monochrome Samsung models, color jobs use the updated native rastertoqpdl filter chain "
@@ -351,7 +351,7 @@ TIER1_SPECIFIC_NOTES = {
     "brother/hl-1210w-series": (
         "The Brother HL-1210W / HL-1212W compact mono laser does not support AirPrint and relies on Brother's host-based protocol. "
         "Because Brother's legacy macOS driver needs Rosetta on macOS 27 Golden Gate, our native arm64 brlaser driver runs directly on Apple Silicon without Rosetta. "
-        "Over Wi-Fi, add it manually under Select Software… and pick “Brother HL-1210W series - Apple Silicon”."
+        "Over Wi-Fi, add it manually under Select Software… and pick “Brother HL-1210W series - macprinterdrivers.com”."
     ),
     "brother/hl-2130-series": (
         "The Brother HL-2130 is a USB-only monochrome laser that lacks AirPrint and PostScript. "
@@ -384,11 +384,11 @@ TIER1_SPECIFIC_NOTES = {
     ),
     "brother/mfc-7460dn": (
         "The Brother MFC-7460DN supports USB and wired Ethernet with hardware duplex printing. "
-        "For Ethernet queues, add the printer via System Settings → Printers & Scanners → Select Software… → “Brother MFC-7460DN - Apple Silicon”."
+        "For Ethernet queues, add the printer via System Settings → Printers & Scanners → Select Software… → “Brother MFC-7460DN - macprinterdrivers.com”."
     ),
     "brother/mfc-7360n": (
         "The Brother MFC-7360N multifunction monochrome laser supports USB and wired Ethernet but has no AirPrint. "
-        "USB sets up automatically; for Ethernet, add it under System Settings → Printers & Scanners → Select Software… → “Brother MFC-7360N - Apple Silicon”. Printing only (no scanner driver)."
+        "USB sets up automatically; for Ethernet, add it under System Settings → Printers & Scanners → Select Software… → “Brother MFC-7360N - macprinterdrivers.com”. Printing only (no scanner driver)."
     ),
     "brother/dcp-l2510d-series": (
         "The Brother DCP-L2510D is a USB duplex laser MFP. Native arm64 brlaser handles printing and two-sided jobs on macOS 27 Golden Gate without Rosetta; "
@@ -401,7 +401,7 @@ TIER1_SPECIFIC_NOTES = {
     ),
     "canon/pixma-mp250": (
         "The Canon PIXMA MP250 is a classic USB all-in-one inkjet whose official Canon driver stopped at Intel Macs. "
-        "Restart once after installing if Canon's old driver was ever installed on this Mac, then print to the new “Apple Silicon” queue. Printing only (no scanner driver)."
+        "Restart once after installing if Canon's old driver was ever installed on this Mac, then print to the new “macprinterdrivers.com” queue. Printing only (no scanner driver)."
     ),
     "canon/pixma-mp495": (
         "The Canon PIXMA MP495 wireless all-in-one inkjet predates AirPrint and prints over USB or Wi-Fi via native arm64 Gutenprint. "
@@ -459,12 +459,12 @@ TIER1_SPECIFIC_NOTES = {
         "Our native arm64 foo2zjs driver sets it up over USB without Rosetta or HP Smart."
     ),
     "hp/laserjet-pro-m12w": (
-        "The HP LaserJet Pro M12w works over USB (auto-configured) or Wi-Fi (via Add Printer → Select Software… → “HP LaserJet Pro M12w - Apple Silicon”) "
+        "The HP LaserJet Pro M12w works over USB (auto-configured) or Wi-Fi (via Add Printer → Select Software… → “HP LaserJet Pro M12w - macprinterdrivers.com”) "
         "using the native arm64 foo2zjs filter."
     ),
     "hp/laserjet-m1120-mfp": (
         "The HP LaserJet M1120 MFP is a host-based monochrome multifunction laser driven natively by the arm64 foo2xqx filter without needing RAM firmware upload or HP Easy Start. "
-        "Remove any Generic PostScript queue (which prints blank pages) and pick “HP LaserJet M1120 MFP - Apple Silicon”. Printing only (no scanner driver)."
+        "Remove any Generic PostScript queue (which prints blank pages) and pick “HP LaserJet M1120 MFP - macprinterdrivers.com”. Printing only (no scanner driver)."
     ),
     "xerox/phaser-3020": (
         "The Xerox Phaser 3020 uses Samsung-derived SPL rather than PostScript, which is why Xerox's old Intel driver triggers “Software not compatible” or “Filter” failed on macOS 27. "

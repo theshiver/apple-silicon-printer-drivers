@@ -1,0 +1,113 @@
+printer-more-info="https://s-jvh1hw049q-cancetin.local.:8631/"
+printer-supply-info-uri="https://s-jvh1hw049q-cancetin.local.:8631/supplies"
+printer-uri="ipp://s-jvh1hw049q-cancetin.local.:8631/ipp/print","ipps://s-jvh1hw049q-cancetin.local.:8631/ipp/print"
+Accepted connection from 172.20.10.1
+172.20.10.1 Starting HTTPS session.
+172.20.10.1 Connection now encrypted.
+172.20.10.1 POST /ipp/print
+172.20.10.1 Get-Printer-Attributes successful-ok
+172.20.10.1 OK
+172.20.10.1 POST /ipp/print
+172.20.10.1 Get-Printer-Attributes successful-ok
+172.20.10.1 OK
+172.20.10.1 POST /ipp/print
+172.20.10.1 Get-Printer-Attributes successful-ok
+172.20.10.1 OK
+172.20.10.1 POST /ipp/print
+172.20.10.1 Get-Printer-Attributes successful-ok
+172.20.10.1 OK
+Accepted connection from 172.20.10.1
+172.20.10.1 Starting HTTPS session.
+Accepted connection from 172.20.10.1
+172.20.10.1 Starting HTTPS session.
+Accepted connection from 172.20.10.1
+172.20.10.1 Starting HTTPS session.
+172.20.10.1 Connection now encrypted.
+172.20.10.1 POST /ipp/print
+172.20.10.1 Get-Printer-Attributes successful-ok
+172.20.10.1 OK
+172.20.10.1 Connection now encrypted.
+172.20.10.1 POST /ipp/print
+172.20.10.1 Get-Printer-Attributes successful-ok
+172.20.10.1 OK
+172.20.10.1 Connection now encrypted.
+172.20.10.1 POST /ipp/print
+172.20.10.1 Get-Printer-Attributes successful-ok
+172.20.10.1 OK
+Accepted connection from 172.20.10.1
+172.20.10.1 Starting HTTPS session.
+172.20.10.1 Connection now encrypted.
+172.20.10.1 POST /ipp/print
+172.20.10.1 Validate-Job document-format="application/pdf"
+172.20.10.1 Validate-Job successful-ok
+172.20.10.1 OK
+172.20.10.1 POST /ipp/print
+172.20.10.1 Get-Printer-Attributes successful-ok
+172.20.10.1 OK
+172.20.10.1 POST /ipp/print
+172.20.10.1 Create-Job successful-ok
+172.20.10.1 OK
+172.20.10.1 POST /ipp/print
+172.20.10.1 Send-Document document-format="application/pdf"
+Created job file "/Users/can.cetin/Projects/apple-silicon-printer-drivers/.claude/airprint-test/spool/1-foto_raf.pdf", format "application/pdf".
+172.20.10.1 POST /ipp/print
+172.20.10.1 Get-Printer-Attributes successful-ok
+172.20.10.1 OK
+172.20.10.1 POST /ipp/print
+172.20.10.1 POST /ipp/print
+172.20.10.1 Get-Printer-Attributes successful-ok
+172.20.10.1 Get-Printer-Attributes successful-ok
+172.20.10.1 OK
+172.20.10.1 OK
+Accepted connection from 172.20.10.1
+172.20.10.1 Starting HTTPS session.
+172.20.10.1 Connection now encrypted.
+172.20.10.1 POST /ipp/print
+172.20.10.1 Get-Printer-Attributes successful-ok
+172.20.10.1 OK
+172.20.10.1 POST /ipp/print
+172.20.10.1 Get-Job-Attributes successful-ok
+172.20.10.1 OK
+172.20.10.1 Send-Document successful-ok
+[Job 1] Running command "/Users/can.cetin/Projects/apple-silicon-printer-drivers/.claude/airprint-test/forward.sh /Users/can.cetin/Projects/apple-silicon-printer-drivers/.claude/airprint-test/spool/1-foto_raf.pdf".
+172.20.10.1 OK
+[Job 1] Saving print command output to "/Users/can.cetin/Projects/apple-silicon-printer-drivers/.claude/airprint-test/spool/1-foto_raf.prn".
+172.20.10.1 POST /ipp/print
+172.20.10.1 Get-Job-Attributes successful-ok
+172.20.10.1 OK
+172.20.10.1 POST /ipp/print
+172.20.10.1 Get-Printer-Attributes successful-ok
+172.20.10.1 OK
+[Job 1] Command "/Users/can.cetin/Projects/apple-silicon-printer-drivers/.claude/airprint-test/forward.sh" completed successfully.
+[Job 1] Processing time was 0.593 seconds.
+172.20.10.1 POST /ipp/print
+172.20.10.1 Get-Printer-Attributes successful-ok
+172.20.10.1 OK
+172.20.10.1 POST /ipp/print
+172.20.10.1 Get-Job-Attributes successful-ok
+172.20.10.1 OK
+172.20.10.1 POST /ipp/print
+172.20.10.1 Get-Job-Attributes successful-ok
+172.20.10.1 OK
+172.20.10.1 POST /ipp/print
+172.20.10.1 POST /ipp/print
+172.20.10.1 Get-Printer-Attributes successful-ok
+172.20.10.1 Get-Printer-Attributes successful-ok
+172.20.10.1 OK
+172.20.10.1 OK
+172.20.10.1 POST /ipp/print
+172.20.10.1 Get-Printer-Attributes successful-ok
+172.20.10.1 OK
+172.20.10.1 Client closed connection.
+Closing connection from 172.20.10.1
+172.20.10.1 Client closed connection.
+Closing connection from 172.20.10.1
+172.20.10.1 POST /ipp/print
+172.20.10.1 POST /ipp/print
+172.20.10.1 Get-Printer-Attributes successful-ok
+172.20.10.1 Get-Printer-Attributes successful-ok
+172.20.10.1 OK
+172.20.10.1 OK
+172.20.10.1 POST /ipp/print
+172.20.10.1 Get-Printer-Attributes successful-ok
+172.20.10.1 OK

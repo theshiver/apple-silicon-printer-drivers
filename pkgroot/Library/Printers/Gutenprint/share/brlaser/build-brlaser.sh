@@ -39,7 +39,7 @@ mkdir -p "$OUT/libexec" "$OUT/share/brlaser/ppd"
 cp "$W/build/rastertobrlaser" "$OUT/libexec/"
 codesign -s - -f "$OUT/libexec/rastertobrlaser"
 ppd_fixup() {
-  sed -e "s#, using Owl-Maintain/brlaser v$VER#, using brlaser v$VER - Apple Silicon#" \
+  sed -e "s#, using Owl-Maintain/brlaser v$VER#, using brlaser v$VER - macprinterdrivers.com#" \
       -e 's#33 rastertobrlaser#33 /Library/Printers/Gutenprint/libexec/rastertobrlaser#' "$1"
 }
 # Every upstream model as shipped by Linux distributions, id from its name:

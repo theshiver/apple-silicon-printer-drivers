@@ -4,8 +4,9 @@
   <!-- hostArchitectures: without arm64 here, macOS asks for Rosetta on Apple Silicon -->
   <options customize="never" require-scripts="false" hostArchitectures="arm64"/>
   <domains enable_localSystem="true"/>
+  <welcome file="welcome.html" mime-type="text/html"/>
   <conclusion file="conclusion.html" mime-type="text/html"/>
   <choices-outline><line choice="default"/></choices-outline>
-  <choice id="default" title="Mac Printer Drivers"><pkg-ref id="com.github.apple-silicon-printer-drivers"/></choice>
-  <pkg-ref id="com.github.apple-silicon-printer-drivers" version="@VER@" onConclusion="none">component.pkg</pkg-ref>
+  <choice id="default" title="Mac Printer Drivers"><pkg-ref id="com.macprinterdrivers"/></choice>
+  <pkg-ref id="com.macprinterdrivers" version="@VER@" onConclusion="none">component.pkg</pkg-ref>
 </installer-gui-script>

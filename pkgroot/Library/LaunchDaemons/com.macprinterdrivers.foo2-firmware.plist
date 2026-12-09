@@ -3,7 +3,11 @@
 <plist version="1.0">
 <dict>
 	<key>Label</key>
-	<string>com.github.apple-silicon-printer-drivers.foo2-firmware</string>
+	<string>com.macprinterdrivers.foo2-firmware</string>
+	<key>AssociatedBundleIdentifiers</key>
+	<array>
+		<string>com.macprinterdrivers.airprint</string>
+	</array>
 	<key>ProgramArguments</key>
 	<array>
 		<string>/Library/Printers/Gutenprint/libexec/foo2-firmware-loader</string>

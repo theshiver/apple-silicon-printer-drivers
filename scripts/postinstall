@@ -1,5 +1,5 @@
 #!/bin/sh
-# Apple Silicon Printer Drivers — post-install
+# Mac Printer Drivers — post-install
 #  1. retire vendor Intel-only driver bits that block Apple's generic USB class driver
 #  2. refresh queues left by older packages with the bundled PPDs
 #  3. auto-detect USB printers and create queues for supported models
@@ -14,7 +14,15 @@ mkdir -p /usr/local/bin && ln -sf "$GP/bin/gutenprint-add" /usr/local/bin/gutenp
 # every model in Add Printer > Select Software, so network printers need no Terminal
 log "$("$GP/bin/gutenprint-add" --install-all-ppds 2>&1)"
 
-FW_PLIST=/Library/LaunchDaemons/com.github.apple-silicon-printer-drivers.foo2-firmware.plist
+OLD_FW_PLIST=/Library/LaunchDaemons/com.github.apple-silicon-printer-drivers.foo2-firmware.plist
+if [ -f "$OLD_FW_PLIST" ]; then
+  launchctl bootout system "$OLD_FW_PLIST" >/dev/null 2>&1 || true
+  rm -f "$OLD_FW_PLIST"
+fi
+rm -rf "/Applications/Print from iPhone & iPad.app"
+pkgutil --forget com.github.apple-silicon-printer-drivers >/dev/null 2>&1 || true
+
+FW_PLIST=/Library/LaunchDaemons/com.macprinterdrivers.foo2-firmware.plist
 if [ -f "$FW_PLIST" ]; then
   chown root:wheel "$FW_PLIST"; chmod 644 "$FW_PLIST"
   launchctl bootout system "$FW_PLIST" >/dev/null 2>&1 || true

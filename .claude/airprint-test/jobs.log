@@ -1,0 +1,30 @@
+--- 11:00:28 type=application/pdf size= 1538475 file=/Users/can.cetin/Projects/apple-silicon-printer-drivers/.claude/airprint-test/spool/1-foto_raf.pdf
+IPP_COPIES=1
+IPP_COPIES_DEFAULT=1
+IPP_DATE_TIME_AT_CREATION=2026-11-05T08:00:24Z
+IPP_DOCUMENT_FORMAT_DEFAULT=application/octet-stream
+IPP_DOCUMENT_FORMAT_SUPPLIED=application/pdf
+IPP_FINISHINGS_DEFAULT=none
+IPP_IDENTIFY_ACTIONS_DEFAULT=sound
+IPP_JOB_ID=1
+IPP_JOB_NAME=Fotoğraf
+IPP_JOB_ORIGINATING_USER_NAME=mobile
+IPP_JOB_PRINTER_URI=ipps://S-JVH1HW049Q-CanCetin.local.:8631/ipp/print
+IPP_JOB_PRIORITY_DEFAULT=50
+IPP_JOB_SHEETS_DEFAULT=none
+IPP_JOB_URI=ipp://s-jvh1hw049q-cancetin.local.:8631/ipp/print/1
+IPP_JOB_UUID=urn:uuid:98fc78cd-ef09-3b47-4aae-29077d671e61
+IPP_MEDIA_COL={media-size={x-dimension=10160 y-dimension=15240} media-right-margin=0 media-left-margin=0 media-top-margin=0 media-bottom-margin=0}
+IPP_MEDIA_COL_DEFAULT={media-key=na_letter_8.5x11in_main_stationery media-size={x-dimension=21590 y-dimension=27940} media-size-name=na_letter_8.5x11in media-bottom-margin=1168 media-left-margin=635 media-right-margin=635 media-top-margin=102 media-source=main media-type=stationery}
+IPP_MEDIA_DEFAULT=na_letter_8.5x11in
+IPP_ORIENTATION_REQUESTED_DEFAULT=portrait
+IPP_OUTPUT_BIN_DEFAULT=face-up
+IPP_PRINTER_RESOLUTION_DEFAULT=600dpi
+IPP_PRINT_COLOR_MODE_DEFAULT=auto
+IPP_PRINT_CONTENT_OPTIMIZE_DEFAULT=auto
+IPP_PRINT_QUALITY=high
+IPP_PRINT_QUALITY_DEFAULT=normal
+IPP_PRINT_RENDERING_INTENT_DEFAULT=auto
+IPP_SIDES_DEFAULT=one-sided
+IPP_TIME_AT_CREATION=1189
+dry run, not printed

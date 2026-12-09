@@ -1,5 +1,5 @@
 #!/bin/sh
-# Builds "Print from iPhone & iPad.app" at $1. Extra arguments go to swiftc.
+# Builds "Mac Printer Drivers AirPrint.app" at $1. Extra arguments go to swiftc.
 set -e
 HERE="$(cd "$(dirname "$0")" && pwd)"; APP=$1; shift
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"

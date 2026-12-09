@@ -13,7 +13,7 @@ DOCS = ROOT / "docs"
 BASE = "https://macprinterdrivers.com"
 REPO = "https://github.com/theshiver/apple-silicon-printer-drivers"
 RELEASE = f"{REPO}/releases/latest"
-PKG = "AppleSilicon-Printer-Drivers-2.0.9.pkg"
+PKG = "Mac-Printer-Drivers-2.1.0.pkg"
 TODAY = datetime.date.today().isoformat()
 
 models = json.load(open(DOCS / "models.json"))
@@ -272,7 +272,7 @@ d.querySelectorAll('.js-copy').forEach(function(btn){btn.addEventListener('click
 d.querySelectorAll('button.copy').forEach(function(b){b.onclick=async function(){try{await navigator.clipboard.writeText(b.nextElementSibling.textContent);b.textContent='Copied';setTimeout(function(){b.textContent='Copy'},1500)}catch(e){}}});
 var trk=d.getElementById('reviews-track');
 if(trk){var prev=d.getElementById('rev-prev'),next=d.getElementById('rev-next');if(prev)prev.onclick=function(){trk.scrollBy({left:-350,behavior:'smooth'})};if(next)next.onclick=function(){trk.scrollBy({left:350,behavior:'smooth'})}}
-d.querySelectorAll('.js-ba').forEach(function(btn){btn.addEventListener('click',function(){d.querySelectorAll('.js-ba').forEach(function(b){b.classList.remove('active')});btn.classList.add('active');var after=btn.dataset.mode==='after',w=btn.closest('.mac-win');if(!w)return;w.querySelector('.js-ba-name').textContent=after?'Canon MP250 series - Apple Silicon':'Canon MP250 series';w.querySelector('.js-ba-sub').textContent=after?w.dataset.subGood:w.dataset.subBad;var bn=w.querySelector('.js-ba-banner');bn.className='status-banner js-ba-banner '+(after?'good':'bad');bn.textContent=(after?'✓ ':'✕ ')+(after?w.dataset.msgGood:w.dataset.msgBad);w.querySelector('.js-ba-foot').textContent=after?w.dataset.footGood:w.dataset.footBad})});
+d.querySelectorAll('.js-ba').forEach(function(btn){btn.addEventListener('click',function(){d.querySelectorAll('.js-ba').forEach(function(b){b.classList.remove('active')});btn.classList.add('active');var after=btn.dataset.mode==='after',w=btn.closest('.mac-win');if(!w)return;w.querySelector('.js-ba-name').textContent=after?'Canon MP250 series - macprinterdrivers.com':'Canon MP250 series';w.querySelector('.js-ba-sub').textContent=after?w.dataset.subGood:w.dataset.subBad;var bn=w.querySelector('.js-ba-banner');bn.className='status-banner js-ba-banner '+(after?'good':'bad');bn.textContent=(after?'✓ ':'✕ ')+(after?w.dataset.msgGood:w.dataset.msgBad);w.querySelector('.js-ba-foot').textContent=after?w.dataset.footGood:w.dataset.footBad})});
 })();"""
 
 COFFEE = "https://buymeacoffee.com/cancetin"
@@ -361,8 +361,8 @@ def model_page(m, b, siblings, is_indexed=False):
               else f'<a href="https://github.com/OpenPrinting/splix">SpliX {SPLIX}</a>' if splix
               else f'<a href="https://packages.debian.org/source/sid/foo2zjs">foo2zjs {FOO2}</a>' if foo2
               else f'<a href="https://gimp-print.sourceforge.io/">Gutenprint {GUTENPRINT}</a>')
-    # what Select Software lists is the PPD's *NickName; Gutenprint's can't carry "Apple Silicon"
-    pick = (f"“{esc}” ending in “Apple Silicon”" if brlaser or splix or foo2
+    # what Select Software lists is the PPD's *NickName; Gutenprint's can't carry "macprinterdrivers.com"
+    pick = (f"“{esc}” ending in “macprinterdrivers.com”" if brlaser or splix or foo2
             else f"“{esc} - CUPS+Gutenprint”")
     brand_url = f"{BASE}/{slug(b)}/" if b in BRANDS else f"{BASE}/brands/"
     brand_label = f"{b} printers" if b in BRANDS else "All brands"
@@ -511,7 +511,7 @@ def table(head, rows):
     return f'<div class="table-wrap"><table class=stack><thead><tr>{th}</tr></thead><tbody>{tr}</tbody></table></div>'
 def app_mock(l):
     t = T[l]; on = html.escape(t["app_on"], quote=True); off = html.escape(t["app_off"], quote=True)
-    return (f'<div class="sw-win"><div class="sw-head">Print from iPhone &amp; iPad</div><div class="sw-sub">{html.escape(t["airprint_hint"])}</div>'
+    return (f'<div class="sw-win"><div class="sw-head">Mac Printer Drivers AirPrint</div><div class="sw-sub">{html.escape(t["airprint_hint"])}</div>'
             f'<div class="app"><div><span><strong>Canon PIXMA MP250</strong><small class="on js-air-status">{t["app_on"]}</small></span><button type="button" class="toggle on js-air-toggle" data-on="{on}" data-off="{off}" aria-label="Toggle Canon PIXMA MP250 AirPrint"></button></div>'
             f'<div><span><strong>HP LaserJet 1020</strong><small class="off js-air-status">{t["app_off"]}</small></span><button type="button" class="toggle js-air-toggle" data-on="{on}" data-off="{off}" aria-label="Toggle HP LaserJet 1020 AirPrint"></button></div></div></div>')
 def iphone_promo(l):

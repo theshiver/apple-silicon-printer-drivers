@@ -1,4 +1,4 @@
-// "Print from iPhone & iPad": one window that turns AirPrint sharing on and off per printer.
+// "Mac Printer Drivers AirPrint": one window that turns AirPrint sharing on and off per printer.
 // All the work is in airprint-share; this only shows its state and calls it.
 import SwiftUI
 
@@ -93,7 +93,7 @@ struct ContentView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
-            Text(t("Print from iPhone & iPad", "Vom iPhone & iPad drucken")).font(.title2.weight(.semibold))
+            Text("Mac Printer Drivers AirPrint").font(.title2.weight(.semibold))
             Text(t("Turn on a printer, then on your iPhone or iPad tap Share, then Print.",
                    "Schalte einen Drucker ein und tippe auf dem iPhone oder iPad auf Teilen und Drucken."))
                 .foregroundColor(.secondary).fixedSize(horizontal: false, vertical: true)
@@ -142,6 +142,6 @@ final class Delegate: NSObject, NSApplicationDelegate {
 struct ShareApp: App {
     @NSApplicationDelegateAdaptor(Delegate.self) var delegate
     var body: some Scene {
-        WindowGroup("Print from iPhone & iPad") { ContentView() }
+        WindowGroup("Mac Printer Drivers AirPrint") { ContentView() }
     }
 }

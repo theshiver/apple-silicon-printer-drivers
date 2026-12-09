@@ -28,7 +28,7 @@ jobs:
         run: |
           set -e
           VER=${TAG#v}
-          URL="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/download/$TAG/AppleSilicon-Printer-Drivers-$VER.pkg"
+          URL="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/download/$TAG/Mac-Printer-Drivers-$VER.pkg"
           curl -fsSL --retry 10 --retry-delay 30 --retry-all-errors -o pkg "$URL"
           echo "version=$VER" >> "$GITHUB_OUTPUT"
           echo "sha256=$(sha256sum pkg | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
@@ -45,7 +45,7 @@ jobs:
         run: |
           set -e
           F=Casks/apple-silicon-printer-drivers.rb
-          sed -i -E "s/^(  version )\"[^\"]*\"/\1\"$VER\"/; s/^(  sha256 )\"[^\"]*\"/\1\"$SHA\"/" "$F"
+          sed -i -E "s/^(  version )\"[^\"]*\"/\1\"$VER\"/; s/^(  sha256 )\"[^\"]*\"/\1\"$SHA\"/; s/AppleSilicon-Printer-Drivers-/Mac-Printer-Drivers-/g; s/name \"Apple Silicon Printer Drivers\"/name \"Mac Printer Drivers\"/; s/pkgutil: \"com\.github\.apple-silicon-printer-drivers\"/pkgutil: \"com.macprinterdrivers\"/" "$F"
           git diff
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

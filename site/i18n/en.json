@@ -51,7 +51,7 @@
  "symptoms": [
   [
    "“The printer software is not compatible with this device”",
-   "The old driver no longer runs. Install this driver, then print to the new entry ending in “Apple Silicon”."
+   "The old driver no longer runs. Install this driver, then print to the new entry ending in “macprinterdrivers.com”."
   ],
   [
    "“Software for this printer isn't available”",
@@ -59,7 +59,7 @@
   ],
   [
    "“Generic PostScript Printer”, blank pages or missing options",
-   "macOS picked a generic driver. Install this driver, add the printer again and pick your model with “Apple Silicon” or “CUPS+Gutenprint” in its name."
+   "macOS picked a generic driver. Install this driver, add the printer again and pick your model with “macprinterdrivers.com” or “CUPS+Gutenprint” in its name."
   ],
   [
    "“Stopped - 'Filter' failed” or “'Data' failed”",
@@ -134,11 +134,11 @@
   ],
   [
    "My printer is on Wi-Fi, not USB.",
-   "Install the driver, then open System Settings → Printers & Scanners, click Add, select your printer, choose Use: Select Software… and pick your model with “Apple Silicon” or “CUPS+Gutenprint” in its name."
+   "Install the driver, then open System Settings → Printers & Scanners, click Add, select your printer, choose Use: Select Software… and pick your model with “macprinterdrivers.com” or “CUPS+Gutenprint” in its name."
   ],
   [
    "The installer didn't add my printer.",
-   "Install the driver, then open System Settings → Printers & Scanners, click Add, select your printer, choose Use: Select Software… and pick your model with “Apple Silicon” or “CUPS+Gutenprint” in its name."
+   "Install the driver, then open System Settings → Printers & Scanners, click Add, select your printer, choose Use: Select Software… and pick your model with “macprinterdrivers.com” or “CUPS+Gutenprint” in its name."
   ],
   [
    "Where are print quality and black & white?",
@@ -170,7 +170,7 @@
   ],
   [
    "Can I print from my iPhone or iPad?",
-   "Yes. Open Print from iPhone & iPad on your Mac and turn your printer on. Your Mac adds AirPrint for it, even over USB, as long as the Mac stays on."
+   "Yes. Open Mac Printer Drivers AirPrint on your Mac and turn your printer on. Your Mac adds AirPrint for it, even over USB, as long as the Mac stays on."
   ],
   [
    "Is it safe? Will macOS complain?",
@@ -217,7 +217,7 @@
   ],
   [
    "My printer is on Wi-Fi, or wasn't set up automatically.",
-   "Install the driver, then open System Settings → Printers & Scanners, click Add, select your printer, choose Use: Select Software… and pick your model with “Apple Silicon” or “CUPS+Gutenprint” in its name."
+   "Install the driver, then open System Settings → Printers & Scanners, click Add, select your printer, choose Use: Select Software… and pick your model with “macprinterdrivers.com” or “CUPS+Gutenprint” in its name."
   ]
  ],
  "brands_title": "Supported printer brands — Mac printer drivers for Apple Silicon",
@@ -232,23 +232,23 @@
  "trouble": [
   [
    "It still says “The printer software is not compatible with this device” after installing.",
-   "That message belongs to the old printer entry, which still uses the maker's Intel-only driver. The installer adds a new entry next to it, named after the model and ending in “Apple Silicon”. In System Settings → Printers & Scanners, remove the old entry (select it, click −), then print to the “Apple Silicon” one. If there is no such entry, restart the Mac once, unplug and re-plug the printer, and check the next question."
+   "That message belongs to the old printer entry, which still uses the maker's Intel-only driver. The installer adds a new entry next to it, named after the model and ending in “macprinterdrivers.com”. In System Settings → Printers & Scanners, remove the old entry (select it, click −), then print to the “macprinterdrivers.com” one. If there is no such entry, restart the Mac once, unplug and re-plug the printer, and check the next question."
   ],
   [
    "My printer doesn't show up in the list.",
-   "Search your model on the home page first: if it isn't supported, no entry will appear. If it is supported and connected over USB, restart the Mac once and unplug / re-plug the printer, and connect it directly rather than through a hub or dock. Then add it in System Settings → Printers & Scanners → Add, with Use: Select Software… and the entry for your model with “Apple Silicon” or “CUPS+Gutenprint” in its name."
+   "Search your model on the home page first: if it isn't supported, no entry will appear. If it is supported and connected over USB, restart the Mac once and unplug / re-plug the printer, and connect it directly rather than through a hub or dock. Then add it in System Settings → Printers & Scanners → Add, with Use: Select Software… and the entry for your model with “macprinterdrivers.com” or “CUPS+Gutenprint” in its name."
   ],
   [
    "“Software for this printer isn't available from Apple”.",
-   "macOS shows this when you add a printer it has no driver for. Install this package first, then add the printer again in System Settings → Printers & Scanners → Add, choose Use: Select Software… and pick the entry for your model with “Apple Silicon” or “CUPS+Gutenprint” in its name."
+   "macOS shows this when you add a printer it has no driver for. Install this package first, then add the printer again in System Settings → Printers & Scanners → Add, choose Use: Select Software… and pick the entry for your model with “macprinterdrivers.com” or “CUPS+Gutenprint” in its name."
   ],
   [
    "“No AirPrint printers found”, or AirPrint isn't offered.",
-   "Older printers don't support AirPrint. On your Mac, add them with Use: Select Software… and the entry for your model with “Apple Silicon” or “CUPS+Gutenprint” in its name, after installing this package. To print from an iPhone or iPad, turn the printer on in Print from iPhone & iPad, which adds AirPrint through your Mac, even over USB."
+   "Older printers don't support AirPrint. On your Mac, add them with Use: Select Software… and the entry for your model with “macprinterdrivers.com” or “CUPS+Gutenprint” in its name, after installing this package. To print from an iPhone or iPad, turn the printer on in Mac Printer Drivers AirPrint, which adds AirPrint through your Mac, even over USB."
   ],
   [
    "My printer is on Wi-Fi or Ethernet.",
-   "The installer only sets up USB printers by itself. For a network printer, add it in System Settings → Printers & Scanners → Add with Use: Select Software… and the entry for your model with “Apple Silicon” or “CUPS+Gutenprint” in its name. If the printer doesn't appear, connect it to the same network as the Mac and switch it off and on."
+   "The installer only sets up USB printers by itself. For a network printer, add it in System Settings → Printers & Scanners → Add with Use: Select Software… and the entry for your model with “macprinterdrivers.com” or “CUPS+Gutenprint” in its name. If the printer doesn't appear, connect it to the same network as the Mac and switch it off and on."
   ],
   [
    "Will reinstalling Rosetta fix it?",
@@ -273,7 +273,7 @@
  "iphone_how": "How to print from iPhone or iPad",
  "iphone_steps": [
   "Install the free driver on your Mac",
-  "Open Print from iPhone & iPad and turn your printer on",
+  "Open Mac Printer Drivers AirPrint and turn your printer on",
   "On your iPhone or iPad, tap Share, then Print"
  ],
  "iphone_need_h2": "What you need",
@@ -286,7 +286,7 @@
   ],
   [
    "Can I print from my iPhone to a printer without AirPrint?",
-   "Yes. Set the printer up on your Mac, turn it on in Print from iPhone & iPad, and it shows up in the Print menu on your iPhone."
+   "Yes. Set the printer up on your Mac, turn it on in Mac Printer Drivers AirPrint, and it shows up in the Print menu on your iPhone."
   ],
   [
    "Does it work with HP, Canon, Brother and Epson printers?",
@@ -356,7 +356,7 @@
   [
    "v2.0.0",
    "USB to AirPrint",
-   "Built Print from iPhone & iPad so old USB printers work wirelessly from iOS."
+   "Built Mac Printer Drivers AirPrint so old USB printers work wirelessly from iOS."
   ],
   [
    "v2.0.1 – v2.0.9",

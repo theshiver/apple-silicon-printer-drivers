@@ -153,7 +153,7 @@ fi
         self.run_helper("splix-samsung-ml-1640")
         args = (self.root / "lpadmin.log").read_text().splitlines()
         self.assertEqual(args[args.index("-v") + 1], "usb://Samsung/ML-1640%20Series?serial=target")
-        self.assertEqual(args[args.index("-D") + 1], "Samsung ML-1640 - Apple Silicon")
+        self.assertEqual(args[args.index("-D") + 1], "Samsung ML-1640 - macprinterdrivers.com")
         ppd = Path(args[args.index("-P") + 1]).read_text()
         self.assertIn('"application/vnd.cups-raster 0 /Library/Printers/Gutenprint/libexec/rastertoqpdl"', ppd)
         for p in (PAYLOAD / "share/splix/ppd").glob("*.ppd"):
@@ -356,7 +356,9 @@ fi
 
     def test_foo2_firmware_loader_uploads_only_when_fwver_missing(self):
         import plistlib
-        plist = plistlib.loads((ROOT / "pkgroot/Library/LaunchDaemons/com.github.apple-silicon-printer-drivers.foo2-firmware.plist").read_bytes())
+        plist = plistlib.loads((ROOT / "pkgroot/Library/LaunchDaemons/com.macprinterdrivers.foo2-firmware.plist").read_bytes())
+        self.assertEqual(plist["Label"], "com.macprinterdrivers.foo2-firmware")
+        self.assertEqual(plist["AssociatedBundleIdentifiers"], ["com.macprinterdrivers.airprint"])
         matches = plist["LaunchEvents"]["com.apple.iokit.matching"]
         self.assertEqual(len(matches), 10)
         # with any other key launchd starts the loader but never hands it the event, so nothing is sent

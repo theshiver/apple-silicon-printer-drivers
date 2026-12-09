@@ -16,13 +16,13 @@ Seeing "The printer software is not compatible with this device"? This fixes it.
 2. **[Download the installer](https://github.com/theshiver/apple-silicon-printer-drivers/releases/latest)** and open it. It's signed and notarized by Apple.
 3. Print. The installer finds your printer and sets it up.
 
-Printer on Wi-Fi? Install the package, then add the printer in *System Settings → Printers & Scanners → Add → Use: Select Software…* type your model number and pick the entry with "Apple Silicon" or "CUPS+Gutenprint" in its name. No Terminal needed.
+Printer on Wi-Fi? Install the package, then add the printer in *System Settings → Printers & Scanners → Add → Use: Select Software…* type your model number and pick the entry with "macprinterdrivers.com" or "CUPS+Gutenprint" in its name. No Terminal needed.
 
 Using Homebrew? `brew install --cask theshiver/tap/apple-silicon-printer-drivers`
 
 ## Print from iPhone or iPad
 
-Open **Print from iPhone & iPad** in Applications and turn your printer on. Your Mac adds AirPrint for it, even over USB, so it shows up in the Print menu on your iPhone and iPad. Works with any printer set up on the Mac. [See how it works](https://macprinterdrivers.com/print-from-iphone/).
+Open **Mac Printer Drivers AirPrint** in Applications and turn your printer on. Your Mac adds AirPrint for it, even over USB, so it shows up in the Print menu on your iPhone and iPad. Works with any printer set up on the Mac. [See how it works](https://macprinterdrivers.com/print-from-iphone/).
 
 It's off until you turn it on. The Mac has to stay on, and anyone on the same Wi-Fi can print to shared printers.
 

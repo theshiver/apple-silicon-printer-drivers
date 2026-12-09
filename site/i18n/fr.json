@@ -170,7 +170,7 @@
   ],
   [
    "Puis-je imprimer depuis mon iPhone ou mon iPad ?",
-   "Oui. Ouvrez Print from iPhone & iPad sur votre Mac et activez votre imprimante. Votre Mac lui ajoute AirPrint, même en USB, tant que le Mac reste allumé."
+   "Oui. Ouvrez Mac Printer Drivers AirPrint sur votre Mac et activez votre imprimante. Votre Mac lui ajoute AirPrint, même en USB, tant que le Mac reste allumé."
   ],
   [
    "Est-ce sûr ? macOS va-t-il protester ?",
@@ -244,7 +244,7 @@
   ],
   [
    "« Aucune imprimante AirPrint trouvée », ou AirPrint n’est pas proposé.",
-   "Les anciennes imprimantes ne gèrent pas AirPrint. Sur votre Mac, après avoir installé ce paquet, ajoutez-les avec Utiliser : Sélectionner un logiciel… et l’entrée de votre modèle avec « Apple Silicon » ou « CUPS+Gutenprint » dans son nom. Pour imprimer depuis un iPhone ou un iPad, activez l’imprimante dans Print from iPhone & iPad, qui ajoute AirPrint via votre Mac, même en USB."
+   "Les anciennes imprimantes ne gèrent pas AirPrint. Sur votre Mac, après avoir installé ce paquet, ajoutez-les avec Utiliser : Sélectionner un logiciel… et l’entrée de votre modèle avec « Apple Silicon » ou « CUPS+Gutenprint » dans son nom. Pour imprimer depuis un iPhone ou un iPad, activez l’imprimante dans Mac Printer Drivers AirPrint, qui ajoute AirPrint via votre Mac, même en USB."
   ],
   [
    "Mon imprimante est en Wi-Fi ou en Ethernet.",
@@ -273,7 +273,7 @@
  "iphone_how": "Comment imprimer depuis un iPhone ou un iPad",
  "iphone_steps": [
   "Installez le pilote gratuit sur votre Mac",
-  "Ouvrez Print from iPhone & iPad et activez votre imprimante",
+  "Ouvrez Mac Printer Drivers AirPrint et activez votre imprimante",
   "Sur votre iPhone ou iPad, touchez Partager, puis Imprimer"
  ],
  "iphone_need_h2": "Ce qu’il vous faut",
@@ -286,7 +286,7 @@
   ],
   [
    "Puis-je imprimer depuis mon iPhone sur une imprimante sans AirPrint ?",
-   "Oui. Configurez l’imprimante sur votre Mac, activez-la dans Print from iPhone & iPad, et elle apparaît dans le menu Imprimer de votre iPhone."
+   "Oui. Configurez l’imprimante sur votre Mac, activez-la dans Mac Printer Drivers AirPrint, et elle apparaît dans le menu Imprimer de votre iPhone."
   ],
   [
    "Cela fonctionne-t-il avec les imprimantes HP, Canon, Brother et Epson ?",
@@ -356,7 +356,7 @@
   [
    "v2.0.0",
    "USB vers AirPrint",
-   "Création de Print from iPhone & iPad pour imprimer depuis iOS sur une imprimante USB."
+   "Création de Mac Printer Drivers AirPrint pour imprimer depuis iOS sur une imprimante USB."
   ],
   [
    "v2.0.1 – v2.0.9",

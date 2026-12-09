@@ -51,7 +51,7 @@ echo "printer Canon_MP250__Mac_ is idle.  enabled since Fri Sep 19 14:43:48 2025
         return r.stdout.split()
 
     def agent(self, queue):
-        with open(self.agents / f"com.github.apple-silicon-printer-drivers.airprint.{queue}.plist", "rb") as f:
+        with open(self.agents / f"com.macprinterdrivers.airprint.{queue}.plist", "rb") as f:
             return plistlib.load(f)
 
     def test_lists_every_printer_except_our_own_announcement(self):
@@ -83,6 +83,7 @@ echo "printer Canon_MP250__Mac_ is idle.  enabled since Fri Sep 19 14:43:48 2025
     def test_set_starts_agents_with_the_right_settings(self):
         self.run_share("set", "Canon_MP250", "Brother_HL")
         canon, brother = self.agent("Canon_MP250"), self.agent("Brother_HL")
+        self.assertEqual(canon["AssociatedBundleIdentifiers"], ["com.macprinterdrivers.airprint"])
         self.assertEqual(canon["EnvironmentVariables"]["AIRPRINT_QUEUE"], "Canon_MP250")
         args = canon["ProgramArguments"]
         self.assertEqual(args[-1], "Canon MP250 (Mac)")

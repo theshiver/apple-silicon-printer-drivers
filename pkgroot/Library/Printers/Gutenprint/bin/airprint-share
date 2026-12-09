@@ -10,7 +10,9 @@ GP=/Library/Printers/Gutenprint
 PPDS=/etc/cups/ppd
 EVE=/usr/bin/ippeveprinter
 FIRST_PORT=8631
-LABEL=com.github.apple-silicon-printer-drivers.airprint
+LABEL=com.macprinterdrivers.airprint
+OLD_LABEL=com.github.apple-silicon-printer-drivers.airprint
+APP_BUNDLE_ID=com.macprinterdrivers.airprint
 AGENTS="$HOME/Library/LaunchAgents"
 SPOOL="$HOME/Library/Caches/$LABEL"
 DOMAIN="gui/$(id -u)"
@@ -24,7 +26,7 @@ printers() {
 
 # The name people know from System Settings
 title() {
-  d=$(LC_ALL=C lpstat -l -p "$1" 2>/dev/null | sed -n 's/^[[:space:]]*Description: //p' | sed 's/ - Apple Silicon$//' | head -1)
+  d=$(LC_ALL=C lpstat -l -p "$1" 2>/dev/null | sed -n 's/^[[:space:]]*Description: //p' | sed -E 's/ - (Apple Silicon|macprinterdrivers\.com)$//' | head -1)
   [ -n "$d" ] && echo "$d" || echo "$1" | tr '_' ' '
 }
 
@@ -44,26 +46,43 @@ reachable() {
 }
 
 shared() {
-  for f in "$AGENTS/$LABEL".*.plist; do
-    [ -f "$f" ] || continue
-    q=${f##*/}; q=${q%.plist}; echo "${q#"$LABEL."}"
-  done
+  {
+    for f in "$AGENTS/$LABEL".*.plist; do
+      [ -f "$f" ] || continue
+      q=${f##*/}; q=${q%.plist}; echo "${q#"$LABEL."}"
+    done
+    for f in "$AGENTS/$OLD_LABEL".*.plist; do
+      [ -f "$f" ] || continue
+      q=${f##*/}; q=${q%.plist}; echo "${q#"$OLD_LABEL."}"
+    done
+  } | awk '!seen[$0]++'
 }
 
 stop() {
   q=$1
-  launchctl bootout "$DOMAIN/$LABEL.$q" >/dev/null 2>&1
-  rm -f "${AGENTS:?}/${LABEL:?}.${q:?}.plist"
+  if [ -f "$AGENTS/$LABEL.$q.plist" ]; then
+    launchctl bootout "$DOMAIN/$LABEL.$q" >/dev/null 2>&1
+    rm -f "${AGENTS:?}/${LABEL:?}.${q:?}.plist"
+  fi
+  if [ -f "$AGENTS/$OLD_LABEL.$q.plist" ]; then
+    launchctl bootout "$DOMAIN/$OLD_LABEL.$q" >/dev/null 2>&1
+    rm -f "${AGENTS:?}/${OLD_LABEL:?}.${q:?}.plist"
+  fi
 }
 
 free_port() {
   p=$FIRST_PORT
-  while grep -qs "<string>$p</string>" "$AGENTS/$LABEL".*.plist; do p=$((p + 1)); done
+  while grep -qs "<string>$p</string>" "$AGENTS/$LABEL".*.plist "$AGENTS/$OLD_LABEL".*.plist; do p=$((p + 1)); done
   echo "$p"
 }
 
 start() {
-  q=$1; port=$(free_port); plist="$AGENTS/$LABEL.$q.plist"; ppd="$PPDS/$q.ppd"
+  q=$1
+  if [ -f "$AGENTS/$OLD_LABEL.$q.plist" ]; then
+    launchctl bootout "$DOMAIN/$OLD_LABEL.$q" >/dev/null 2>&1
+    rm -f "${AGENTS:?}/${OLD_LABEL:?}.${q:?}.plist"
+  fi
+  port=$(free_port); plist="$AGENTS/$LABEL.$q.plist"; ppd="$PPDS/$q.ppd"
   # two speeds announce a color printer; a queue without a PPD counts as color, CUPS handles the rest
   speed=10,5; grep -qs '^\*ColorDevice:[[:space:]]*False' "$ppd" && speed=10
   duplex=; grep -qs '^\*OpenUI \*Duplex' "$ppd" && duplex='<string>-2</string>'
@@ -73,6 +92,7 @@ start() {
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0"><dict>
 <key>Label</key><string>$LABEL.$q</string>
+<key>AssociatedBundleIdentifiers</key><array><string>$APP_BUNDLE_ID</string></array>
 <key>RunAtLoad</key><true/>
 <key>KeepAlive</key><true/>
 <key>EnvironmentVariables</key><dict><key>AIRPRINT_QUEUE</key><string>$q</string></dict>

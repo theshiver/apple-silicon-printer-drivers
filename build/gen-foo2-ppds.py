@@ -134,7 +134,7 @@ def write_ppd(path, name, ppd):
     text = ['*PPD-Adobe: "4.3"', '*FormatVersion: "4.3"', '*FileVersion: "1.0"', '*LanguageVersion: English',
             '*LanguageEncoding: ISOLatin1', '*PCFileName: "FOO2.PPD"', f'*Manufacturer: "{brand}"',
             f'*Product: "({name})"', f'*ModelName: "{name}"', f'*ShortNickName: "{name[:31]}"',
-            f'*NickName: "{name} - Apple Silicon"', '*PSVersion: "(3010.000) 0"', '*LanguageLevel: "3"',
+            f'*NickName: "{name} - macprinterdrivers.com"', '*PSVersion: "(3010.000) 0"', '*LanguageLevel: "3"',
             f'*ColorDevice: {"True" if color else "False"}', f'*DefaultColorSpace: {"CMYK" if color else "Gray"}',
             '*FileSystem: False', '*Throughput: "1"', '*LandscapeOrientation: Plus90', '*TTRasterizer: Type42',
             '*cupsVersion: 1.4', '*cupsModelNumber: 0', '*cupsManualCopies: False',

@@ -106,7 +106,7 @@ chmod 644 "$OUT"
 # the installer's copy of the same model would show up twice in Select Software
 rm -f "$OUT.gz"
 # The friendly name goes into the queue description, which is what Printers & Scanners shows.
-NICK="$(grep '^\*ShortNickName' "$OUT" | cut -d'"' -f2) - Apple Silicon"
+NICK="$(grep '^\*ShortNickName' "$OUT" | cut -d'"' -f2) - macprinterdrivers.com"
 case "$MODEL" in foo2-*) NICK=$(grep '^\*NickName' "$OUT" | cut -d'"' -f2);; esac
 echo "PPD installed: $OUT"
 echo "  ($NICK)"
