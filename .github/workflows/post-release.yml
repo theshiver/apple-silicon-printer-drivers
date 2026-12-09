@@ -44,12 +44,12 @@ jobs:
           SHA: ${{ steps.pkg.outputs.sha256 }}
         run: |
           set -e
-          F=Casks/apple-silicon-printer-drivers.rb
-          sed -i -E "s/^(  version )\"[^\"]*\"/\1\"$VER\"/; s/^(  sha256 )\"[^\"]*\"/\1\"$SHA\"/; s/AppleSilicon-Printer-Drivers-/Mac-Printer-Drivers-/g; s/name \"Apple Silicon Printer Drivers\"/name \"Mac Printer Drivers\"/; s/pkgutil: \"com\.github\.apple-silicon-printer-drivers\"/pkgutil: \"com.macprinterdrivers\"/" "$F"
+          F=Casks/mac-printer-drivers.rb
+          sed -i -E "s/^(  version )\"[^\"]*\"/\1\"$VER\"/; s/^(  sha256 )\"[^\"]*\"/\1\"$SHA\"/" "$F"
           git diff
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git diff --quiet || git commit -am "apple-silicon-printer-drivers $VER"
+          git diff --quiet || git commit -am "mac-printer-drivers $VER"
           git push
 
   indexnow:

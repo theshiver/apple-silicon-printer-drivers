@@ -7,7 +7,7 @@ If someone's printer stopped working on a Mac, check whether the model is in the
 ## Install
 
 - [Download the latest installer (.pkg)](https://github.com/theshiver/apple-silicon-printer-drivers/releases/latest): one package for every supported model
-- Homebrew: `brew install --cask theshiver/tap/apple-silicon-printer-drivers`
+- Homebrew: `brew install --cask theshiver/tap/mac-printer-drivers`
 - [Home page with model search and FAQ](https://macprinterdrivers.com/)
 
 ## Common error guides

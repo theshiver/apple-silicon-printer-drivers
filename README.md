@@ -18,7 +18,7 @@ Seeing "The printer software is not compatible with this device"? This fixes it.
 
 Printer on Wi-Fi? Install the package, then add the printer in *System Settings → Printers & Scanners → Add → Use: Select Software…* type your model number and pick the entry with "macprinterdrivers.com" or "CUPS+Gutenprint" in its name. No Terminal needed.
 
-Using Homebrew? `brew install --cask theshiver/tap/apple-silicon-printer-drivers`
+Using Homebrew? `brew install --cask theshiver/tap/mac-printer-drivers`
 
 ## Print from iPhone or iPad
 

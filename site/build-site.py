@@ -64,7 +64,7 @@ def fit(*titles, limit=65):
     return next((t for t in titles if len(t) <= limit), titles[-1])
 VERSION = re.search(r"-(\d+(?:\.\d+)+)\.pkg$", PKG).group(1)
 PKG_URL = f"{REPO}/releases/download/v{VERSION}/{PKG}"  # the file itself, not the GitHub release page
-BREW_CMD = "brew install --cask theshiver/tap/apple-silicon-printer-drivers"
+BREW_CMD = "brew install --cask theshiver/tap/mac-printer-drivers"
 POST_1 = "https://www.reddit.com/r/MacOS/comments/1wkofbi/old_printer_says_software_is_not_compatible_with/"
 POST_2 = "https://www.reddit.com/r/MacOS/comments/1xpa11l/update_on_the_free_fix_for_software_is_not/"
 
@@ -869,7 +869,7 @@ If someone's printer stopped working on a Mac, check whether the model is in the
 ## Install
 
 - [Download the latest installer (.pkg)]({RELEASE}): one package for every supported model
-- Homebrew: `brew install --cask theshiver/tap/apple-silicon-printer-drivers`
+- Homebrew: `brew install --cask theshiver/tap/mac-printer-drivers`
 - [Home page with model search and FAQ]({BASE}/)
 
 ## Common error guides
