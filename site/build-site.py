@@ -228,8 +228,12 @@ button.toggle.on{background:var(--btn-bg)}button.toggle.on::after{transform:tran
 .brand-grid{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}
 .bcard{display:flex;justify-content:space-between;align-items:center;padding:11px 14px;border:1px solid var(--line);border-radius:10px;background:var(--card);text-decoration:none;color:var(--fg);font-size:.93rem;font-weight:600}
 .bcard:hover{border-color:var(--accent);color:var(--accent)}.bcard span{font-size:.8rem;color:var(--muted);font-weight:500}
-.cards{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+.cards{display:grid;gap:14px;grid-template-columns:repeat(2,minmax(0,1fr))}
 .cards div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px}.cards strong{display:block;margin-bottom:6px}
+.guide-grid{display:grid;gap:10px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.gcard{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 15px;border:1px solid var(--line);border-radius:10px;background:var(--card);text-decoration:none;color:var(--fg);font-size:.93rem;font-weight:500}
+.gcard:hover{border-color:var(--accent);color:var(--accent)}.gcard span{color:var(--muted);flex:none}
+@media(max-width:680px){.cards,.guide-grid{grid-template-columns:1fr}}
 .card{background:var(--band);border:1px solid var(--line);border-radius:16px;padding:18px 22px;margin:18px 0}
 .brands a,.pill-links a{display:inline-block;margin:4px 8px 4px 0}
 .pill-links a{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:5px 12px;text-decoration:none;font-size:.88rem;color:var(--fg)}
@@ -560,10 +564,10 @@ def is_brand_indexed(b, l):
 
 def fix_links_html():
     items = "".join(
-        f'<li><a href="{BASE}/fix/{g["slug"]}/">{html.escape(g["h1"])}</a></li>'
+        f'<a class="gcard" href="{BASE}/fix/{g["slug"]}/">{html.escape(g["h1"])}<span>→</span></a>'
         for g in FIX_GUIDES
     )
-    return f"<h2>Common macOS printer error guides</h2><ul>{items}</ul>"
+    return f'<h2 style="margin-top:2.2em">Common macOS printer error guides</h2><div class="guide-grid">{items}</div>'
 
 def brand_grid_html(l, bs):
     pre = f"{BASE}/{P(l)}"
