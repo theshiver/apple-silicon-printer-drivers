@@ -46,7 +46,7 @@ for m in models:
 BRANDS = sorted([b for b, l in by_brand.items() if len(l) >= 4], key=lambda b: -len(by_brand[b]))
 POPULAR = ["Canon","Epson","HP","Brother","Samsung","Lexmark","Xerox","Kyocera","Ricoh","Oki","Dell","Sharp","Kodak","Sony","Mitsubishi","DNP","Fujifilm","Panasonic"]
 slug = lambda s: re.sub(r"[^a-z0-9]+", "-", s.replace("+", " plus").lower()).strip("-")
-GUTENPRINT, BRLASER, SPLIX, FOO2 = "5.3.5", "6.2.8", "2.0.2", "20200505"
+GUTENPRINT, BRLASER, SPLIX, FOO2, HBPL1 = "5.3.5", "6.2.8", "2.0.2", "20200505", "0.1.0"
 # Every page except the model pages comes in these languages; text lives in site/i18n/<lang>.json
 LANGS = ["en", "de", "fr", "es", "it", "pl", "ru", "tr"]
 T = {l: json.load(open(ROOT / "site/i18n" / f"{l}.json")) for l in LANGS}
@@ -96,7 +96,8 @@ INDEXNOW_KEY = "a3007c2aad3307cf8925b08255b5b513"
 FOO2_PPDS = {p.stem: p.read_text() for p in (ROOT / "pkgroot/Library/Printers/Gutenprint/share/foo2zjs/ppd").glob("*.ppd")}
 FIRMWARE_MODELS = {k for k, v in FOO2_PPDS.items() if "*foo2Firmware:" in v}
 def driver_name(mid):
-    return "brlaser" if mid.startswith("brlaser-") else "SpliX" if mid.startswith("splix-") else "foo2zjs" if mid.startswith("foo2-") else "Gutenprint"
+    return ("brlaser" if mid.startswith("brlaser-") else "SpliX" if mid.startswith("splix-") else "foo2zjs" if mid.startswith("foo2-")
+            else "HBPL" if mid.startswith("hbpl1-") else "Gutenprint")
 
 def model_path(m):
     """canon/pixma-ip4300 — mirrored by modelPath() in the home page search script."""
@@ -360,13 +361,14 @@ def model_page(m, b, siblings, is_indexed=False):
     name, mid = m["name"], m["id"]
     esc = html.escape(name)
     path = model_path(m)
-    brlaser, splix, foo2 = mid.startswith("brlaser-"), mid.startswith("splix-"), mid.startswith("foo2-")
+    brlaser, splix, foo2, hbpl1 = mid.startswith("brlaser-"), mid.startswith("splix-"), mid.startswith("foo2-"), mid.startswith("hbpl1-")
     driver = (f'<a href="https://github.com/Owl-Maintain/brlaser">brlaser {BRLASER}</a>' if brlaser
               else f'<a href="https://github.com/OpenPrinting/splix">SpliX {SPLIX}</a>' if splix
               else f'<a href="https://packages.debian.org/source/sid/foo2zjs">foo2zjs {FOO2}</a>' if foo2
+              else f'<a href="https://github.com/warpgatelabs/dell-c1660w-universal-mac-driver">HBPL v1 encoder {HBPL1}</a>' if hbpl1
               else f'<a href="https://gimp-print.sourceforge.io/">Gutenprint {GUTENPRINT}</a>')
     # what Select Software lists is the PPD's *NickName; Gutenprint's can't carry "macprinterdrivers.com"
-    pick = (f"“{esc}” ending in “macprinterdrivers.com”" if brlaser or splix or foo2
+    pick = (f"“{esc}” ending in “macprinterdrivers.com”" if brlaser or splix or foo2 or hbpl1
             else f"“{esc} - CUPS+Gutenprint”")
     brand_url = f"{BASE}/{slug(b)}/" if b in BRANDS else f"{BASE}/brands/"
     brand_label = f"{b} printers" if b in BRANDS else "All brands"
@@ -381,6 +383,8 @@ def model_page(m, b, siblings, is_indexed=False):
         notes.append(f"<p>The {esc} speaks Samsung's SPL printer language rather than PCL or PostScript, so it uses the bundled native arm64 SpliX driver rather than Gutenprint. Toner save, density and resolution are in the print dialog under Printer Features.</p>")
     if foo2:
         notes.append(f"<p>The {esc} is a host-based printer that doesn't understand PCL or PostScript, so it uses the bundled native arm64 foo2zjs driver. {"Paper size and color mode are" if "*ColorModel CMYK" in FOO2_PPDS[mid] else "Paper size is"} in the print dialog. This driver is new and hasn't been tested on every model. If yours doesn't print, <a href=\"{REPO}/issues\">tell us</a> and we'll fix it.</p>")
+    if hbpl1:
+        notes.append(f"<p>The {esc} is a host-based color LED printer that speaks only HBPL, so the Mac prepares every page. It uses the bundled native arm64 HBPL driver, built on the encoder and color tables of <a href=\"https://github.com/warpgatelabs/dell-c1660w-universal-mac-driver\">warpgatelabs' C1660w driver</a>. Paper size, paper type, color or grayscale and toner saver are in the print dialog. Two-sided printing isn't supported yet.</p>")
     if mid in FIRMWARE_MODELS:
         notes.append(f"<p>The {esc} loses its firmware when switched off. The driver sends it again when the printer is switched on or plugged in. Wait about half a minute before printing; a job sent right away can take up to about 45 seconds longer.</p>")
     extra_notes = tier1_extra_notes(m, b, mid, path, BASE) if is_indexed else ""
@@ -533,7 +537,7 @@ def search_script(t):
 const BASE={json.dumps(BASE)},ALIAS={json.dumps(ALIAS)};let MODELS=null,sel=-1,st;
 const slug=s=>s.replace(/\\+/g,' plus').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'');
 function modelPath(m){{const w=m.name.split(' ')[0],b=ALIAS[w]||w;return slug(b)+'/'+(slug(m.name.slice((m.name.startsWith(b+' ')?b:w).length))||slug(m.name))}}
-function engineOf(id){{return id.startsWith('brlaser-')?'brlaser':id.startsWith('splix-')?'SpliX':id.startsWith('foo2-')?'foo2zjs':'Gutenprint'}}
+function engineOf(id){{return id.startsWith('brlaser-')?'brlaser':id.startsWith('splix-')?'SpliX':id.startsWith('foo2-')?'foo2zjs':id.startsWith('hbpl1-')?'HBPL':'Gutenprint'}}
 const q=document.getElementById('q'),res=document.getElementById('results'),ans=document.getElementById('answer');
 const norm=s=>s.toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
 async function load(){{if(!MODELS){{MODELS=await (await fetch('/models.json')).json();MODELS.forEach(m=>m.n=norm(m.name+' '+m.id));}}}}
@@ -889,7 +893,7 @@ If someone's printer stopped working on a Mac, check whether the model is in the
 
 - [Source code, issues and README]({REPO})
 - [What the installer changes (SECURITY.md)]({REPO}/blob/main/SECURITY.md)
-- Drivers: Gutenprint {GUTENPRINT} (inkjets and most lasers), brlaser {BRLASER} (Brother lasers without PCL or AirPrint), SpliX {SPLIX} (Samsung, Xerox and Dell SPL lasers), foo2zjs {FOO2} (host-based HP, Oki, Konica Minolta, Dell and other lasers)
+- Drivers: Gutenprint {GUTENPRINT} (inkjets and most lasers), brlaser {BRLASER} (Brother lasers without PCL or AirPrint), SpliX {SPLIX} (Samsung, Xerox and Dell SPL lasers), foo2zjs {FOO2} (host-based HP, Oki, Konica Minolta, Dell and other lasers), HBPL v1 {HBPL1} (Dell C1660w and C1760nw color LED printers)
 - [Print from iPhone or iPad]({BASE}/print-from-iphone/): the package adds an app that shares any printer on the Mac over AirPrint, including USB printers. Off by default; the Mac has to stay on.
 - Not covered: scanners and Brother DCP-T/MFC-T ink tanks. Printers that support AirPrint need no driver.
 """)

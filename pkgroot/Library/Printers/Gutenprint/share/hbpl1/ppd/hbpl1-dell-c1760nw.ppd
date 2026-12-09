@@ -1,0 +1,105 @@
+*PPD-Adobe: "4.3"
+*FormatVersion: "4.3"
+*FileVersion: "1.0"
+*LanguageVersion: English
+*LanguageEncoding: ISOLatin1
+*PCFileName: "HBPL1.PPD"
+*Manufacturer: "Dell"
+*Product: "(Dell C1760nw Color Printer)"
+*ModelName: "Dell C1760nw Color Printer"
+*ShortNickName: "Dell C1760nw Color Printer"
+*NickName: "Dell C1760nw Color Printer - macprinterdrivers.com"
+*PSVersion: "(3010.000) 0"
+*LanguageLevel: "3"
+*ColorDevice: True
+*DefaultColorSpace: RGB
+*FileSystem: False
+*Throughput: "12"
+*LandscapeOrientation: Plus90
+*TTRasterizer: Type42
+*cupsVersion: 1.4
+*cupsModelNumber: 0
+*cupsManualCopies: True
+*cupsFilter: "application/vnd.cups-raster 0 /Library/Printers/Gutenprint/libexec/rastertohbpl1"
+*1284DeviceID: "MFG:Dell;CMD:PJL,RASTER,DOWNLOAD,HBPL;MDL:C1760nw Color Printer;CLS:PRINTER;"
+*OpenUI *PageSize/Media Size: PickOne
+*OrderDependency: 10 AnySetup *PageSize
+*DefaultPageSize: Letter
+*PageSize Letter/Letter: "<</PageSize[612 792]/ImagingBBox null>>setpagedevice"
+*PageSize Legal/Legal: "<</PageSize[612 1008]/ImagingBBox null>>setpagedevice"
+*PageSize A4/A4: "<</PageSize[595 842]/ImagingBBox null>>setpagedevice"
+*PageSize Executive/Executive: "<</PageSize[522 756]/ImagingBBox null>>setpagedevice"
+*PageSize A5/A5: "<</PageSize[420 595]/ImagingBBox null>>setpagedevice"
+*PageSize B5/B5 (JIS): "<</PageSize[516 729]/ImagingBBox null>>setpagedevice"
+*PageSize FanFoldGermanLegal/Folio (8.5 x 13 in): "<</PageSize[612 936]/ImagingBBox null>>setpagedevice"
+*PageSize Env10/Envelope #10: "<</PageSize[297 684]/ImagingBBox null>>setpagedevice"
+*PageSize EnvMonarch/Envelope Monarch: "<</PageSize[279 540]/ImagingBBox null>>setpagedevice"
+*PageSize EnvC5/Envelope C5: "<</PageSize[459 649]/ImagingBBox null>>setpagedevice"
+*PageSize EnvDL/Envelope DL: "<</PageSize[312 624]/ImagingBBox null>>setpagedevice"
+*CloseUI: *PageSize
+*OpenUI *PageRegion/Media Size: PickOne
+*OrderDependency: 10 AnySetup *PageRegion
+*DefaultPageRegion: Letter
+*PageRegion Letter/Letter: "<</PageSize[612 792]/ImagingBBox null>>setpagedevice"
+*PageRegion Legal/Legal: "<</PageSize[612 1008]/ImagingBBox null>>setpagedevice"
+*PageRegion A4/A4: "<</PageSize[595 842]/ImagingBBox null>>setpagedevice"
+*PageRegion Executive/Executive: "<</PageSize[522 756]/ImagingBBox null>>setpagedevice"
+*PageRegion A5/A5: "<</PageSize[420 595]/ImagingBBox null>>setpagedevice"
+*PageRegion B5/B5 (JIS): "<</PageSize[516 729]/ImagingBBox null>>setpagedevice"
+*PageRegion FanFoldGermanLegal/Folio (8.5 x 13 in): "<</PageSize[612 936]/ImagingBBox null>>setpagedevice"
+*PageRegion Env10/Envelope #10: "<</PageSize[297 684]/ImagingBBox null>>setpagedevice"
+*PageRegion EnvMonarch/Envelope Monarch: "<</PageSize[279 540]/ImagingBBox null>>setpagedevice"
+*PageRegion EnvC5/Envelope C5: "<</PageSize[459 649]/ImagingBBox null>>setpagedevice"
+*PageRegion EnvDL/Envelope DL: "<</PageSize[312 624]/ImagingBBox null>>setpagedevice"
+*CloseUI: *PageRegion
+*DefaultImageableArea: Letter
+*ImageableArea Letter: "11.62 11.62 600.38 780.38"
+*ImageableArea Legal: "11.62 11.62 600.38 996.38"
+*ImageableArea A4: "11.62 11.62 583.38 830.38"
+*ImageableArea Executive: "11.62 11.62 510.38 744.38"
+*ImageableArea A5: "11.62 11.62 408.38 583.38"
+*ImageableArea B5: "11.62 11.62 504.38 717.38"
+*ImageableArea FanFoldGermanLegal: "11.62 11.62 600.38 924.38"
+*ImageableArea Env10: "11.62 11.62 285.38 672.38"
+*ImageableArea EnvMonarch: "11.62 11.62 267.38 528.38"
+*ImageableArea EnvC5: "11.62 11.62 447.38 637.38"
+*ImageableArea EnvDL: "11.62 11.62 300.38 612.38"
+*DefaultPaperDimension: Letter
+*PaperDimension Letter: "612 792"
+*PaperDimension Legal: "612 1008"
+*PaperDimension A4: "595 842"
+*PaperDimension Executive: "522 756"
+*PaperDimension A5: "420 595"
+*PaperDimension B5: "516 729"
+*PaperDimension FanFoldGermanLegal: "612 936"
+*PaperDimension Env10: "297 684"
+*PaperDimension EnvMonarch: "279 540"
+*PaperDimension EnvC5: "459 649"
+*PaperDimension EnvDL: "312 624"
+*OpenUI *Resolution/Resolution: PickOne
+*OrderDependency: 20 AnySetup *Resolution
+*DefaultResolution: 600dpi
+*Resolution 600dpi/600 dpi: "<</HWResolution[600 600]>>setpagedevice"
+*CloseUI: *Resolution
+*OpenUI *ColorModel/Color Mode: PickOne
+*OrderDependency: 10 AnySetup *ColorModel
+*DefaultColorModel: RGB
+*ColorModel RGB/Color: "<</cupsColorSpace 19/cupsColorOrder 0/cupsBitsPerColor 8>>setpagedevice"
+*ColorModel Gray/Grayscale (black toner only): "<</cupsColorSpace 18/cupsColorOrder 0/cupsBitsPerColor 8>>setpagedevice"
+*CloseUI: *ColorModel
+*OpenUI *MediaType/Paper Type: PickOne
+*OrderDependency: 10 AnySetup *MediaType
+*DefaultMediaType: Plain
+*MediaType Plain/Plain Paper: ""
+*MediaType Heavyweight/Heavyweight: ""
+*MediaType Cardstock/Cardstock: ""
+*MediaType Coated/Coated: ""
+*MediaType Labels/Labels: ""
+*MediaType Envelope/Envelope: ""
+*CloseUI: *MediaType
+*OpenUI *TonerSave/Toner Saver: Boolean
+*OrderDependency: 10 AnySetup *TonerSave
+*DefaultTonerSave: False
+*TonerSave False/Off: ""
+*TonerSave True/On: ""
+*CloseUI: *TonerSave
