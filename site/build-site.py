@@ -49,10 +49,11 @@ slug = lambda s: re.sub(r"[^a-z0-9]+", "-", s.replace("+", " plus").lower()).str
 GUTENPRINT, BRLASER, SPLIX, FOO2 = "5.3.5", "6.2.8", "2.0.2", "20200505"
 # Every page except the model pages comes in these languages; text lives in site/i18n/<lang>.json
 LANGS = ["en", "de", "fr", "es", "it", "pl", "ru", "tr"]
+INDEXED_LANGS = ["en", "de", "fr", "es", "pl"]
 T = {l: json.load(open(ROOT / "site/i18n" / f"{l}.json")) for l in LANGS}
 P = lambda l: "" if l == "en" else f"{l}/"
-def alts_for(path):
-    return {l: f"{BASE}/{P(l)}{path}" for l in LANGS}
+def alts_for(path, langs=LANGS):
+    return {l: f"{BASE}/{P(l)}{path}" for l in langs}
 def fill(text, **kw):
     for k, v in kw.items():
         text = text.replace("{" + k + "}", str(v))
@@ -105,11 +106,12 @@ def model_path(m):
     # a two-word brand ("Fuji Xerox") shouldn't repeat its second word in the model part
     rest = m["name"][len(b if m["name"].startswith(b + " ") else w):]
     return f"{slug(b)}/{slug(rest) or slug(m['name'])}"
-INDEXED_BRANDS_ALL_LANGS = {
+INDEXED_BRANDS_I18N = {"Canon", "Brother", "HP", "Epson", "Samsung"}
+INDEXED_BRANDS_EN = {
     "Canon", "Epson", "HP", "Brother", "Samsung", "Xerox", "Kyocera",
     "Ricoh", "Oki", "Konica Minolta", "Lexmark", "Dell", "Sharp", "Apple",
+    "Toshiba", "Fuji Xerox", "Panasonic", "Kodak", "Sony", "Generic",
 }
-INDEXED_BRANDS_EN_ONLY = {"Toshiba", "Fuji Xerox", "Panasonic", "Kodak", "Sony", "Generic"}
 INDEXED_MODELS = {
     "samsung/m2020-series", "samsung/m2070-series", "samsung/scx-3400", "samsung/scx-4300",
     "samsung/ml-1640", "samsung/ml-2240",
@@ -290,16 +292,17 @@ def trust_box(lang="en"):
     t = T[lang]
     return f'<div class="card"><strong>{t["trust_title"]}</strong><br>{fill(t["trust_body"], repo=REPO)}</div>'
 
-def page(title, desc, canonical, body, jsonld=None, keywords="", robots="", googlebot="", lang="en", alts=None, track=None, wide=False):
-    """alts: {lang: url} of every language version including this one; emits hreflang and a language switch."""
+def page(title, desc, canonical, body, jsonld=None, keywords="", robots="", googlebot="", lang="en", alts=None, switch_alts=None, track=None, wide=False):
+    """alts: {lang: url} for hreflang; switch_alts: {lang: url} for UI language switcher."""
     t = T[lang]; pre = f"{BASE}/{P(lang)}"
     data = html.escape(json.dumps({"page_type": "other", **(track or {})}), quote=True)
     hreflang = "".join(f'<link rel="alternate" hreflang="{l}" href="{u}">' for l, u in (alts or {}).items())
     if alts:
         hreflang += f'<link rel="alternate" hreflang="x-default" href="{alts["en"]}">'
+    ui_alts = switch_alts if switch_alts is not None else alts
     switch = ""
-    if alts:
-        links = "".join(f'<a href="{u}" hreflang="{l}" lang="{l}">{T[l]["lang_name"]}</a>' for l, u in alts.items() if l != lang)
+    if ui_alts:
+        links = "".join(f'<a href="{u}" lang="{l}">{T[l]["lang_name"]}</a>' for l, u in ui_alts.items() if l != lang)
         switch = f'<details class="langs"><summary>{t["lang_name"]}</summary><div>{links}</div></details>'
     ld = f'<script type="application/ld+json">{json.dumps(jsonld, separators=(",",":"))}</script>' if jsonld else ""
     # home pages only: in the shared footer this would move lastmod on every URL for a credit link
@@ -556,10 +559,10 @@ q.addEventListener('search',pick);q.addEventListener('keyup',e=>{{if(e.key==='En
 </script>"""
 
 def is_brand_indexed(b, l):
-    if b in INDEXED_BRANDS_ALL_LANGS:
-        return True
-    if b in INDEXED_BRANDS_EN_ONLY:
-        return l == "en"
+    if l == "en":
+        return b in INDEXED_BRANDS_EN
+    if l in INDEXED_LANGS:
+        return b in INDEXED_BRANDS_I18N
     return False
 
 def fix_links_html():
@@ -651,7 +654,10 @@ def home_page(l):
            "license": "https://www.gnu.org/licenses/old-licenses/gpl-2.0.html", "image": f"{BASE}/not-compatible.png", "description": desc},
           faq_ld(qas),
           {"@context": "https://schema.org", "@type": "HowTo", "name": t["how_h2"], "step": [{"@type": "HowToStep", "text": x} for x in t["steps"]]}]
-    return page(t["home_title"], desc, pre, body, ld, lang=l, alts=alts_for(""), track={"page_type": "home"}, keywords=t["home_keywords"], wide=True)
+    indexed = l in INDEXED_LANGS
+    alts = alts_for("", INDEXED_LANGS) if indexed else None
+    return page(t["home_title"], desc, pre, body, ld, lang=l, alts=alts, switch_alts=alts_for(""),
+                googlebot="" if indexed else "noindex, follow", track={"page_type": "home"}, keywords=t["home_keywords"], wide=True)
 
 def brand_page(b, l):
     t = T[l]; pre = f"{BASE}/{P(l)}"; ms = sorted(by_brand[b], key=lambda m: m["name"].lower()); n = num(len(ms), l); e = html.escape(b)
@@ -660,7 +666,8 @@ def brand_page(b, l):
     title = fit(fill(t["brand_title"], b=b), fill(t["brand_title_short"], b=b))
     others = " ".join(f'<a href="{pre}{slug(o)}/">{html.escape(o)}</a>' for o in POPULAR if o in BRANDS and o != b)
     indexed = is_brand_indexed(b, l)
-    alts = alts_for(f"{slug(b)}/") if (indexed and b in INDEXED_BRANDS_ALL_LANGS) else None
+    alts = alts_for(f"{slug(b)}/", INDEXED_LANGS) if (indexed and b in INDEXED_BRANDS_I18N) else None
+    switch_alts = alts_for(f"{slug(b)}/")
     fix_note = ""
     if l == "en" and indexed:
         if b == "HP":
@@ -690,7 +697,7 @@ def brand_page(b, l):
            "itemListElement": [{"@type": "ListItem", "position": i + 1, "name": m["name"], "url": f"{BASE}/{model_path(m)}/"} for i, m in enumerate(ms[:200])]},
           faq_ld(qa), crumbs_ld([(t["crumb_home"], pre), (t["crumb_brands"], f"{pre}brands/"), (b, f"{pre}{slug(b)}/")])]
     return page(title, fill(t["brand_desc"], b=b, n=n, macos=t["macos"]), f"{pre}{slug(b)}/", body, ld, lang=l, alts=alts,
-                googlebot="" if indexed else "noindex, follow",
+                switch_alts=switch_alts, googlebot="" if indexed else "noindex, follow",
                 track={"page_type": "brand", "printer_brand": b}, keywords=fill(t["brand_keywords"], b=b))
 
 def apple_page(l):
@@ -749,13 +756,14 @@ def apple_page(l):
 </div></section>
 {search_script(t)}
 """
-    return page(t["apple_title"], fill(t["apple_desc"], n=n), f"{pre}apple/", body, lang=l, alts=alts_for("apple/"),
-                track={"page_type": "landing"}, keywords=t["home_keywords"], wide=True)
+    return page(t["apple_title"], fill(t["apple_desc"], n=n), f"{pre}apple/", body, lang=l, alts=None, switch_alts=alts_for("apple/"),
+                googlebot="" if l == "en" else "noindex, follow", track={"page_type": "landing"}, keywords=t["home_keywords"], wide=True)
 
 def brands_index(l):
     t = T[l]; pre = f"{BASE}/{P(l)}"; n = num(len(models), l)
     return page(t["brands_title"], fill(t["brands_desc"], n=n, brands=len(BRANDS)), f"{pre}brands/",
-                f"<h1>{t['brands_h1']}</h1><p class='lead'>{fill(t['brands_lead'], n=n)}</p>{brand_grid_html(l, BRANDS)}", lang=l, alts=alts_for("brands/"))
+                f"<h1>{t['brands_h1']}</h1><p class='lead'>{fill(t['brands_lead'], n=n)}</p>{brand_grid_html(l, BRANDS)}",
+                lang=l, alts=None, switch_alts=alts_for("brands/"), googlebot="" if l == "en" else "noindex, follow")
 
 def help_page(l):
     t = T[l]; pre = f"{BASE}/{P(l)}"; f = t["faq"]
@@ -767,7 +775,7 @@ def help_page(l):
             f"{guides}{faq_list(trouble_qa[:-1])}"
             f"<h2>{t['more_trouble_h2']}</h2>{faq_list(extra_faq + [trouble_qa[-1]])}{coffee_card(l)}")
     return page(t["help_title"], t["help_desc"], f"{pre}troubleshooting/", body, [faq_ld(trouble_qa + extra_faq), crumbs_ld([(t["crumb_home"], pre), (t["crumb_help"], f"{pre}troubleshooting/")])],
-                lang=l, alts=alts_for("troubleshooting/"), keywords=t["help_keywords"])
+                lang=l, alts=None, switch_alts=alts_for("troubleshooting/"), googlebot="" if l == "en" else "noindex, follow", keywords=t["help_keywords"])
 
 def iphone_page(l):
     t = T[l]; pre = f"{BASE}/{P(l)}"
@@ -782,7 +790,8 @@ def iphone_page(l):
 {coffee_card(l)}"""
     ld = [faq_ld(t["iphone_faq"]), {"@context": "https://schema.org", "@type": "HowTo", "name": t["iphone_how"], "step": [{"@type": "HowToStep", "text": x} for x in t["iphone_steps"]]},
           crumbs_ld([(t["crumb_home"], pre), (t["iphone_crumb"], f"{pre}print-from-iphone/")])]
-    return page(t["iphone_title"], t["iphone_desc"], f"{pre}print-from-iphone/", body, ld, lang=l, alts=alts_for("print-from-iphone/"), track={"page_type": "iphone"}, keywords=t["iphone_keywords"])
+    return page(t["iphone_title"], t["iphone_desc"], f"{pre}print-from-iphone/", body, ld, lang=l, alts=None, switch_alts=alts_for("print-from-iphone/"),
+                googlebot="" if l == "en" else "noindex, follow", track={"page_type": "iphone"}, keywords=t["iphone_keywords"])
 
 def privacy_page(l):
     t = T[l]; pre = f"{BASE}/{P(l)}"
@@ -848,12 +857,12 @@ for l in LANGS:
         write_page(DOCS / f"{P(l)}{path}".rstrip("/") if P(l) or path else DOCS, text, url)
         if indexed:
             urls.append(url)
-    out("", home_page(l))
+    out("", home_page(l), indexed=(l in INDEXED_LANGS))
     for b in BRANDS:
         out(f"{slug(b)}/", apple_page(l) if b == "Apple" else brand_page(b, l), indexed=is_brand_indexed(b, l))
-    out("brands/", brands_index(l))
-    out("troubleshooting/", help_page(l))
-    out("print-from-iphone/", iphone_page(l))
+    out("brands/", brands_index(l), indexed=(l == "en"))
+    out("troubleshooting/", help_page(l), indexed=(l == "en"))
+    out("print-from-iphone/", iphone_page(l), indexed=(l == "en"))
     out("privacy/", privacy_page(l), indexed=False)
 
 for g in FIX_GUIDES:
