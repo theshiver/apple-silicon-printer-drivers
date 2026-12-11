@@ -3,6 +3,8 @@
 FIX_GUIDES = [
     {
         "slug": "rosetta-printer-driver-macos-27",
+        "published": "2026-11-24",
+        "updated": "2026-12-11",
         "title": "Reinstall Rosetta for Printer on macOS 27? Better Native Fix",
         "desc": "Should you reinstall Rosetta 2 on macOS 27 Golden Gate to fix “The printer software is not compatible with this device”, or switch to a native Apple Silicon driver?",
         "keywords": "reinstall rosetta printer macos 27, softwareupdate install-rosetta printer, bad cpu type in executable printer mac, macos 27 golden gate rosetta printer, the printer software is not compatible with this device rosetta",
@@ -26,7 +28,7 @@ FIX_GUIDES = [
                 "<li>Restart your Mac, then add the printer again.</li>"
                 "</ol>"
                 "<p><strong>Where Rosetta falls short:</strong> some vendor drivers still fail signature or filter checks on macOS 27 even after Rosetta is installed, "
-                "and Apple ends general Rosetta support for apps in <strong>macOS 28</strong>.</p>",
+                "and Apple ends general Rosetta support for apps in <strong>macOS 28</strong>. See our <a href=\"/fix/macos-28-printer-drivers/\">macOS 28 printer drivers &amp; Rosetta removal guide</a> for how to check your drivers now.</p>",
             ),
             (
                 "Option B: Native Apple Silicon drivers (permanent, no Rosetta)",
@@ -53,7 +55,8 @@ FIX_GUIDES = [
             ),
         ],
         "related": [
-            ("Printer not working after macOS 27 update", "/fix/printer-not-working-after-macos-update/"),
+            ("Printer stopped working on macOS 27 & 28", "/fix/printer-not-working-after-macos-update/"),
+            ("macOS 28 printer drivers & Rosetta 2 removal", "/fix/macos-28-printer-drivers/"),
             ("Fix “Stopped - 'Filter' failed” on Mac", "/fix/filter-failed-mac-printer/"),
             ("Fix “Software for this printer isn't available”", "/fix/software-for-this-printer-isnt-available/"),
         ],
@@ -61,6 +64,8 @@ FIX_GUIDES = [
     },
     {
         "slug": "software-for-this-printer-isnt-available",
+        "published": "2026-11-24",
+        "updated": "2026-11-24",
         "title": "Fix “Software for This Printer Isn't Available” on Mac",
         "desc": "macOS says “Software for this printer isn't available from Apple”? Check AirPrint first, then install native Apple Silicon drivers for 3,777 Canon, Brother, HP, Epson & Samsung printers.",
         "keywords": "software for this printer isn't available from apple, software for this printer is not available mac, apple silicon printer driver missing, macos 27 golden gate printer software unavailable",
@@ -110,6 +115,8 @@ FIX_GUIDES = [
     },
     {
         "slug": "filter-failed-mac-printer",
+        "published": "2026-11-24",
+        "updated": "2026-11-24",
         "title": "Fix “Stopped - 'Filter' Failed” Printer Error on Mac",
         "desc": "Seeing Stopped - 'Filter' failed in the Mac print queue on macOS 27 Golden Gate or Apple Silicon? Fix crashed CUPS filters, reset the queue, or switch to native arm64 drivers.",
         "keywords": "stopped filter failed mac, filter failed macos printer, cups filter failed apple silicon, macos 27 filter failed printer, samsung brother canon filter failed mac, data failed mac printer",
@@ -158,6 +165,8 @@ FIX_GUIDES = [
     },
     {
         "slug": "generic-postscript-printer-blank-pages",
+        "published": "2026-11-24",
+        "updated": "2026-11-24",
         "title": "Mac Printing Blank Pages or Generic PostScript Printer Fix",
         "desc": "macOS added your printer as a Generic PostScript Printer or prints blank pages and garbage text? Switch to the exact native Apple Silicon model driver.",
         "keywords": "generic postscript printer mac blank pages, mac printing blank pages, generic pcl printer macos, missing printer features mac, select software apple silicon printer",
@@ -203,33 +212,74 @@ FIX_GUIDES = [
     },
     {
         "slug": "printer-not-working-after-macos-update",
-        "title": "Printer Not Working After macOS 27 Golden Gate Update? Fix",
-        "desc": "Printer stopped working after updating to macOS 27 Golden Gate, Tahoe or Sequoia? Complete checklist for incompatible drivers, USB detection, Wi-Fi queues and Canon/HP/Brother quirks.",
-        "keywords": "printer not working after macos 27 update, macos 27 golden gate printer not working, printer stopped working after mac update, macos tahoe printer stopped working",
-        "h1": "Printer stopped working after the macOS 27 Golden Gate update?",
-        "lead": "Nothing is wrong with your printer hardware. macOS 27 Golden Gate removes default Rosetta 2 translation and flags Intel-only vendor drivers as incompatible. Follow this diagnostic order to get printing again in under two minutes.",
+        "published": "2026-11-24",
+        "updated": "2026-12-11",
+        "show_search": True,
+        "title": "macOS 27 & 28 Printer Stopped Working? Free Native Fix",
+        "desc": "Printer stopped working on macOS 27 Golden Gate or macOS 28? Step-by-step fix: AirPrint, CUPS reset, Rosetta 2 limits, and free native arm64 drivers.",
+        "keywords": "macos 27 printer stopped working, macos 28 printer stopped working, printer not working after macos 27 update, printer not working after macos 28 update, macos 27 golden gate printer stopped working, macos 28 printer not working, printer stopped working after mac update, macos tahoe printer stopped working",
+        "h1": "macOS 27 & 28 printer stopped working? How to fix it",
+        "lead": "Nothing is wrong with your printer hardware. macOS 27 Golden Gate removed default Rosetta 2 translation (breaking Intel-only printer drivers) and macOS 28 ends general Rosetta 2 support completely. Follow this diagnostic order to get printing again in under two minutes.",
         "sections": [
             (
-                "Step 1: Confirm whether you need a driver or just AirPrint",
-                "<p>Check if your printer supports AirPrint on Wi-Fi or Ethernet: remove the old queue in <strong>Printers &amp; Scanners</strong>, click <strong>Add</strong>, and look for <strong>Use: AirPrint</strong>. "
-                "If AirPrint isn't offered—or your printer is USB-only—check your model on our <a href=\"https://macprinterdrivers.com/#search\">home page search</a> and install the free native Apple Silicon package above.</p>",
+                "1. Why printers stopped working on macOS 27 (and why macOS 28 breaks more)",
+                "<p>Older Canon, Brother, Epson, HP, Samsung, and Xerox drivers install Intel-only CUPS filters inside <code>/Library/Printers/</code>. "
+                "When macOS 27 Golden Gate upgrades without Rosetta 2, CUPS cannot execute those binaries, showing <em>“The printer software is not compatible with this device”</em> or logging <code>Bad CPU type in executable</code>.</p>"
+                "<p>Even if you reinstall Rosetta 2 manually on macOS 27, Apple has announced that general Rosetta 2 support ends in <strong>macOS 28</strong> (leaving only a narrow exception for unmaintained games). Any printer still relying on Intel-only filters or vendor utilities will stop permanently when macOS 28 arrives unless you switch to AirPrint or native <code>arm64</code> drivers.</p>"
+                "<div class=\"table-wrap\"><table class=\"plain-table\"><thead><tr><th>macOS release</th><th>Intel Mac support</th><th>Rosetta 2 status</th><th>Impact on legacy printer drivers</th><th>Best action</th></tr></thead>"
+                "<tbody><tr><td><strong>macOS 26 Tahoe</strong></td><td>Final release for Intel Macs</td><td>Installed when needed</td><td>Early compatibility warnings for Intel-only plugins</td><td>Check driver architecture and plan native switch</td></tr>"
+                "<tr><td><strong>macOS 27 Golden Gate</strong></td><td>Apple Silicon only</td><td>Removed by default; manual reinstall still possible</td><td>Vendor drivers fail with “not compatible” or Filter failed</td><td>Use AirPrint or install native arm64 drivers</td></tr>"
+                "<tr><td><strong>macOS 28</strong></td><td>Apple Silicon only</td><td>General Rosetta 2 support ends</td><td>All remaining Intel CUPS filters stop permanently</td><td>Switch to native arm64 drivers or AirPrint now</td></tr></tbody></table></div>",
             ),
             (
-                "Step 2: Delete the old incompatible queue after installing",
-                "<p>Installing the package adds a new printer entry ending in <strong>“macprinterdrivers.com”</strong>, but does not delete your old queue. "
-                "If you print to the old entry, you will still see <em>“The printer software is not compatible with this device”</em>. Remove the old queue in <strong>Printers &amp; Scanners</strong> and print to the new one.</p>",
+                "2. Four fixes in order (AirPrint, native drivers, CUPS reset, Rosetta)",
+                "<ol class=\"steps\">"
+                "<li><strong>Fix 1: Switch to AirPrint (Wi-Fi / Ethernet printers ~2015+):</strong> Open <strong>System Settings → Printers &amp; Scanners</strong>, remove the failing queue, click <strong>Add Printer, Scanner, or Fax…</strong>, select your printer, and pick <strong>Use: AirPrint</strong> (or <strong>Secure AirPrint</strong>). AirPrint is built into macOS and requires zero third-party drivers.</li>"
+                "<li><strong>Fix 2: Install native Apple Silicon (arm64) drivers (permanent fix for older &amp; USB printers):</strong> If AirPrint is not offered or your printer connects over USB, search your model above and install the free signed <code>.pkg</code> installer. It provides native <code>arm64</code> Gutenprint, brlaser, SpliX, and foo2zjs drivers for 3,777 models that work on macOS 27 and survive macOS 28 without Rosetta. <strong>Important:</strong> after installing, delete your old incompatible queue in <strong>Printers &amp; Scanners</strong> and print to the new entry ending in <strong>“macprinterdrivers.com”</strong> or <strong>“CUPS+Gutenprint”</strong>.</li>"
+                "<li><strong>Fix 3: Reset the printing system (for frozen queues or corrupt upgrades):</strong> In <strong>System Settings → Printers &amp; Scanners</strong>, Control-click (or right-click) inside the printer list and select <strong>Reset printing system…</strong> (this clears all queues), restart your Mac, then re-add your printer using AirPrint or the native driver.</li>"
+                "<li><strong>Fix 4: Reinstall Rosetta 2 (macOS 27 temporary bridge only):</strong> If an unmaintained vendor utility only runs on macOS 27 for now, you can temporarily restore Rosetta via Terminal with <code>softwareupdate --install-rosetta --agree-to-license</code>. Because general Rosetta 2 support ends in macOS 28, treat this as a short-term bridge only. See <a href=\"/fix/rosetta-printer-driver-macos-27/\">Rosetta vs. native drivers on macOS 27</a> and our <a href=\"/fix/macos-28-printer-drivers/\">macOS 28 printer drivers guide</a>.</li>"
+                "</ol>",
             ),
             (
-                "Step 3: Brand-specific quirks after a macOS update",
+                "3. Match your error message to the exact fix",
+                "<div class=\"table-wrap\"><table class=\"plain-table\"><thead><tr><th>Error message in macOS</th><th>What caused it</th><th>Exact fix</th></tr></thead>"
+                "<tbody><tr><td><strong>“The printer software is not compatible with this device”</strong></td><td>macOS 27 blocked an Intel-only vendor driver after removing default Rosetta 2</td><td>Install native arm64 driver, delete old queue, print to “macprinterdrivers.com” entry</td></tr>"
+                "<tr><td><strong><code>Bad CPU type in executable</code></strong> (CUPS log)</td><td>CUPS tried to run an Intel filter without Rosetta 2</td><td><a href=\"/fix/rosetta-printer-driver-macos-27/\">Switch from Rosetta to native arm64 filters</a></td></tr>"
+                "<tr><td><strong>“Stopped - 'Filter' failed”</strong> or <strong>“'Data' failed”</strong></td><td>Vendor CUPS filter crashed on Apple Silicon or corrupt PPD reference</td><td><a href=\"/fix/filter-failed-mac-printer/\">Fix “Stopped - 'Filter' failed” on Mac</a></td></tr>"
+                "<tr><td><strong>“Software for this printer isn't available from Apple”</strong></td><td>Apple retired legacy vendor downloads from Software Update</td><td><a href=\"/fix/software-for-this-printer-isnt-available/\">AirPrint check + native arm64 PPD package</a></td></tr>"
+                "<tr><td><strong>“Generic PostScript Printer”</strong> or blank pages</td><td>macOS fell back to PostScript on a non-PostScript inkjet or SPL/host-based laser</td><td><a href=\"/fix/generic-postscript-printer-blank-pages/\">Pick exact model under Select Software…</a></td></tr></tbody></table></div>",
+            ),
+            (
+                "4. Brand-specific fixes after a macOS 27 or 28 update",
                 "<ul>"
-                "<li><strong>Canon USB printers:</strong> Canon's old driver leaves a kernel extension that blocks macOS USB printing. The installer moves it aside automatically, but you must <strong>restart your Mac once</strong>, then unplug and re-plug the USB cable.</li>"
-                "<li><strong>HP LaserJet 1018 / 1020 / P1005 / P1006:</strong> these host-based lasers require RAM firmware upload after power-on; our launchd hotplug helper and filter handle this automatically.</li>"
-                "<li><strong>USB hubs and docks:</strong> if macOS doesn't detect the printer at all, plug the USB cable directly into the Mac (or through a simple USB-C adapter) instead of an unpowered hub.</li>"
-                "<li><strong>Wi-Fi / Ethernet printers:</strong> the installer auto-configures USB printers only. For network printers, use <strong>Add Printer → Use: Select Software…</strong> and pick your model with <strong>“macprinterdrivers.com”</strong> or <strong>“CUPS+Gutenprint”</strong> in its name.</li>"
+                "<li><strong>Canon USB printers (<a href=\"/canon/\">1,500+ Canon models</a>):</strong> Canon's legacy installer leaves behind a USB kernel extension that blocks macOS USB printing. Our installer moves it aside automatically without deleting it, but you must <strong>restart your Mac once</strong>, then unplug and re-plug the USB cable.</li>"
+                "<li><strong>HP LaserJet &amp; DeskJet (<a href=\"/hp/\">415 HP models</a>):</strong> Apple retired HP Printer Drivers v5.1, and HP Smart drops many older USB lasers. Models like the HP LaserJet 1018, 1020, P1005, and P1006 lose RAM firmware when switched off; our bundled launchd hotplug helper uploads firmware automatically. See our <a href=\"/fix/apple-hp-printer-drivers-mac/\">Apple HP printer drivers guide</a>.</li>"
+                "<li><strong>Brother mono lasers (<a href=\"/brother/\">Brother models</a>):</strong> Host-based Brother lasers like the HL-1110, HL-1210W, HL-2130, HL-2240D, HL-2270DW, HL-L2310D, and DCP-L2510D lack AirPrint and rely on Intel vendor packages; native <code>arm64</code> brlaser restores USB, Ethernet, and Wi-Fi printing without Rosetta.</li>"
+                "<li><strong>Samsung &amp; Xerox SPL lasers (<a href=\"/samsung/\">Samsung</a> · <a href=\"/xerox/\">Xerox</a>):</strong> Models such as Samsung M2020, M2070, ML-1865, SCX-3400, and Xerox Phaser 3020 use SPL rather than PostScript and often hit Filter failed after macOS updates; native <code>arm64</code> SpliX replaces the broken Intel filter chain.</li>"
+                "<li><strong>Epson inkjets (<a href=\"/epson/\">Epson models</a>):</strong> If black ink is missing or faint after switching drivers, run a physical nozzle check from the printer first and verify Color Model in Printer Features.</li>"
+                "<li><strong>USB hubs and docks:</strong> If macOS does not detect the printer at all after an update, plug the USB cable directly into the Mac (or a simple USB-C adapter) instead of an unpowered hub.</li>"
                 "</ul>",
+            ),
+            (
+                "5. Check if your current printer will survive macOS 28",
+                "<p>Even if your printer works on macOS 27 today (especially if you reinstalled Rosetta), check whether any installed filter binary in <code>/Library/Printers/</code> is still Intel-only (<code>x86_64</code>):</p>"
+                "<pre><button class=\"copy\">Copy</button><code>find /Library/Printers -type f -perm +111 -exec file {} + 2&gt;/dev/null | grep \"Mach-O\"</code></pre>"
+                "<p>If the output shows <code>arm64</code> or <code>universal binary</code>, your filter runs natively on Apple Silicon and is ready for macOS 28. If it shows only <code>x86_64</code>, that driver depends on Rosetta and will stop permanently when Apple removes general Rosetta 2 support in macOS 28. Follow our <a href=\"/fix/macos-28-printer-drivers/\">macOS 28 printer readiness guide</a> to switch early.</p>",
             ),
         ],
         "faq": [
+            (
+                "Why did my printer stop working after updating to macOS 27?",
+                "macOS 27 Golden Gate removed default Rosetta 2 installation during upgrades. Because many Canon, Brother, HP, Epson, and Samsung drivers still ship Intel-only CUPS filters, macOS marks them incompatible until you switch to AirPrint, install native arm64 drivers, or temporarily reinstall Rosetta.",
+            ),
+            (
+                "Will my printer stop working again on macOS 28?",
+                "Yes, if your printer relies on an Intel-only vendor driver and the macOS 27 Rosetta workaround. Apple ends general Rosetta 2 support for apps in macOS 28. Switching to AirPrint or native arm64 open-source drivers removes the Rosetta dependency permanently.",
+            ),
+            (
+                "Why didn't reinstalling Rosetta fix my printer?",
+                "Some vendor drivers also fail stricter macOS 27 signature checks, kernel extension rules (especially Canon USB), or use broken CUPS PPDs that still cause Filter failed errors. Removing the old queue and installing native arm64 drivers avoids those legacy vendor failures.",
+            ),
             (
                 "Will I lose scanning on an all-in-one printer?",
                 "This package provides printing drivers only. For scanning on older all-in-ones, check macOS Image Capture (ICA), VueScan (paid), or SANE (free).",
@@ -240,14 +290,101 @@ FIX_GUIDES = [
             ),
         ],
         "related": [
-            ("Reinstall Rosetta vs. native driver", "/fix/rosetta-printer-driver-macos-27/"),
+            ("macOS 28 printer drivers & Rosetta 2 removal guide", "/fix/macos-28-printer-drivers/"),
+            ("Reinstall Rosetta vs. native driver on macOS 27", "/fix/rosetta-printer-driver-macos-27/"),
             ("Fix “Stopped - 'Filter' failed” on Mac", "/fix/filter-failed-mac-printer/"),
             ("Fix “Software for this printer isn't available”", "/fix/software-for-this-printer-isnt-available/"),
         ],
-        "brands": ["Brother", "Canon", "HP", "Epson", "Samsung"],
+        "brands": ["Brother", "Canon", "HP", "Epson", "Samsung", "Xerox"],
+    },
+    {
+        "slug": "macos-28-printer-drivers",
+        "published": "2026-12-11",
+        "updated": "2026-12-11",
+        "show_search": True,
+        "title": "macOS 28 Printer Drivers & Rosetta 2 Removal: Ready Check",
+        "desc": "Apple ends general Rosetta 2 support in macOS 28, breaking Intel-only printer drivers. Test your driver now and switch to free native arm64 drivers early.",
+        "keywords": "macos 28 printer drivers, macos 28 printer stopped working, rosetta 2 macos 28 printer, macos 28 rosetta end printer, will my printer work on macos 28, apple silicon printer driver macos 28, native arm64 printer driver mac",
+        "h1": "macOS 28 printer drivers: how to prepare before Rosetta 2 ends",
+        "lead": "Apple announced that macOS 27 Golden Gate is the final release with general Rosetta 2 support, and macOS 28 removes general Rosetta translation. Any printer still using Intel-only vendor drivers or the macOS 27 Rosetta workaround will stop printing on macOS 28. Here is how to check your setup now and switch to native arm64 drivers.",
+        "sections": [
+            (
+                "1. What changes for printers in macOS 28",
+                "<p>Printing on macOS relies on a chain of CUPS filters, PPD definitions, and sometimes vendor background helpers inside <code>/Library/Printers/</code>. For years, manufacturers shipped Intel-only (<code>x86_64</code>) binaries that ran quietly through Rosetta 2 on Apple Silicon Macs.</p>"
+                "<ul>"
+                "<li><strong>In macOS 27 Golden Gate:</strong> Rosetta 2 is removed by default on upgrade, breaking Intel printer drivers until users manually run <code>softwareupdate --install-rosetta</code> or switch drivers.</li>"
+                "<li><strong>In macOS 28:</strong> General-purpose Rosetta 2 support ends completely (Apple keeps only a narrow exception for older, unmaintained games). That means the manual Rosetta workaround disappears, and any Intel-only CUPS filter or printer utility will fail permanently.</li>"
+                "</ul>"
+                "<p>If your printer stopped on macOS 27 and you restored it by reinstalling Rosetta, see our <a href=\"/fix/printer-not-working-after-macos-update/\">macOS 27 &amp; 28 printer stopped working guide</a> for why switching before macOS 28 prevents a second outage.</p>",
+            ),
+            (
+                "2. Check in 10 seconds if your printer driver is Intel-only",
+                "<p>You do not need to wait for macOS 28 to find out whether your current driver will break. Run this command in Terminal to inspect the CPU architecture of every executable inside <code>/Library/Printers/</code>:</p>"
+                "<pre><button class=\"copy\">Copy</button><code>find /Library/Printers -type f -perm +111 -exec file {} + 2&gt;/dev/null | grep \"Mach-O\"</code></pre>"
+                "<ul>"
+                "<li><strong><code>arm64</code> or <code>universal binary</code>:</strong> Your printer filter runs natively on Apple Silicon and does not depend on Rosetta 2.</li>"
+                "<li><strong><code>x86_64</code> only (no <code>arm64</code>):</strong> Your printer is still running through Intel translation and will stop working on macOS 28.</li>"
+                "</ul>"
+                "<p>You can also check vendor printer utilities in <strong>Activity Monitor</strong> by opening the app and looking at the <strong>Kind</strong> column (<code>Apple</code> = native, <code>Intel</code> = requires Rosetta).</p>",
+            ),
+            (
+                "3. Your 3 permanent options for macOS 28",
+                "<table><thead><tr><th>Option</th><th>Works on macOS 28?</th><th>Works for older USB printers?</th><th>Cost &amp; Rosetta</th></tr></thead>"
+                "<tbody><tr><td><strong>Native arm64 open-source driver package</strong></td><td>Yes (native arm64 filters)</td><td>Yes (3,777 models)</td><td>Free, no Rosetta needed</td></tr>"
+                "<tr><td>Built-in AirPrint</td><td>Yes (native to macOS)</td><td>Wi-Fi/Ethernet AirPrint models (~2015+) only</td><td>Free, no driver needed</td></tr>"
+                "<tr><td>Manufacturer driver update</td><td>Only if vendor compiled arm64/Universal</td><td>Legacy/discontinued models rarely updated</td><td>Free, often dropped by makers</td></tr></tbody></table>"
+                "<p>Note: Our native <code>arm64</code> package is built from unmodified upstream open-source engines (Gutenprint, brlaser, SpliX, and foo2zjs) and has no Rosetta dependency, so it is built to keep working across macOS updates into macOS 28.</p>",
+            ),
+            (
+                "4. Printers hit hardest when Rosetta 2 ends",
+                "<p>High-volume home and office printers whose manufacturers stopped at Intel macOS drivers include:</p>"
+                "<ul>"
+                "<li><strong><a href=\"/brother/\">Brother monochrome lasers</a>:</strong> Popular non-AirPrint models such as the <a href=\"/brother/hl-1210w-series/\">Brother HL-1210W</a>, <a href=\"/brother/hl-2240d-series/\">HL-2240D</a>, <a href=\"/brother/hl-2270dw-series/\">HL-2270DW</a>, and <a href=\"/brother/hl-l2310d-series/\">HL-L2310D</a> run natively via arm64 <code>brlaser</code>.</li>"
+                "<li><strong><a href=\"/canon/\">Canon PIXMA inkjets</a>:</strong> Classic USB and early wireless models like the <a href=\"/canon/pixma-mp250/\">Canon PIXMA MP250</a>, <a href=\"/canon/mg2500-series/\">MG2500 series</a>, <a href=\"/canon/pixma-ip4300/\">iP4300</a>, and <a href=\"/canon/pixma-g3010/\">G3010</a> run natively via arm64 Gutenprint.</li>"
+                "<li><strong><a href=\"/hp/\">HP LaserJet &amp; legacy USB printers</a>:</strong> Apple retired its HP 5.1 package and HP Smart drops legacy USB models including the <a href=\"/hp/laserjet-1018/\">HP LaserJet 1018</a>, <a href=\"/hp/laserjet-1020/\">1020</a>, <a href=\"/hp/laserjet-p1005/\">P1005</a>, <a href=\"/hp/laserjet-p1006/\">P1006</a>, <a href=\"/hp/laserjet-pro-p1102/\">Pro P1102</a>, and <a href=\"/hp/laserjet-m1120-mfp/\">M1120 MFP</a> (see our <a href=\"/fix/apple-hp-printer-drivers-mac/\">Apple HP printer drivers guide</a>).</li>"
+                "<li><strong><a href=\"/samsung/\">Samsung</a> &amp; <a href=\"/xerox/\">Xerox</a> SPL lasers:</strong> Models like the <a href=\"/samsung/m2020-series/\">Samsung M2020</a>, <a href=\"/samsung/m2070-series/\">M2070</a>, <a href=\"/samsung/ml-1865/\">ML-1865</a>, <a href=\"/samsung/scx-3400/\">SCX-3400</a>, and <a href=\"/xerox/phaser-3020/\">Xerox Phaser 3020</a> use native arm64 SpliX instead of crashing Intel SPL filters.</li>"
+                "<li><strong><a href=\"/epson/\">Epson</a> legacy Stylus &amp; WorkForce printers:</strong> Supported natively via arm64 Gutenprint across 500+ Epson models.</li>"
+                "</ul>",
+            ),
+            (
+                "5. How to switch now on macOS 26 or 27",
+                "<ol class=\"steps\">"
+                "<li><strong>Check your model above</strong> (or try <strong>Use: AirPrint</strong> in Printers &amp; Scanners if your printer is on Wi-Fi and built after ~2015).</li>"
+                "<li><strong>Run the signed <code>.pkg</code> installer</strong> (or <code>brew install --cask theshiver/tap/mac-printer-drivers</code>). USB printers are configured automatically; for Wi-Fi printers, choose <strong>Use: Select Software…</strong> and pick the entry ending in <strong>“macprinterdrivers.com”</strong> or <strong>“CUPS+Gutenprint”</strong>.</li>"
+                "<li><strong>Delete the old Intel printer queue</strong> in <strong>System Settings → Printers &amp; Scanners</strong> (and restart once if you previously had Canon's Intel USB driver installed) so macOS stops invoking old x86_64 filters.</li>"
+                "</ol>",
+            ),
+        ],
+        "faq": [
+            (
+                "When does Apple end Rosetta 2 support for printer drivers?",
+                "Apple announced that macOS 27 Golden Gate is the final release with general Rosetta 2 support for apps, and macOS 28 ends general Rosetta 2 support (keeping only a narrow exception for unmaintained games). Intel-only printer drivers stop working once general Rosetta support is removed.",
+            ),
+            (
+                "I reinstalled Rosetta on macOS 27 and my printer works. Will it keep working on macOS 28?",
+                "No, if your print queue still uses an Intel-only vendor filter. Reinstalling Rosetta on macOS 27 is a temporary bridge; once macOS 28 drops general Rosetta 2 support, that vendor filter stops executing. Switching to AirPrint or native arm64 drivers now avoids losing printing again.",
+            ),
+            (
+                "Can I install native Apple Silicon drivers before updating to macOS 28?",
+                "Yes. The native arm64 package works on macOS 12 and later on Apple Silicon Macs, including macOS 26 Tahoe and macOS 27 Golden Gate, so you can replace Intel queues today and keep printing after updating.",
+            ),
+            (
+                "Will scanners on all-in-one printers keep working on macOS 28?",
+                "This package covers printing drivers only, not scanning. For scanning on older all-in-ones, check Apple Image Capture (ICA/AirPrint scanning), VueScan (paid), or SANE (free).",
+            ),
+        ],
+        "related": [
+            ("macOS 27 & 28 printer stopped working? Complete fix", "/fix/printer-not-working-after-macos-update/"),
+            ("Reinstall Rosetta vs. native driver on macOS 27", "/fix/rosetta-printer-driver-macos-27/"),
+            ("Fix “Stopped - 'Filter' failed” on Mac", "/fix/filter-failed-mac-printer/"),
+            ("Apple HP printer drivers on Mac", "/fix/apple-hp-printer-drivers-mac/"),
+        ],
+        "brands": ["Brother", "Canon", "HP", "Epson", "Samsung", "Xerox"],
     },
     {
         "slug": "apple-hp-printer-drivers-mac",
+        "published": "2026-11-30",
+        "updated": "2026-11-30",
         "title": "Apple HP Printer Drivers for Mac (macOS 27 & Apple Silicon)",
         "desc": "Apple removed HP Printer Drivers 5.1, HP Printer Assistant is Windows-only, and HP Easy Start drops older USB lasers. Install native arm64 drivers for 415 HP printers.",
         "keywords": "apple hp printers, apple hp printer, apple printer drivers hp, download hp printer assistant for mac, hp printer drivers 5.1 macos, hp easy start macos 27, hp laserjet apple silicon",
@@ -487,9 +624,11 @@ def tier1_extra_notes(m, b, mid, path, base):
         parts.append(f"<p><strong>Model notes:</strong> {TIER1_SPECIFIC_NOTES[path]}</p>")
     if mid.startswith("brlaser-"):
         parts.append(
-            f"<p><strong>Why Brother's driver fails on macOS 27 Golden Gate:</strong> Brother's older Intel drivers fail with "
-            f"<em>“The printer software is not compatible with this device”</em> or <code>Bad CPU type in executable</code>. "
-            f"See our <a href=\"{base}/fix/rosetta-printer-driver-macos-27/\">Rosetta vs. native driver guide</a>.</p>"
+            f"<p><strong>Why Brother's driver fails on macOS 27 &amp; 28:</strong> Brother's older Intel drivers fail with "
+            f"<em>“The printer software is not compatible with this device”</em> or <code>Bad CPU type in executable</code> on macOS 27, "
+            f"and Apple ends general Rosetta 2 support in macOS 28. "
+            f"See our <a href=\"{base}/fix/rosetta-printer-driver-macos-27/\">Rosetta vs. native driver guide</a> and "
+            f"<a href=\"{base}/fix/macos-28-printer-drivers/\">macOS 28 printer readiness guide</a>.</p>"
         )
     elif mid.startswith("splix-"):
         parts.append(
@@ -503,7 +642,7 @@ def tier1_extra_notes(m, b, mid, path, base):
         )
     else:
         parts.append(
-            f"<p><strong>macOS 27 Golden Gate troubleshooting:</strong> Still seeing “Software for this printer isn't available” or blank pages? "
-            f"Check our <a href=\"{base}/fix/printer-not-working-after-macos-update/\">macOS 27 post-update checklist</a>.</p>"
+            f"<p><strong>macOS 27 &amp; 28 troubleshooting:</strong> Still seeing “Software for this printer isn't available” or blank pages? "
+            f"Check our <a href=\"{base}/fix/printer-not-working-after-macos-update/\">macOS 27 &amp; 28 printer stopped working checklist</a>.</p>"
         )
     return "".join(parts)

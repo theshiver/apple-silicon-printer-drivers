@@ -26,11 +26,11 @@
  "promo_title": "New: print from your iPhone and iPad",
  "promo_body": "Adds AirPrint to your printer, even over USB. Free, with nothing to install on your iPhone.",
  "promo_link": "See how it works →",
- "home_title": "Fix “Printer Software Is Not Compatible” on macOS 27 (Free)",
- "home_desc": "Rosetta didn't fix “The printer software is not compatible with this device” on macOS 27 Golden Gate? Free native Apple Silicon driver for {n} Canon, Brother, HP, Epson & Samsung printers.",
- "home_keywords": "mac printer drivers, macos printer driver, macos 27 printer driver, macos 27 golden gate, golden gate, macos tahoe printer driver, printer not working after mac update, printer software is not compatible with this device, bad cpu type in executable, filter failed, canon mp250 driver mac, apple silicon printer driver, m1 printer driver, rosetta printer driver, gutenprint mac arm64",
+ "home_title": "Fix “Printer Software Not Compatible” on macOS 27 & 28",
+ "home_desc": "Printer not compatible on macOS 27 Golden Gate or preparing for macOS 28? Free native Apple Silicon driver for {n} Canon, Brother, HP, Epson & Samsung printers.",
+ "home_keywords": "mac printer drivers, macos printer driver, macos 27 printer driver, macos 27 golden gate, macos 27 printer stopped working, macos 28 printer stopped working, macos 28 printer driver, rosetta 2 macos 28 printer, golden gate, macos tahoe printer driver, printer not working after mac update, printer software is not compatible with this device, bad cpu type in executable, filter failed, canon mp250 driver mac, apple silicon printer driver, m1 printer driver, rosetta printer driver, gutenprint mac arm64",
  "home_h1": "Fix “The printer software is not compatible with this device” on Mac",
- "home_lead": "Your printer isn't broken, and you don't need Rosetta. A free native Apple Silicon driver fixes macOS 27 Golden Gate compatibility errors for {n} Canon, Epson, HP, Brother and Samsung printers.",
+ "home_lead": "Your printer isn't broken, and you don't need Rosetta. A free native Apple Silicon driver fixes macOS 27 Golden Gate compatibility errors and keeps {n} Canon, Epson, HP, Brother and Samsung printers ready for macOS 28.",
  "proof": "{downloads}+ downloads · {stars} stars on <a href=\"{repo}\">GitHub</a> · No account needed",
  "mock_who": "Your printer",
  "mock_bad": "Software not compatible",
@@ -182,7 +182,7 @@
   ],
   [
    "Which macOS versions?",
-   "Tested on macOS 27 on Apple Silicon. It should work on macOS 12 and later on Apple Silicon Macs."
+   "Tested on macOS 27 Golden Gate on Apple Silicon, and works on macOS 12 or later (including macOS 26 Tahoe and macOS 15 Sequoia). Because every driver is compiled natively for arm64 with no Rosetta dependency, it is built to keep working when Apple ends general Rosetta 2 support in macOS 28."
   ]
  ],
  "brand_title": "{b} Printer Driver for Mac (macOS 27, Apple Silicon) – Free",
