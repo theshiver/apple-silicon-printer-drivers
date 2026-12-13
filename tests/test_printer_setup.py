@@ -29,6 +29,7 @@ class PrinterSetupTest(unittest.TestCase):
         shutil.copytree(PAYLOAD / "share/brlaser/ppd", self.gp / "share/brlaser/ppd")
         shutil.copytree(PAYLOAD / "share/splix/ppd", self.gp / "share/splix/ppd")
         shutil.copytree(PAYLOAD / "share/foo2zjs/ppd", self.gp / "share/foo2zjs/ppd")
+        shutil.copytree(PAYLOAD / "share/hbpl1/ppd", self.gp / "share/hbpl1/ppd")
         shutil.copy(PAYLOAD / "share/dyesub-backend-only.txt", self.gp / "share")
         self.helper = self.gp / "bin/gutenprint-add"
         self.helper.write_text((PAYLOAD / "bin/gutenprint-add").read_text().replace(
@@ -61,6 +62,7 @@ fi
 ''')
         self.script(self.gp / "libexec/rastertobrlaser", "exit 0")
         self.script(self.gp / "libexec/rastertoqpdl", "exit 0")
+        self.script(self.gp / "libexec/rastertohbpl1", "exit 0")
         self.script(self.bin / "id", "echo 0")
         self.script(self.bin / "lpinfo", 'printf "%s\\n" "$TEST_DEVICES"')
         self.script(self.bin / "lpadmin", 'printf "%s\\n" "$@" > "$TEST_LOG"; exit "${TEST_FAIL:-0}"')
@@ -114,6 +116,8 @@ fi
             ("usb://Hewlett-Packard/HP%20LaserJet%20P1006?serial=123", "foo2-hp-laserjet-p1006"),
             ("usb://Hewlett-Packard/HP%20LaserJet%201018?serial=123", "foo2-hp-laserjet-1018"),
             ("usb://Dell/Dell%201355?serial=123", "foo2-dell-1355"),
+            ("usb://Dell/C1660w%20Color%20Printer?serial=123", "hbpl1-dell-c1660w"),
+            ("usb://Dell/C1760nw%20Color%20Printer?serial=123", "hbpl1-dell-c1760nw"),
             ("usb://Brother/HL-1212W?serial=123", ""),
             ("usb://Other/HL-1210W?serial=123", ""),
         ]:
@@ -160,6 +164,20 @@ fi
             text = p.read_text()
             self.assertNotIn("pstoqpdl", text, p.name)
             self.assertIn('"application/vnd.cups-raster 0 /Library/Printers/Gutenprint/libexec/rastertoqpdl"', text, p.name)
+
+    def test_hbpl1_network_queue_uses_absolute_filter(self):
+        uri = "socket://192.168.1.60"
+        self.run_helper("hbpl1-dell-c1660w", "Dell_C1660w", uri)
+        args = (self.root / "lpadmin.log").read_text().splitlines()
+        self.assertEqual(args[args.index("-v") + 1], uri)
+        self.assertEqual(args[args.index("-D") + 1], "Dell C1660w Color Printer - macprinterdrivers.com")
+        ppd = Path(args[args.index("-P") + 1]).read_text()
+        self.assertIn('"application/vnd.cups-raster 0 /Library/Printers/Gutenprint/libexec/rastertohbpl1"', ppd)
+
+    def test_missing_hbpl1_filter_fails_before_queue_creation(self):
+        (self.gp / "libexec/rastertohbpl1").unlink()
+        self.run_helper("hbpl1-dell-c1660w", "Dell", "socket://192.168.1.60", success=False)
+        self.assertFalse((self.root / "lpadmin.log").exists())
 
     def test_missing_splix_filter_fails_before_queue_creation(self):
         (self.gp / "libexec/rastertoqpdl").unlink()
@@ -211,7 +229,7 @@ fi
         (ppds / "HP LaserJet.gz").write_text("vendor")  # not ours
         ppds, output = self.install_all()
         names = {p.name for p in ppds.iterdir()}
-        shipped = {f"Gutenprint-{p.stem}.ppd.gz" for d in ("brlaser", "splix", "foo2zjs")
+        shipped = {f"Gutenprint-{p.stem}.ppd.gz" for d in ("brlaser", "splix", "foo2zjs", "hbpl1")
                    for p in (self.gp / "share" / d / "ppd").glob("*.ppd")}
         expected = shipped | {"Gutenprint-bjc-MP250-series.ppd.gz", "Gutenprint-hp-lj_p2015.ppd.gz", "HP LaserJet.gz"}
         self.assertEqual(names, expected)  # no dye-sub that can't print, no stale files
@@ -273,6 +291,9 @@ fi
                 for p in (PAYLOAD / "share/foo2zjs/ppd").glob("*.ppd")}
         self.assertEqual({m["id"]: m["name"] for m in models if m["id"].startswith("foo2-")}, foo2)
         self.assertIn("foo2-hp-laserjet-p1006", (ROOT / "docs/hp/laserjet-p1006/index.html").read_text())
+        hbpl1 = {p.stem: re.search(r'\*ModelName: "(.*)"', p.read_text()).group(1)
+                 for p in (PAYLOAD / "share/hbpl1/ppd").glob("*.ppd")}
+        self.assertEqual({m["id"]: m["name"] for m in models if m["id"].startswith("hbpl1-")}, hbpl1)
         # brand aliases must not move pages that are already published
         listed = (ROOT / "docs/supported-printers.txt").read_text()
         for rel in ("minolta/pagepro-6", "konica-minolta/magicolor-1600w"):

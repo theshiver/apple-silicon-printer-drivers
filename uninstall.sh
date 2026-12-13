@@ -1,11 +1,11 @@
 #!/bin/sh
-# Removes the Gutenprint and bundled brlaser, SpliX and foo2zjs drivers, its PPDs, queues and the gutenprint-add helper.
+# Removes the Gutenprint and bundled brlaser, SpliX, foo2zjs and HBPL drivers, its PPDs, queues and the gutenprint-add helper.
 # Vendor files moved aside by the installer stay in /Users/Shared/printer-driver-backup.
 [ "$(id -u)" = 0 ] || { echo "run with sudo"; exit 1; }
 [ -n "${SUDO_USER:-}" ] && sudo -H -u "$SUDO_USER" /Library/Printers/Gutenprint/bin/airprint-share set 2>/dev/null
 for f in /etc/cups/ppd/*.ppd; do
   [ -f "$f" ] || continue; q=$(basename "$f" .ppd)
-  grep -qsE 'rastertogutenprint|/Library/Printers/Gutenprint/libexec/rastertobrlaser|/Library/Printers/Gutenprint/libexec/rastertoqpdl|/Library/Printers/Gutenprint/libexec/rastertofoo-' "$f" && lpadmin -x "$q" && echo "removed queue $q"
+  grep -qsE 'rastertogutenprint|/Library/Printers/Gutenprint/libexec/rastertobrlaser|/Library/Printers/Gutenprint/libexec/rastertoqpdl|/Library/Printers/Gutenprint/libexec/rastertofoo-|/Library/Printers/Gutenprint/libexec/rastertohbpl1' "$f" && lpadmin -x "$q" && echo "removed queue $q"
 done
 for FW_PLIST in /Library/LaunchDaemons/com.macprinterdrivers.foo2-firmware.plist /Library/LaunchDaemons/com.github.apple-silicon-printer-drivers.foo2-firmware.plist; do
   launchctl bootout system "$FW_PLIST" >/dev/null 2>&1 || true

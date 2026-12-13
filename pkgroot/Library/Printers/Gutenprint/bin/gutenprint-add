@@ -22,7 +22,7 @@ all_models() {
     printf '%s %s\n' "$(basename "$p" .ppd)" "$(sed -n 's/^\*ShortNickName: "\(.*\)"/\1/p' "$p")"
   done
   # ShortNickName stops at 31 characters, and some of these names are longer
-  for p in "$GP"/share/foo2zjs/ppd/*.ppd; do
+  for p in "$GP"/share/foo2zjs/ppd/*.ppd "$GP"/share/hbpl1/ppd/*.ppd; do
     [ -f "$p" ] || continue
     printf '%s %s\n' "$(basename "$p" .ppd)" "$(sed -n 's/^\*ModelName: "\(.*\)"/\1/p' "$p")"
   done
@@ -43,7 +43,7 @@ case "${1:-}" in
     O="$T/out"; mkdir -p "$O" "$PPDDIR" || exit 1
     LC_ALL=C "$GEN" -Z -p "$O" >/dev/null 2>&1 || { echo "PPD generation failed"; exit 1; }
     sed 's#^\(.*\)$#'"$O"'/stp-\1.5.3.ppd#' "$NOBACKEND" | tr '\n' '\0' | xargs -0 rm -f
-    for d in brlaser splix foo2zjs; do
+    for d in brlaser splix foo2zjs hbpl1; do
       for f in "$GP/share/$d/ppd"/*.ppd; do [ -f "$f" ] && cp "$GP/share/$d/ppd"/*.ppd "$O"/; break; done
     done
     find "$O" -name '*.ppd' -exec perl -pi -e "$FIX" {} + &&
@@ -94,6 +94,10 @@ case "$MODEL" in
   foo2-*)
     SRC="$GP/share/foo2zjs/ppd/$MODEL.ppd"
     [ -f "$SRC" ] || { echo "unknown model id: $MODEL (try --list)"; exit 1; };;
+  hbpl1-*)
+    SRC="$GP/share/hbpl1/ppd/$MODEL.ppd"
+    [ -f "$SRC" ] || { echo "unknown model id: $MODEL (try --list)"; exit 1; }
+    [ -x "$GP/libexec/rastertohbpl1" ] || { echo "HBPL filter missing; reinstall the package"; exit 1; };;
   *)
     # LC_ALL=C: genppd honors LC_NUMERIC, and a comma-decimal locale writes "PageSize[612,000 ..." (CUPS: Unknown operator)
     LC_ALL=C "$GEN" -p "$T" "$MODEL" >/dev/null 2>&1 || { echo "unknown model id: $MODEL (try --list)"; exit 1; }
@@ -107,14 +111,14 @@ chmod 644 "$OUT"
 rm -f "$OUT.gz"
 # The friendly name goes into the queue description, which is what Printers & Scanners shows.
 NICK="$(grep '^\*ShortNickName' "$OUT" | cut -d'"' -f2) - macprinterdrivers.com"
-case "$MODEL" in foo2-*) NICK=$(grep '^\*NickName' "$OUT" | cut -d'"' -f2);; esac
+case "$MODEL" in foo2-*|hbpl1-*) NICK=$(grep '^\*NickName' "$OUT" | cut -d'"' -f2);; esac
 echo "PPD installed: $OUT"
 echo "  ($NICK)"
 if [ -z "$URI" ]; then
   # try to auto-match a USB printer by manufacturer word of the model id
   BRAND=$(grep '^\*Manufacturer' "$OUT" | cut -d'"' -f2 | awk '{print $1}')
   case "$MODEL" in
-    brlaser-*|splix-*|foo2-*)
+    brlaser-*|splix-*|foo2-*|hbpl1-*)
       URI=$(lpinfo -v 2>/dev/null | awk '$2 ~ /^usb:\/\//{print $2}' | while read -r device; do
         if [ "$("$0" --match-usb "$device")" = "$MODEL" ]; then printf '%s\n' "$device"; break; fi
       done);;
