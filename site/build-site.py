@@ -13,7 +13,7 @@ DOCS = ROOT / "docs"
 BASE = "https://macprinterdrivers.com"
 REPO = "https://github.com/theshiver/apple-silicon-printer-drivers"
 RELEASE = f"{REPO}/releases/latest"
-PKG = "Mac-Printer-Drivers-2.1.1.pkg"
+PKG = "Mac-Printer-Drivers-2.1.2.pkg"
 TODAY = datetime.date.today().isoformat()
 
 models = json.load(open(DOCS / "models.json"))
@@ -400,7 +400,8 @@ def model_page(m, b, siblings, is_indexed=False):
         (f"Does the {name} work on macOS 27 Golden Gate, macOS 26 Tahoe and Apple Silicon?",
          f"Yes. This free package adds a native arm64 {driver_name(mid)} driver for the {name}. It runs on every Apple Silicon Mac with macOS 12 or later, including macOS 27 Golden Gate, without Rosetta."),
         (f"Do I need to write my own {name} driver?",
-         f"No. The {name} is already supported by {driver_name(mid)}, an open source driver with years of tuning for this printer. Install the package; there is nothing to write, compile or patch."),
+         (f"No. The {name} is already supported by {driver_name(mid)}, an open source driver with years of tuning for this printer. Install the package; there is nothing to write, compile or patch." if not mid.startswith("hbpl1-")
+          else f"No. The {name} is already supported by the bundled open source HBPL driver. Install the package; there is nothing to write, compile or patch.")),
         (f"Why does my {name} say “The printer software is not compatible with this device”?",
          f"{b}'s Mac driver for the {name} is Intel-only, and macOS 27 Golden Gate marks Intel-only printer drivers as incompatible. Install this package, restart the Mac once, then unplug and re-plug the printer."),
     ]
