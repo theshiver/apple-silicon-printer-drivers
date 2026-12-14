@@ -456,10 +456,20 @@ TIER1_SPECIFIC_NOTES = {
         "The Samsung SCX-3400 / SCX-3405 multifunction laser prints natively via arm64 SpliX (rastertoqpdl) on Apple Silicon. "
         "Note that this package covers printing only; flatbed/ADF scanning requires Apple Image Capture, VueScan, or SANE."
     ),
+    "samsung/scx-4200": (
+        "The Samsung SCX-4200 is a compact USB monochrome multifunction SPL laser without AirPrint. "
+        "Native arm64 SpliX (rastertoqpdl) restores printing on macOS 27 Golden Gate without Rosetta; delete any leftover Samsung Intel queue first. "
+        "Printing only (scanning requires macOS Image Capture, VueScan, or SANE)."
+    ),
     "samsung/scx-4300": (
         "The Samsung SCX-4300 is a USB monochrome multifunction SPL laser without AirPrint. "
         "Native arm64 SpliX (rastertoqpdl) restores printing on macOS 27 Golden Gate without Rosetta; delete any leftover Samsung Intel queue showing “Filter” failed first. "
         "Printing only (scanning requires macOS Image Capture, VueScan, or SANE)."
+    ),
+    "samsung/scx-4521f": (
+        "The Samsung SCX-4521F is a monochrome multifunction SPL laser printer that prints natively via arm64 SpliX (rastertoqpdl) on Apple Silicon without Rosetta. "
+        "Delete any leftover Samsung Intel queue showing “Filter” failed first. "
+        "Printing only (for flatbed/ADF scanning use macOS Image Capture, VueScan, or SANE)."
     ),
     "samsung/ml-1640": (
         "The Samsung ML-1640 is a USB-only monochrome SPL laser without AirPrint. "
@@ -514,6 +524,11 @@ TIER1_SPECIFIC_NOTES = {
         "The Brother DCP-7030 is a USB multifunction monochrome laser. This package restores printing natively on Apple Silicon without Rosetta; "
         "for scanning, use macOS Image Capture or VueScan."
     ),
+    "brother/dcp-1510-series": (
+        "The Brother DCP-1510 series is a USB monochrome multifunction laser without AirPrint. "
+        "Native arm64 brlaser restores printing on macOS 27 Golden Gate without Rosetta; delete any leftover Brother Intel queue first. "
+        "Printing only (for scanning use macOS Image Capture or VueScan)."
+    ),
     "brother/dcp-7040": (
         "The Brother DCP-7040 is a USB multifunction monochrome laser with an automatic document feeder (ADF) that lacks AirPrint and PostScript. "
         "Native arm64 brlaser restores printing on macOS 27 Golden Gate without Rosetta; delete any leftover Brother Intel queue first. "
@@ -562,9 +577,18 @@ TIER1_SPECIFIC_NOTES = {
         "The Canon PIXMA iP4700 works natively over USB on macOS 27 Golden Gate via Gutenprint. "
         "Restart once after installing if Canon's Intel USB driver was previously present."
     ),
+    "canon/mx410-series": (
+        "The Canon MX410 series multifunction inkjet prints over USB or Wi-Fi via native arm64 Gutenprint without Rosetta. "
+        "Restart once after installing if Canon's older Intel USB driver was ever installed; for Wi-Fi, add it under System Settings → Printers & Scanners → Select Software… → “Canon MX410 series - CUPS+Gutenprint”. "
+        "Printing only (use macOS Image Capture or VueScan for scanning)."
+    ),
     "canon/mx490-series": (
         "The Canon PIXMA MX490 / MX492 / MX495 all-in-one inkjet prints over USB or Wi-Fi via native arm64 Gutenprint. "
         "If Canon's older Intel USB driver was ever installed on this Mac, restart once after installing so the blocking kernel extension is cleared. Printing only; use macOS Image Capture or VueScan for scanning."
+    ),
+    "canon/pro9000-mk-ii-series": (
+        "The Canon Pro9000 Mk.II series photo inkjet prints natively over USB on Apple Silicon via arm64 Gutenprint without Rosetta. "
+        "If Canon's legacy Intel USB driver was previously installed on your Mac, restart once after installing so the blocking USB kernel extension is cleared, then select “Canon Pro9000 Mk.II series - CUPS+Gutenprint”."
     ),
     "hp/laserjet-1010": (
         "Unlike the 1018 and 1020, the HP LaserJet 1010 uses Gutenprint's PCL driver directly and does not require RAM firmware upload. "
@@ -598,6 +622,10 @@ TIER1_SPECIFIC_NOTES = {
     "hp/laserjet-pro-m12w": (
         "The HP LaserJet Pro M12w works over USB (auto-configured) or Wi-Fi (via Add Printer → Select Software… → “HP LaserJet Pro M12w - macprinterdrivers.com”) "
         "using the native arm64 foo2zjs filter."
+    ),
+    "hp/laserjet-m1005-mfp": (
+        "The HP LaserJet M1005 MFP is a host-based monochrome multifunction laser driven natively by the arm64 foo2xqx filter without needing RAM firmware upload or HP Smart. "
+        "Remove any Generic PostScript queue (which prints blank pages) and pick “HP LaserJet M1005 MFP - macprinterdrivers.com”. Printing only (no scanner driver)."
     ),
     "hp/laserjet-m1120-mfp": (
         "The HP LaserJet M1120 MFP is a host-based monochrome multifunction laser driven natively by the arm64 foo2xqx filter without needing RAM firmware upload or HP Easy Start. "
