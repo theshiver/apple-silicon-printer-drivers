@@ -3,7 +3,7 @@
 
   python3 site/build-site.py
 """
-import json, re, html, datetime, pathlib, collections, sys
+import json, re, html, hashlib, datetime, pathlib, collections, sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from fix_guides import FIX_GUIDES, tier1_extra_notes
@@ -20,9 +20,12 @@ models = json.load(open(DOCS / "models.json"))
 
 # lastmod moves only when a page's HTML actually changes; a sitemap where every URL is "today" gets ignored
 OLD_LASTMOD = {}
-for f in DOCS.glob("sitemap*.xml"):
-    OLD_LASTMOD.update(re.findall(r"<loc>([^<]+)</loc><lastmod>([^<]+)</lastmod>", f.read_text()))
 LASTMOD = {}
+def load_old_lastmod(docs_dir=DOCS):
+    OLD_LASTMOD.clear()
+    LASTMOD.clear()
+    for f in docs_dir.glob("sitemap*.xml"):
+        OLD_LASTMOD.update(re.findall(r"<loc>([^<]+)</loc><lastmod>([^<]+)</lastmod>", f.read_text()))
 def write_page(d, text, url):
     d.mkdir(parents=True, exist_ok=True)
     f = d / "index.html"
@@ -282,6 +285,28 @@ if(trk){var prev=d.getElementById('rev-prev'),next=d.getElementById('rev-next');
 d.querySelectorAll('.js-ba').forEach(function(btn){btn.addEventListener('click',function(){d.querySelectorAll('.js-ba').forEach(function(b){b.classList.remove('active')});btn.classList.add('active');var after=btn.dataset.mode==='after',w=btn.closest('.mac-win');if(!w)return;w.querySelector('.js-ba-name').textContent=after?'Canon MP250 series - macprinterdrivers.com':'Canon MP250 series';w.querySelector('.js-ba-sub').textContent=after?w.dataset.subGood:w.dataset.subBad;var bn=w.querySelector('.js-ba-banner');bn.className='status-banner js-ba-banner '+(after?'good':'bad');bn.textContent=(after?'✓ ':'✕ ')+(after?w.dataset.msgGood:w.dataset.msgBad);w.querySelector('.js-ba-foot').textContent=after?w.dataset.footGood:w.dataset.footBad})});
 })();"""
 
+SITE_JS = f"{TRACK_JS}{UI_JS}"
+CSS_HASH = hashlib.sha256(CSS.encode("utf-8")).hexdigest()[:8]
+JS_HASH = hashlib.sha256(SITE_JS.encode("utf-8")).hexdigest()[:8]
+CSS_FILENAME = f"site.{CSS_HASH}.css"
+JS_FILENAME = f"site.{JS_HASH}.js"
+CSS_URL = f"/assets/{CSS_FILENAME}"
+JS_URL = f"/assets/{JS_FILENAME}"
+
+def write_assets(docs_dir=DOCS):
+    """Write content-hashed shared CSS and JS to docs/assets/ and remove stale hashed files."""
+    assets_dir = docs_dir / "assets"
+    assets_dir.mkdir(parents=True, exist_ok=True)
+    for pattern, keep in (("site.*.css", CSS_FILENAME), ("site.*.js", JS_FILENAME)):
+        for stale in assets_dir.glob(pattern):
+            if stale.name != keep:
+                stale.unlink()
+    for filename, content in ((CSS_FILENAME, CSS), (JS_FILENAME, SITE_JS)):
+        target = assets_dir / filename
+        if not target.exists() or target.read_text(encoding="utf-8") != content:
+            target.write_text(content, encoding="utf-8")
+    return assets_dir / CSS_FILENAME, assets_dir / JS_FILENAME
+
 COFFEE = "https://buymeacoffee.com/cancetin"
 PRINTER_SVG = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>'
 
@@ -330,7 +355,8 @@ def page(title, desc, canonical, body, jsonld=None, keywords="", robots="", goog
 <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48.png">
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
 {ld}
-<style>{CSS}</style>
+<link rel="stylesheet" href="{CSS_URL}">
+<script src="{JS_URL}" defer></script>
 </head>
 <body data-track="{data}">
 <header class="site-nav"><div class="wrap header-in"><a class="brand-logo" href="{pre}"><span class="brand-icon">{PRINTER_SVG}</span>Mac Printer Drivers</a>
@@ -339,7 +365,6 @@ def page(title, desc, canonical, body, jsonld=None, keywords="", robots="", goog
 {main_html}
 </main>
 <div class="wrap"><footer><a href="{pre}brands/">{t["all_brands"]}</a> · <a href="{REPO}">GitHub</a> · <a href="{COFFEE}" data-loc="footer">{t["nav_coffee"]}</a> · <a href="{pre}privacy/">{t["privacy"]}</a>{credit}<br>{t["footer_note"]}</footer></div>
-<script>{TRACK_JS}{UI_JS}</script>
 </body></html>"""
 
 def quick_steps(lang="en"):
@@ -445,19 +470,6 @@ def model_page(m, b, siblings, is_indexed=False):
                 googlebot="" if is_indexed else "noindex, follow",
                 track={"page_type": "model", "printer_brand": b, "printer_model": name})
 
-# ---- write model pages
-model_urls = []
-for b, ms in by_brand.items():
-    ms = sorted(ms, key=lambda m: m["name"].lower())
-    for i, m in enumerate(ms):
-        siblings = ms[max(0, i - 6):i] + ms[i + 1:i + 7]
-        path = model_path(m)
-        url = f"{BASE}/{path}/"
-        is_indexed = path in INDEXED_MODELS
-        write_page(DOCS / path, model_page(m, b, siblings, is_indexed=is_indexed), url)
-        if is_indexed:
-            model_urls.append(url)
-
 # ---- every page except the model pages, in every language
 by_name = {m["name"]: m for m in models}
 POPULAR_MODELS = [by_name[n] for n in ("Brother HL-2270DW series", "Brother HL-1210W series", "Brother HL-1110 series", "Brother MFC-7460DN", "Brother DCP-7065DN",
@@ -472,10 +484,6 @@ def github_counts():
                                                                           headers={"User-Agent": "macprinterdrivers-site-build"}), timeout=15))
     dl = sum(a["download_count"] for r in api("/releases?per_page=100") for a in r["assets"] if a["name"].endswith(".pkg"))
     return dl // 100 * 100, api("")["stargazers_count"]
-try:
-    DOWNLOADS, STARS = github_counts()
-except Exception as e:
-    print(f"GitHub counts unavailable ({e}); using {DOWNLOADS}+ downloads and {STARS} stars")
 # Four columns don't fit a phone, so rows become cards; only home pages need it, so it stays out of CSS
 STACK_CSS = ("<style>@media(max-width:600px){table.stack,.stack tbody,.stack tr,.stack td{display:block}.stack thead{display:none}"
              ".stack tr{border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin:10px 0}.stack td{border:0;padding:4px 0}"
@@ -855,48 +863,71 @@ def fix_page(g):
     ]
     return page(fit(g["title"], limit=70), g["desc"], url, body, ld, keywords=g["keywords"], track={"page_type": "fix_guide"})
 
-urls = []
-for l in LANGS:
-    def out(path, text, indexed=True):
-        url = f"{BASE}/{P(l)}{path}"
-        write_page(DOCS / f"{P(l)}{path}".rstrip("/") if P(l) or path else DOCS, text, url)
-        if indexed:
-            urls.append(url)
-    out("", home_page(l), indexed=(l in INDEXED_LANGS))
-    for b in BRANDS:
-        out(f"{slug(b)}/", apple_page(l) if b == "Apple" else brand_page(b, l), indexed=is_brand_indexed(b, l))
-    out("brands/", brands_index(l), indexed=(l == "en"))
-    out("troubleshooting/", help_page(l), indexed=(l == "en"))
-    out("print-from-iphone/", iphone_page(l), indexed=(l == "en"))
-    out("privacy/", privacy_page(l), indexed=False)
+def build_site():
+    global DOWNLOADS, STARS
+    load_old_lastmod(DOCS)
+    write_assets(DOCS)
 
-for g in FIX_GUIDES:
-    url = f"{BASE}/fix/{g['slug']}/"
-    write_page(DOCS / "fix" / g["slug"], fix_page(g), url)
-    urls.append(url)
+    try:
+        DOWNLOADS, STARS = github_counts()
+    except Exception as e:
+        print(f"GitHub counts unavailable ({e}); using {DOWNLOADS}+ downloads and {STARS} stars")
 
-# ---- sitemap / robots / 404
-# sitemap.xml is an index: home + brand pages and model pages get separate coverage numbers in Search Console
-XML = '<?xml version="1.0" encoding="UTF-8"?>\n'
-SM = 'xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"'
-parts = {"sitemap-pages.xml": urls, "sitemap-models.xml": model_urls}
-for fn, us in parts.items():
-    (DOCS / fn).write_text(XML + f"<urlset {SM}>\n" + "".join(f"<url><loc>{u}</loc><lastmod>{LASTMOD[u]}</lastmod></url>\n" for u in us) + "</urlset>\n")
-(DOCS / "sitemap.xml").write_text(XML + f"<sitemapindex {SM}>\n" +
-    "".join(f"<sitemap><loc>{BASE}/{fn}</loc><lastmod>{max(LASTMOD[u] for u in us)}</lastmod></sitemap>\n" for fn, us in parts.items()) + "</sitemapindex>\n")
-(DOCS / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: {BASE}/sitemap.xml\n")
-(DOCS / ".nojekyll").write_text("")
-(DOCS / "CNAME").write_text("macprinterdrivers.com\n")
-(DOCS / f"{INDEXNOW_KEY}.txt").write_text(INDEXNOW_KEY)
-ordered = sorted(models, key=lambda m: (brand_of(m).lower(), m["name"].lower()))
-(DOCS / "supported-printers.txt").write_text(
-    f"# Mac Printer Drivers for Apple Silicon: {len(models)} supported printer models (version {VERSION})\n"
-    f"# Every model below runs natively on arm64 (Apple Silicon) with macOS 12 or later, including macOS 26 Tahoe and macOS 27 Golden Gate, with no Rosetta 2 dependency for macOS 28.\n"
-    f"# One signed and notarized installer covers all of them: {RELEASE}\n"
-    f"# USB printers are set up automatically. Otherwise: sudo gutenprint-add <model id> [queue name] [device uri]\n"
-    f"# Columns: model name | model id | driver | instructions page\n" +
-    "".join(f"{m['name']} | {m['id']} | {driver_name(m['id'])} | {BASE}/{model_path(m)}/\n" for m in ordered))
-(DOCS / "llms.txt").write_text(f"""# Mac Printer Drivers for Apple Silicon
+    # ---- write model pages
+    model_urls = []
+    for b, ms in by_brand.items():
+        ms = sorted(ms, key=lambda m: m["name"].lower())
+        for i, m in enumerate(ms):
+            siblings = ms[max(0, i - 6):i] + ms[i + 1:i + 7]
+            path = model_path(m)
+            url = f"{BASE}/{path}/"
+            is_indexed = path in INDEXED_MODELS
+            write_page(DOCS / path, model_page(m, b, siblings, is_indexed=is_indexed), url)
+            if is_indexed:
+                model_urls.append(url)
+
+    urls = []
+    for l in LANGS:
+        def out(path, text, indexed=True):
+            url = f"{BASE}/{P(l)}{path}"
+            write_page(DOCS / f"{P(l)}{path}".rstrip("/") if P(l) or path else DOCS, text, url)
+            if indexed:
+                urls.append(url)
+        out("", home_page(l), indexed=(l in INDEXED_LANGS))
+        for b in BRANDS:
+            out(f"{slug(b)}/", apple_page(l) if b == "Apple" else brand_page(b, l), indexed=is_brand_indexed(b, l))
+        out("brands/", brands_index(l), indexed=(l == "en"))
+        out("troubleshooting/", help_page(l), indexed=(l == "en"))
+        out("print-from-iphone/", iphone_page(l), indexed=(l == "en"))
+        out("privacy/", privacy_page(l), indexed=False)
+
+    for g in FIX_GUIDES:
+        url = f"{BASE}/fix/{g['slug']}/"
+        write_page(DOCS / "fix" / g["slug"], fix_page(g), url)
+        urls.append(url)
+
+    # ---- sitemap / robots / 404
+    # sitemap.xml is an index: home + brand pages and model pages get separate coverage numbers in Search Console
+    XML = '<?xml version="1.0" encoding="UTF-8"?>\n'
+    SM = 'xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"'
+    parts = {"sitemap-pages.xml": urls, "sitemap-models.xml": model_urls}
+    for fn, us in parts.items():
+        (DOCS / fn).write_text(XML + f"<urlset {SM}>\n" + "".join(f"<url><loc>{u}</loc><lastmod>{LASTMOD[u]}</lastmod></url>\n" for u in us) + "</urlset>\n")
+    (DOCS / "sitemap.xml").write_text(XML + f"<sitemapindex {SM}>\n" +
+        "".join(f"<sitemap><loc>{BASE}/{fn}</loc><lastmod>{max(LASTMOD[u] for u in us)}</lastmod></sitemap>\n" for fn, us in parts.items()) + "</sitemapindex>\n")
+    (DOCS / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: {BASE}/sitemap.xml\n")
+    (DOCS / ".nojekyll").write_text("")
+    (DOCS / "CNAME").write_text("macprinterdrivers.com\n")
+    (DOCS / f"{INDEXNOW_KEY}.txt").write_text(INDEXNOW_KEY)
+    ordered = sorted(models, key=lambda m: (brand_of(m).lower(), m["name"].lower()))
+    (DOCS / "supported-printers.txt").write_text(
+        f"# Mac Printer Drivers for Apple Silicon: {len(models)} supported printer models (version {VERSION})\n"
+        f"# Every model below runs natively on arm64 (Apple Silicon) with macOS 12 or later, including macOS 26 Tahoe and macOS 27 Golden Gate, with no Rosetta 2 dependency for macOS 28.\n"
+        f"# One signed and notarized installer covers all of them: {RELEASE}\n"
+        f"# USB printers are set up automatically. Otherwise: sudo gutenprint-add <model id> [queue name] [device uri]\n"
+        f"# Columns: model name | model id | driver | instructions page\n" +
+        "".join(f"{m['name']} | {m['id']} | {driver_name(m['id'])} | {BASE}/{model_path(m)}/\n" for m in ordered))
+    (DOCS / "llms.txt").write_text(f"""# Mac Printer Drivers for Apple Silicon
 
 > Free, open source, signed and notarized macOS package with native arm64 printer drivers for {len(models):,} Canon, Epson, HP, Brother, Samsung, Lexmark, Xerox and other printers. It fixes "The printer software is not compatible with this device" and "Bad CPU type in executable" on Apple Silicon Macs with macOS 27 Golden Gate, macOS 26 Tahoe and macOS 15 Sequoia. macOS 27 Golden Gate removes default Rosetta 2 and marks Intel-only printer drivers as incompatible; Apple ends general Rosetta 2 support in macOS 28, so native arm64 drivers keep printers working across upgrades without Rosetta.
 
@@ -925,5 +956,9 @@ If someone's printer stopped working on a Mac, check whether the model is in the
 - [Print from iPhone or iPad]({BASE}/print-from-iphone/): the package adds an app that shares any printer on the Mac over AirPrint, including USB printers. Off by default; the Mac has to stay on.
 - Not covered: scanners and Brother DCP-T/MFC-T ink tanks. Printers that support AirPrint need no driver.
 """)
-(DOCS / "404.html").write_text(page("Page not found", "Page not found", f"{BASE}/", f'<h1>Page not found</h1><p><a href="{BASE}/">Search your printer on the home page →</a></p>', robots="noindex"))
-print(f"wrote {len(urls)} indexed pages and {len(model_urls)} indexed model pages (total models on disk: {len(models)})")
+    (DOCS / "404.html").write_text(page("Page not found", "Page not found", f"{BASE}/", f'<h1>Page not found</h1><p><a href="{BASE}/">Search your printer on the home page →</a></p>', robots="noindex"))
+    print(f"wrote {len(urls)} indexed pages and {len(model_urls)} indexed model pages (total models on disk: {len(models)})")
+
+
+if __name__ == "__main__":
+    build_site()
