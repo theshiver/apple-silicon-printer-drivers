@@ -33,23 +33,62 @@ final class Model: ObservableObject {
     @Published var printers: [Printer] = []
     @Published var loaded = false
 
+    private let worker = DispatchQueue(label: "com.macprinterdrivers.airprint.helper", qos: .userInitiated)
+    private var generation: UInt64 = 0
+    private var workerBusy = false
+    private var refreshInFlight = false
+    private var pendingRefresh = false
+    private var pendingWanted: [String]?
+
     func refresh() {
-        DispatchQueue.global().async {
-            let list = run(["info"]).split(separator: "\n").compactMap { line -> Printer? in
-                let f = line.split(separator: "\t", omittingEmptySubsequences: false).map(String.init)
-                return f.count == 4 ? Printer(id: f[0], name: f[1], shared: f[2] == "1", reachable: f[3] == "1") : nil
-            }
-            DispatchQueue.main.async { self.printers = list; self.loaded = true }
-        }
+        guard !refreshInFlight && !pendingRefresh else { return }
+        pendingRefresh = true
+        generation += 1
+        drain()
     }
 
     func toggle(_ id: String, _ on: Bool) {
         guard let i = printers.firstIndex(where: { $0.id == id }) else { return }
         printers[i].shared = on
-        let wanted = printers.filter(\.shared).map(\.id)
-        DispatchQueue.global().async {
-            run(["set"] + wanted)
-            self.refresh()
+        generation += 1
+        pendingWanted = printers.filter(\.shared).map(\.id)
+        pendingRefresh = true
+        drain()
+    }
+
+    private func drain() {
+        guard !workerBusy else { return }
+        if let wanted = pendingWanted {
+            pendingWanted = nil
+            workerBusy = true
+            worker.async {
+                run(["set"] + wanted)
+                DispatchQueue.main.async {
+                    self.workerBusy = false
+                    self.drain()
+                }
+            }
+            return
+        }
+        guard pendingRefresh else { return }
+        pendingRefresh = false
+        workerBusy = true
+        refreshInFlight = true
+        let gen = generation
+        worker.async {
+            let list = run(["info"]).split(separator: "\n").compactMap { line -> Printer? in
+                let f = line.split(separator: "\t", omittingEmptySubsequences: false).map(String.init)
+                return f.count == 4 ? Printer(id: f[0], name: f[1], shared: f[2] == "1", reachable: f[3] == "1") : nil
+            }
+            DispatchQueue.main.async {
+                self.workerBusy = false
+                self.refreshInFlight = false
+                if gen == self.generation {
+                    self.printers = list
+                    self.loaded = true
+                }
+                self.drain()
+            }
         }
     }
 }
