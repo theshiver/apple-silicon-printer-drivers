@@ -104,6 +104,63 @@ echo "printer Canon_MP250__Mac_ is idle.  enabled since Fri Sep 19 14:43:48 2025
         self.run_share("set")
         self.assertEqual(self.run_share("shared"), [])
 
+    def test_escapes_xml_metacharacters_in_queue_name(self):
+        lpstat = self.root / "commands" / "lpstat"
+        lpstat.write_text("""#!/bin/sh
+if [ "$1" = -v ]; then echo "device for $2: socket://127.0.0.1:9/"; exit; fi
+if [ "$1" = -l ]; then printf 'printer %s is idle.\\n' "$3"; exit; fi
+printf '%s\\n' 'printer A&B is idle.  enabled since Fri Sep 19 14:43:48 2025'
+printf '%s\\n' 'printer X&Y<Z>\\n&W is idle.  enabled since Fri Sep 19 14:43:48 2025'
+""")
+        lpstat.chmod(0o755)
+        self.run_share("set", "A&B", r"X&Y<Z>\n&W")
+        ab = self.agent("A&B")
+        self.assertEqual(ab["Label"], "com.macprinterdrivers.airprint.A&B")
+        self.assertEqual(ab["EnvironmentVariables"]["AIRPRINT_QUEUE"], "A&B")
+        ab_args = ab["ProgramArguments"]
+        self.assertTrue(ab_args[ab_args.index("-d") + 1].endswith("/A&B"))
+        self.assertEqual(ab_args[-1], "A&B (Mac)")
+
+        special = self.agent(r"X&Y<Z>\n&W")
+        self.assertEqual(special["Label"], r"com.macprinterdrivers.airprint.X&Y<Z>\n&W")
+        self.assertEqual(special["EnvironmentVariables"]["AIRPRINT_QUEUE"], r"X&Y<Z>\n&W")
+        sp_args = special["ProgramArguments"]
+        self.assertTrue(sp_args[sp_args.index("-d") + 1].endswith(r"/X&Y<Z>\n&W"))
+        self.assertEqual(sp_args[-1], r"X&Y<Z>\n&W (Mac)")
+
+    def test_wildcard_queue_name_does_not_glob_in_info_or_set(self):
+        lpstat = self.root / "commands" / "lpstat"
+        lpstat.write_text("""#!/bin/sh
+if [ "$1" = -v ]; then echo "device for $2: socket://127.0.0.1:9/"; exit; fi
+if [ "$1" = -l ]; then printf 'printer %s is idle.\\n' "$3"; exit; fi
+printf '%s\\n' 'printer HP* is idle.  enabled since Fri Sep 19 14:43:48 2025'
+""")
+        lpstat.chmod(0o755)
+        workdir = self.root / "cwd"
+        workdir.mkdir()
+        (workdir / "HP_CANARY_1").write_text("")
+        (workdir / "HP_CANARY_2").write_text("")
+
+        r = subprocess.run([str(self.share), "info"], env=self.env, cwd=workdir, capture_output=True, text=True)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        lines = r.stdout.splitlines()
+        self.assertEqual(lines, ["HP*\tHP*\t0\t0"])
+
+        r = subprocess.run([str(self.share), "set", "HP*"], env=self.env, cwd=workdir, capture_output=True, text=True)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        plist_path = self.agents / "com.macprinterdrivers.airprint.HP*.plist"
+        self.assertTrue(plist_path.exists())
+        self.assertEqual(self.agent("HP*")["EnvironmentVariables"]["AIRPRINT_QUEUE"], "HP*")
+
+        r = subprocess.run([str(self.share), "info"], env=self.env, cwd=workdir, capture_output=True, text=True)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertEqual(r.stdout.splitlines(), ["HP*\tHP*\t1\t0"])
+
+        r = subprocess.run([str(self.share), "set"], env=self.env, cwd=workdir, capture_output=True, text=True)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertFalse(plist_path.exists())
+        self.assertEqual(self.run_share("shared"), [])
+
     def forward(self, content_type, **ipp):
         lp = self.root / "lp"
         out = self.root / "lp.out"
@@ -135,6 +192,44 @@ echo "printer Canon_MP250__Mac_ is idle.  enabled since Fri Sep 19 14:43:48 2025
         code, args = self.forward("image/urf")
         self.assertEqual(code, 1)
         self.assertIsNone(args)
+
+    def test_forward_blocks_invalid_media_and_allows_valid_pwg_names(self):
+        for media in ("na_letter_8.5x11in", "iso_a4_210x297mm", "na_govt-letter_8x10in"):
+            code, args = self.forward("application/pdf", IPP_MEDIA=media)
+            self.assertEqual(code, 0)
+            self.assertIn(f"media={media}", args)
+
+        for bad in (
+            "na_letter_8.5x11in marker-opt=canary",
+            "na_letter_8.5x11in\traw",
+            "iso_a4=raw",
+            'iso_a4"raw',
+            "iso_a4;raw",
+        ):
+            code, args = self.forward("application/pdf", IPP_MEDIA=bad)
+            self.assertEqual(code, 0)
+            self.assertFalse(any(a.startswith("media=") for a in args), args)
+            self.assertNotIn("marker-opt=canary", args)
+            self.assertNotIn("raw", args)
+
+        col = "{media-size={x-dimension=10160 y-dimension=15240}}"
+        code, args = self.forward("application/pdf", IPP_MEDIA="na_letter_8.5x11in marker-opt=canary", IPP_MEDIA_COL=col)
+        self.assertEqual(code, 0)
+        self.assertIn("media=Custom.101.6x152.4mm", args)
+        self.assertNotIn("marker-opt=canary", args)
+
+    def test_forward_restricts_sides_to_valid_ipp_keywords(self):
+        for sides in ("one-sided", "two-sided-long-edge", "two-sided-short-edge"):
+            code, args = self.forward("application/pdf", IPP_SIDES=sides)
+            self.assertEqual(code, 0)
+            self.assertIn(f"sides={sides}", args)
+
+        for bad in ("one-sided marker-side=canary", "two-sided-long-edge raw", "invalid-sides"):
+            code, args = self.forward("application/pdf", IPP_SIDES=bad)
+            self.assertEqual(code, 0)
+            self.assertFalse(any(a.startswith("sides=") for a in args), args)
+            self.assertNotIn("marker-side=canary", args)
+            self.assertNotIn("raw", args)
 
 
 class InstallerTest(unittest.TestCase):

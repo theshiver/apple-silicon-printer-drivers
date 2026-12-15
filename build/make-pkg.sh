@@ -3,7 +3,7 @@
 # With Developer ID certificates in the keychain (and a notarytool profile named "notary")
 # the binaries and the package are signed, notarized and stapled; otherwise ad-hoc signed.
 set -e
-HERE="$(cd "$(dirname "$0")" && pwd)"; ROOT="$HERE/.."; VER=${1:-2.1.2}
+HERE="$(cd "$(dirname "$0")" && pwd)"; ROOT="$HERE/.."; VER=${1:-2.1.3}
 OUT="$ROOT/dist/Mac-Printer-Drivers${VER:+-$VER}.pkg"
 APP="$ROOT/pkgroot/Applications/Mac Printer Drivers AirPrint.app"
 mkdir -p "$ROOT/pkgroot/Applications"; rm -rf "${APP:?}"

@@ -12,11 +12,20 @@ set -- -d "$AIRPRINT_QUEUE" -n "${IPP_COPIES:-1}" "$1"
 # iPhones send the paper as media-col: media-size={x-dimension=10160 y-dimension=15240}, in 1/100 mm
 w=$(printf %s "${IPP_MEDIA_COL:-}" | sed -n 's/.*x-dimension=\([0-9]*\).*/\1/p')
 h=$(printf %s "${IPP_MEDIA_COL:-}" | sed -n 's/.*y-dimension=\([0-9]*\).*/\1/p')
-if [ -n "${IPP_MEDIA:-}" ]; then
-  set -- -o "media=$IPP_MEDIA" "$@"
-elif [ -n "$w" ] && [ -n "$h" ]; then
-  set -- -o "media=Custom.$(LC_ALL=C awk "BEGIN { printf \"%gx%g\", $w / 100, $h / 100 }")mm" "$@"
-fi
-[ -n "${IPP_SIDES:-}" ] && set -- -o "sides=$IPP_SIDES" "$@"
+case "${IPP_MEDIA:-}" in
+  ""|*[!A-Za-z0-9._-]*)
+    if [ -n "$w" ] && [ -n "$h" ]; then
+      set -- -o "media=Custom.$(LC_ALL=C awk "BEGIN { printf \"%gx%g\", $w / 100, $h / 100 }")mm" "$@"
+    fi
+    ;;
+  *)
+    set -- -o "media=$IPP_MEDIA" "$@"
+    ;;
+esac
+case "${IPP_SIDES:-}" in
+  one-sided|two-sided-long-edge|two-sided-short-edge)
+    set -- -o "sides=$IPP_SIDES" "$@"
+    ;;
+esac
 [ "${IPP_PRINT_COLOR_MODE:-}" = monochrome ] && set -- -o ColorModel=Gray "$@"
 exec "$LP" "$@"

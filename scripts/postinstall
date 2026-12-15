@@ -5,9 +5,73 @@
 #  3. auto-detect USB printers and create queues for supported models
 set -u
 GP=/Library/Printers/Gutenprint
-B="/Users/Shared/printer-driver-backup"
+B="/Library/Printers/printer-driver-backup"
+BACKUP_DIR=""
 NEED_REBOOT=0
 log() { echo "[printer-drivers] $*"; }
+
+dir_owner() {
+  case "$(uname -s 2>/dev/null)" in
+    Darwin|*BSD) stat -f '%u' "$1" 2>/dev/null ;;
+    *) stat -c '%u' "$1" 2>/dev/null ;;
+  esac
+}
+
+dir_mode() {
+  case "$(uname -s 2>/dev/null)" in
+    Darwin|*BSD) stat -f '%Lp' "$1" 2>/dev/null ;;
+    *) stat -c '%a' "$1" 2>/dev/null ;;
+  esac
+}
+
+is_safe_backup_dir() {
+  [ -n "$1" ] && [ ! -L "$1" ] && [ -d "$1" ] && [ "$(dir_owner "$1")" = "0" ] || return 1
+  _mode=$(dir_mode "$1")
+  [ -n "$_mode" ] || return 1
+  case "$_mode" in
+    *[2367]|*[2367]?) return 1 ;;
+  esac
+  return 0
+}
+
+prepare_backup_dir() {
+  if [ -n "$BACKUP_DIR" ]; then
+    is_safe_backup_dir "$BACKUP_DIR" && return 0
+    log "refusing to use unsafe backup directory: $BACKUP_DIR"
+    return 1
+  fi
+  if [ -L "$(dirname "$B")" ] || [ -L "$B" ] || { [ -e "$B" ] && [ ! -d "$B" ]; }; then
+    log "refusing to use unsafe backup path: $B"
+    return 1
+  fi
+  if [ ! -d "$B" ]; then
+    install -d -o root -g wheel -m 755 "$B" || return 1
+  fi
+  if ! is_safe_backup_dir "$B"; then
+    log "refusing to use backup directory not safely owned by root: $B"
+    return 1
+  fi
+  BACKUP_DIR=$(mktemp -d "$B/$(date +%Y%m%d-%H%M%S).XXXXXX") || return 1
+  chown root:wheel "$BACKUP_DIR" && chmod 755 "$BACKUP_DIR" || { BACKUP_DIR=""; return 1; }
+  if ! is_safe_backup_dir "$BACKUP_DIR"; then
+    log "refusing to use unsafe backup subdirectory: $BACKUP_DIR"
+    BACKUP_DIR=""
+    return 1
+  fi
+  return 0
+}
+
+safe_backup_move() {
+  _src="$1"
+  _name="$2"
+  prepare_backup_dir || return 1
+  _dest="$BACKUP_DIR/$_name"
+  if [ -L "$_dest" ] || [ -e "$_dest" ]; then
+    log "refusing to overwrite existing backup destination: $_dest"
+    return 1
+  fi
+  mv "$_src" "$_dest"
+}
 
 chown -R root:wheel "$GP"; chmod -R u=rwX,go=rX "$GP"
 mkdir -p /usr/local/bin && ln -sf "$GP/bin/gutenprint-add" /usr/local/bin/gutenprint-add
@@ -34,17 +98,26 @@ fi
 # ---- 1) Canon IJ driver (Intel-only). Its codeless kext pins Canon's x86_64 USB class-driver
 #         plugin to the printer, which stops macOS from using its own generic driver.
 if [ -d /Library/Extensions/BJUSBLoad.kext ]; then
-  mkdir -p "$B"
-  kmutil unload -b jp.co.canon.bj.print.BJUSBLoad >/dev/null 2>&1 || true
-  mv /Library/Extensions/BJUSBLoad.kext "$B/" && log "moved Canon BJUSBLoad.kext -> $B"
-  kmutil install --update-all >/dev/null 2>&1 || true
-  NEED_REBOOT=1
+  if prepare_backup_dir; then
+    kmutil unload -b jp.co.canon.bj.print.BJUSBLoad >/dev/null 2>&1 || true
+    if safe_backup_move /Library/Extensions/BJUSBLoad.kext BJUSBLoad.kext; then
+      log "moved Canon BJUSBLoad.kext -> $BACKUP_DIR"
+      kmutil install --update-all >/dev/null 2>&1 || true
+      NEED_REBOOT=1
+    fi
+  fi
 fi
 if [ -d /Library/Printers/Canon/BJPrinter ]; then
-  mkdir -p "$B"; mv /Library/Printers/Canon "$B/Canon" && log "moved /Library/Printers/Canon -> $B"
+  if safe_backup_move /Library/Printers/Canon Canon; then
+    log "moved /Library/Printers/Canon -> $BACKUP_DIR"
+  fi
 fi
 for p in /Library/Printers/PPDs/Contents/Resources/CanonIJ*.ppd.gz; do
-  [ -f "$p" ] && mkdir -p "$B" && mv "$p" "$B/" && log "moved $(basename "$p") -> $B"
+  if [ -f "$p" ]; then
+    if safe_backup_move "$p" "$(basename "$p")"; then
+      log "moved $(basename "$p") -> $BACKUP_DIR"
+    fi
+  fi
 done
 rm -rf /Library/Caches/Canon
 # queues that still point at the Canon IJ filters can never print again
