@@ -92,6 +92,59 @@ fi
         self.assertIn("bjc-Pro9000mk2-series Canon Pro9000 Mk.II series", result)
         self.assertEqual(self.run_helper("--list", "1210w").strip(), f"{MODEL} Brother HL-1210W series")
 
+    def test_list_includes_all_bundled_ppds(self):
+        expected = []
+        for family, key in (
+            ("brlaser", "ShortNickName"),
+            ("splix", "ShortNickName"),
+            ("foo2zjs", "ModelName"),
+            ("hbpl1", "ModelName"),
+        ):
+            ppds = sorted((self.gp / "share" / family / "ppd").glob("*.ppd"))
+            self.assertTrue(ppds, family)
+            for ppd in ppds:
+                m = re.search(rf'^\*{key}: "(.*)"$', ppd.read_text(), re.M)
+                self.assertIsNotNone(m, ppd.name)
+                expected.append(f"{ppd.stem} {m.group(1)}")
+        lines = self.run_helper("--list").splitlines()
+        # Fake cups-genppd outputs 10 models, minus 1 dye-sub filtered by NOBACKEND
+        self.assertEqual(lines[9:], expected)
+
+    def test_list_handles_empty_or_missing_ppd_dirs(self):
+        shutil.rmtree(self.gp / "share/foo2zjs/ppd")
+        for ppd in (self.gp / "share/splix/ppd").glob("*.ppd"):
+            ppd.unlink()
+        result = self.run_helper("--list")
+        self.assertIn(f"{MODEL} Brother HL-1210W series", result)
+        self.assertIn("hbpl1-dell-c1660w Dell C1660w Color Printer", result)
+        self.assertIn("brother-hl-5040 Brother HL-5040", result)
+        self.assertNotIn("splix-", result)
+        self.assertNotIn("foo2-", result)
+        self.assertNotIn("*.ppd", result)
+
+        shutil.rmtree(self.gp / "share/brlaser/ppd")
+        shutil.rmtree(self.gp / "share/hbpl1/ppd")
+        result_none = self.run_helper("--list")
+        self.assertIn("brother-hl-5040 Brother HL-5040", result_none)
+        self.assertNotIn("brlaser-", result_none)
+        self.assertNotIn("hbpl1-", result_none)
+        self.assertNotIn("*.ppd", result_none)
+
+    def test_list_does_not_spawn_per_file_basename_or_sed(self):
+        counts = {}
+        for cmd in ("basename", "sed"):
+            real = shutil.which(cmd, path="/usr/bin:/bin")
+            self.assertIsNotNone(real, cmd)
+            log = self.root / f"{cmd}.calls"
+            counts[cmd] = log
+            self.script(self.bin / cmd, f'echo x >> "{log}"\nexec "{real}" "$@"')
+        result = self.run_helper("--list")
+        self.assertIn(f"{MODEL} Brother HL-1210W series", result)
+        self.assertIn("foo2-hp-laserjet-p1006 HP LaserJet P1006", result)
+        for cmd, log in counts.items():
+            calls = len(log.read_text().splitlines()) if log.exists() else 0
+            self.assertEqual(calls, 0, f"expected 0 {cmd} calls during --list, got {calls}")
+
     def test_usb_names_and_existing_models(self):
         for uri, model in [
             ("usb://Brother/HL-1210W%20series?serial=123", MODEL),
