@@ -111,7 +111,7 @@ INDEXED_BRANDS_I18N = {"Canon", "Brother", "HP", "Epson", "Samsung"}
 INDEXED_BRANDS_EN = {
     "Canon", "Epson", "HP", "Brother", "Samsung", "Xerox", "Kyocera",
     "Ricoh", "Oki", "Konica Minolta", "Lexmark", "Dell", "Sharp", "Apple",
-    "Toshiba", "Fuji Xerox", "Fujifilm", "Panasonic", "Kodak", "Sony", "Generic",
+    "Toshiba", "Fuji Xerox", "Panasonic", "Kodak", "Sony", "Generic",
 }
 INDEXED_MODELS = {
     "samsung/m2020-series", "samsung/m2070-series", "samsung/scx-3400", "samsung/scx-4200", "samsung/scx-4300", "samsung/scx-4521f",
@@ -126,14 +126,13 @@ INDEXED_MODELS = {
     "canon/pixma-g3010", "canon/pixma-mp250", "canon/pixma-mp495", "canon/pixma-mg5150", "canon/mg2500-series", "canon/pixma-ip4300",
     "canon/pixma-ip4700", "canon/pixma-ip110", "canon/pixma-mx885", "canon/mp490-series",
     "canon/mx410-series", "canon/mx490-series", "canon/pixma-ix6550", "canon/pixma-mg4250", "canon/mg3600-series", "canon/pixma-mp280",
-    "canon/pixma-ip2700", "canon/pixma-ts3140", "canon/pixma-ts3150", "canon/pixma-e478", "canon/pro9000-mk-ii-series",
+    "canon/pixma-ip2700", "canon/pixma-ts3140", "canon/pro9000-mk-ii-series",
     "hp/laserjet-1010", "hp/laserjet-1018", "hp/laserjet-1020", "hp/laserjet-m1005-mfp", "hp/laserjet-p1005",
     "hp/laserjet-p1006", "hp/laserjet-p1007", "hp/laserjet-pro-m12w", "hp/laserjet-pro-p1102",
     "hp/laserjet-pro-p1102w", "hp/laserjet-m1120-mfp", "hp/laserjet-pro-m1132s-mfp", "hp/laserjet-1022",
     "hp/laserjet-1320",
     "xerox/phaser-3020", "xerox/workcentre-3025", "xerox/workcentre-6015",
     "xerox/phaser-3140",
-    "ricoh/aficio-mp-c3000",
     "epson/stylus-photo-r300", "epson/workforce-610", "epson/stylus-dx5000",
     "generic/pcl-color-laser", "generic/pcl-6-pcl-xl-printer", "generic/pcl-4-lf-printer",
 }

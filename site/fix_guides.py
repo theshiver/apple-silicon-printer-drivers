@@ -698,11 +698,6 @@ TIER1_SPECIFIC_NOTES = {
         "Because it predates AirPrint and lost official Intel drivers years ago, native Gutenprint restores direct USB printing on Apple Silicon. "
         "Run a nozzle check from the front LCD if bands appear after sitting idle; scanning requires Image Capture or VueScan."
     ),
-    "canon/pixma-e478": (
-        "Canon Ink Efficient E478 compact wireless color all-in-one using high-yield PG-47 black and CL-57 color cartridges with a 60-sheet rear feed and manual duplex. "
-        "USB sets up automatically after a post-install reboot if old Canon kexts existed; add Wi-Fi queues via “Canon PIXMA E478 - CUPS+Gutenprint”. "
-        "Select Plain Paper or Photo Paper Plus Glossy II in Printer Features for accurate color density; scanning is handled separately."
-    ),
     "canon/pixma-ip110": (
         "Ultra-portable travel color inkjet (PGI-35 black / CLI-36 color cartridges, optional LK-62 battery pack, 50-sheet rear feed) with USB and 802.11b/g/n Wi-Fi. "
         "Native arm64 Gutenprint drives borderless photos and travel documents on Apple Silicon without Canon's discontinued Intel bundle. "
@@ -737,11 +732,6 @@ TIER1_SPECIFIC_NOTES = {
         "Compact entry-level wireless color all-in-one (PG-445 / CL-446 cartridges, 60-sheet rear feed, 1.5-inch monochrome LCD) popular across EMEA regions. "
         "Native arm64 Gutenprint enables USB and Wi-Fi printing on Apple Silicon without Canon's Intel installer or cloud account. "
         "Restart once if Canon's older USB driver was previously installed; flatbed scanning is handled separately by Image Capture or VueScan."
-    ),
-    "canon/pixma-ts3150": (
-        "European and UK wireless color inkjet all-in-one in the TS3100 line (PG-545 / CL-546 cartridges, 60-sheet rear tray, borderless photos up to 5×7 inches). "
-        "Works over USB or Wi-Fi using “Canon PIXMA TS3150 - CUPS+Gutenprint” without Rosetta on Apple Silicon Macs. "
-        "Check Media Type in Printer Features when switching between plain paper and glossy photo stock; use Image Capture or VueScan to scan."
     ),
     "epson/stylus-dx5000": (
         "Legacy 4-ink DURABrite Ultra pigment all-in-one (T0711–T0714 individual cartridges, USB-only, 100-sheet rear feed, memory card slots) built before AirPrint existed. "
@@ -778,20 +768,15 @@ TIER1_SPECIFIC_NOTES = {
         "Native arm64 foo2zjs handles both USB and Wi-Fi printing cleanly without Rosetta or an HP account. "
         "USB configures automatically; for Wi-Fi, add the printer's IP via Select Software… → “HP LaserJet Pro P1102w - macprinterdrivers.com”."
     ),
-    "ricoh/aficio-mp-c3000": (
-        "A3/Tabloid 30 ppm workgroup color laser multifunction copier over Ethernet or USB using native arm64 Gutenprint PCL. "
-        "Also serves as a dependable native Apple Silicon fallback for Ricoh MP C3000 / IM C3000 PS network queues when Ricoh's legacy Intel PPD filters fail on macOS 27. "
-        "Add via IP (AppSocket/JetDirect port 9100 or LPD) and pick Color or Grayscale plus A3/Letter trays inside Printer Features."
-    ),
     "samsung/m267x-287x-series": (
         "Samsung Xpress M2675 / M2875 / M2876 high-speed (26–29 ppm) monochrome laser MFPs (MLT-D116S/L toner) with 40-sheet ADF and optional duplex/network ports. "
         "Native arm64 SpliX (rastertoqpdl) restores USB and LAN/Wi-Fi printing without Rosetta; delete broken legacy queues first. "
         "Duplex and toner-save toggles live under Printer Features, while flatbed and ADF scanning stay in Image Capture or VueScan."
     ),
     "samsung/ml-1865": (
-        "Ultra-compact 19 ppm monochrome SPL laser (ML-1865 USB and ML-1865W Wi-Fi, MLT-D104S cartridge, 150-sheet tray) abandoned after Samsung's printer division moved to HP. "
-        "Native arm64 SpliX configures USB automatically without Rosetta or HP's broken legacy installers. "
-        "For the wireless ML-1865W, connect it to Wi-Fi first, then add it manually under Select Software… → “Samsung ML-1865 - macprinterdrivers.com”."
+        "Ultra-compact 19 ppm USB monochrome SPL laser (MLT-D104S cartridge, 150-sheet tray) abandoned after Samsung's printer division moved to HP. "
+        "Native arm64 SpliX (rastertoqpdl) configures USB automatically without Rosetta or HP's legacy installers; delete any old Samsung queue showing “Filter” failed first. "
+        "If you have the wireless ML-1865W variant instead, pick the dedicated “Samsung ML-1865W Series” driver ending in “macprinterdrivers.com” under Select Software…."
     ),
     "samsung/ml-2010": (
         "Classic 20 ppm USB-only monochrome SPL laser (ML-2010 / ML-2010R, ML-2010D3 cartridge) with a 150-sheet tray and no PostScript or AirPrint support. "
