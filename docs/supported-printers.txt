@@ -1,4 +1,4 @@
-# Mac Printer Drivers for Apple Silicon: 3779 supported printer models (version 2.1.2)
+# Mac Printer Drivers for Apple Silicon: 3779 supported printer models (version 2.1.3)
 # Every model below runs natively on arm64 (Apple Silicon) with macOS 12 or later, including macOS 26 Tahoe and macOS 27 Golden Gate, with no Rosetta 2 dependency for macOS 28.
 # One signed and notarized installer covers all of them: https://github.com/theshiver/apple-silicon-printer-drivers/releases/latest
 # USB printers are set up automatically. Otherwise: sudo gutenprint-add <model id> [queue name] [device uri]

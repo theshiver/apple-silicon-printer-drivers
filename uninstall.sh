@@ -1,6 +1,6 @@
 #!/bin/sh
 # Removes the Gutenprint and bundled brlaser, SpliX, foo2zjs and HBPL drivers, its PPDs, queues and the gutenprint-add helper.
-# Vendor files moved aside by the installer stay in /Users/Shared/printer-driver-backup.
+# Vendor files moved aside by the installer stay in /Library/Printers/printer-driver-backup.
 [ "$(id -u)" = 0 ] || { echo "run with sudo"; exit 1; }
 [ -n "${SUDO_USER:-}" ] && sudo -H -u "$SUDO_USER" /Library/Printers/Gutenprint/bin/airprint-share set 2>/dev/null
 for f in /etc/cups/ppd/*.ppd; do
