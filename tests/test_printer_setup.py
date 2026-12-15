@@ -242,6 +242,86 @@ fi
         brl = gzip.decompress((ppds / f"Gutenprint-{MODEL}.ppd.gz").read_bytes()).decode()
         self.assertEqual(brl, (self.gp / f"share/brlaser/ppd/{MODEL}.ppd").read_text())
 
+    def test_install_all_ppds_scopes_fix_to_gutenprint_only(self):
+        bundled = self.gp / f"share/brlaser/ppd/{MODEL}.ppd"
+        sentinel = '*CustomStpSentinel True: "pop"\n'
+        bundled.write_text(bundled.read_text() + sentinel)
+        ppds, _ = self.install_all()
+        gp_ppd = gzip.decompress((ppds / "Gutenprint-bjc-MP250-series.ppd.gz").read_bytes()).decode()
+        self.assertNotIn("CustomStp", gp_ppd)
+        brl_ppd = gzip.decompress((ppds / f"Gutenprint-{MODEL}.ppd.gz").read_bytes()).decode()
+        self.assertIn(sentinel, brl_ppd)
+
+    def test_install_all_ppds_uses_parallel_xargs_and_fallback_jobs(self):
+        real_xargs = shutil.which("xargs")
+        xargs_log = self.root / "xargs.log"
+        self.script(self.bin / "xargs", f'printf "%s\\n" "$*" >> "{xargs_log}"\nexec "{real_xargs}" "$@"')
+        for label, sysctl_body, nproc_body, expected_p in [
+            ("sysctl", "echo 8", "exit 1", "8"),
+            ("nproc", "exit 1", "echo 6", "6"),
+            ("both-fail", "exit 1", "exit 1", "4"),
+            ("invalid-zero", "echo 0", "echo 6", "4"),
+            ("invalid-text", "echo nope", "echo 6", "4"),
+            ("empty", "printf ''", "echo 6", "4"),
+        ]:
+            with self.subTest(case=label):
+                xargs_log.unlink(missing_ok=True)
+                self.script(self.bin / "sysctl", sysctl_body)
+                self.script(self.bin / "nproc", nproc_body)
+                self.install_all()
+                lines = xargs_log.read_text().splitlines()
+                gzip_calls = [line for line in lines if "gzip -n" in line]
+                self.assertEqual(gzip_calls, [f"-0 -P {expected_p} -n 32 gzip -n"])
+
+    def test_install_all_ppds_sets_0644_and_deterministic_gzip_headers(self):
+        ppds, _ = self.install_all()
+        installed = list(ppds.glob("Gutenprint-*.ppd.gz"))
+        self.assertGreater(len(installed), 0)
+        for p in installed:
+            self.assertEqual(p.stat().st_mode & 0o777, 0o644, p.name)
+            raw = p.read_bytes()
+            self.assertEqual(raw[:2], b"\x1f\x8b", p.name)
+            self.assertEqual(raw[3] & 0x08, 0, f"{p.name} should omit FNAME header")
+            self.assertEqual(raw[4:8], b"\x00\x00\x00\x00", f"{p.name} should zero MTIME header")
+
+    def test_install_all_ppds_preserves_existing_ppds_on_failure(self):
+        ppds = self.root / "ppds"
+        ppds.mkdir()
+        existing = ppds / "Gutenprint-existing.ppd.gz"
+        existing.write_bytes(b"keep-me")
+
+        with self.subTest(failure="gzip"):
+            self.script(self.bin / "gzip", "exit 1")
+            output = self.run_helper("--install-all-ppds", success=False)
+            self.assertIn("PPD preparation failed", output)
+            self.assertEqual(existing.read_bytes(), b"keep-me")
+            (self.bin / "gzip").unlink()
+
+        with self.subTest(failure="perl-fix"):
+            self.script(self.bin / "perl", "exit 1")
+            output = self.run_helper("--install-all-ppds", success=False)
+            self.assertIn("PPD preparation failed", output)
+            self.assertEqual(existing.read_bytes(), b"keep-me")
+            (self.bin / "perl").unlink()
+
+        with self.subTest(failure="empty-staging"):
+            self.script(self.gp / "libexec/cups-genppd.5.3", "exit 0")
+            for d in ("brlaser", "splix", "foo2zjs", "hbpl1"):
+                for p in (self.gp / "share" / d / "ppd").glob("*.ppd"):
+                    p.unlink()
+            output = self.run_helper("--install-all-ppds", success=False)
+            self.assertIn("no PPDs generated", output)
+            self.assertEqual(existing.read_bytes(), b"keep-me")
+
+    def test_install_all_ppds_handles_spaces_in_paths(self):
+        spaced_tmp = self.root / "tmp with spaces"
+        spaced_tmp.mkdir()
+        self.env["TMPDIR"] = str(spaced_tmp)
+        ppds, output = self.install_all()
+        self.assertTrue((ppds / "Gutenprint-bjc-MP250-series.ppd.gz").exists())
+        self.assertTrue((ppds / f"Gutenprint-{MODEL}.ppd.gz").exists())
+        self.assertIn("PPDs installed", output)
+
     def test_single_install_replaces_the_bulk_copy(self):
         ppds, _ = self.install_all()
         self.run_helper(MODEL, "Brother", "socket://192.168.1.50")
