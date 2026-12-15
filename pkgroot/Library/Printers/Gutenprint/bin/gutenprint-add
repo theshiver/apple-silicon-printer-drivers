@@ -17,15 +17,28 @@ all_models() {
   # ("bjc-Pro9000mk2-seriesCanon ..."); take the ids from -M, same order.
   "$GEN" -M -v 2>/dev/null | awk -v ids="\"$GEN\" -M 2>/dev/null" '
     (ids | getline id) > 0 { name = substr($0, length(id) + 1); sub(/^ +/, "", name); print id " " name }'
-  for p in "$GP"/share/brlaser/ppd/*.ppd "$GP"/share/splix/ppd/*.ppd; do
-    [ -f "$p" ] || continue
-    printf '%s %s\n' "$(basename "$p" .ppd)" "$(sed -n 's/^\*ShortNickName: "\(.*\)"/\1/p' "$p")"
+  # ShortNickName stops at 31 characters, and some foo2zjs/hbpl1 names are longer, so they use ModelName.
+  set --
+  for p in "$GP"/share/brlaser/ppd/*.ppd "$GP"/share/splix/ppd/*.ppd "$GP"/share/foo2zjs/ppd/*.ppd "$GP"/share/hbpl1/ppd/*.ppd; do
+    [ -f "$p" ] && set -- "$@" "$p"
   done
-  # ShortNickName stops at 31 characters, and some of these names are longer
-  for p in "$GP"/share/foo2zjs/ppd/*.ppd "$GP"/share/hbpl1/ppd/*.ppd; do
-    [ -f "$p" ] || continue
-    printf '%s %s\n' "$(basename "$p" .ppd)" "$(sed -n 's/^\*ModelName: "\(.*\)"/\1/p' "$p")"
-  done
+  if [ $# -gt 0 ]; then
+    awk '
+      FNR == 1 {
+        key = (FILENAME ~ /\/(foo2zjs|hbpl1)\/ppd\/[^\/]+$/) ? "*ModelName: \"" : "*ShortNickName: \""
+        id = FILENAME
+        sub(/^.*\//, "", id)
+        sub(/\.ppd$/, "", id)
+      }
+      index($0, key) == 1 {
+        name = substr($0, length(key) + 1)
+        if (sub(/"$/, "", name)) {
+          print id " " name
+          nextfile
+        }
+      }
+    ' "$@"
+  fi
 }
 # Drop Gutenprint's *CustomStp*/*ParamCustomStp* entries: with them macOS 27's Printer Features
 # sheet ignores OK (issue #1). The options stay as normal PickOne lists.
