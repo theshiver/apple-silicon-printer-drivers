@@ -283,6 +283,97 @@ d.querySelectorAll('.js-ba').forEach(function(btn){btn.addEventListener('click',
 })();"""
 
 COFFEE = "https://buymeacoffee.com/cancetin"
+ORG_ID = f"{BASE}/#organization"
+WEBSITE_ID = f"{BASE}/#website"
+PERSON_ID = f"{BASE}/#person"
+SOFTWARE_ID = f"{BASE}/#software"
+GPL_LICENSE = "https://www.gnu.org/licenses/old-licenses/gpl-2.0.html"
+OG_IMAGE = f"{BASE}/not-compatible.png"
+LOGO_URL = f"{BASE}/apple-touch-icon.png"
+SOFTWARE_REQUIREMENTS = "Apple Silicon Mac (M1, M2, M3, M4 or later), macOS 12 or later"
+
+BASE_GRAPH_NODES = [
+    {
+        "@type": "Organization",
+        "@id": ORG_ID,
+        "name": "Mac Printer Drivers",
+        "url": f"{BASE}/",
+        "logo": LOGO_URL,
+        "sameAs": [REPO, "https://cancetin.com/", COFFEE],
+    },
+    {
+        "@type": "WebSite",
+        "@id": WEBSITE_ID,
+        "name": "Mac Printer Drivers",
+        "url": f"{BASE}/",
+        "publisher": {"@id": ORG_ID},
+        "potentialAction": {
+            "@type": "SearchAction",
+            "target": {
+                "@type": "EntryPoint",
+                "urlTemplate": f"{BASE}/?q={{search_term_string}}",
+            },
+            "query-input": "required name=search_term_string",
+        },
+    },
+    {
+        "@type": "Person",
+        "@id": PERSON_ID,
+        "name": "Can Çetin",
+        "url": "https://cancetin.com/",
+        "sameAs": [REPO, COFFEE],
+    },
+]
+
+def jsonld_graph(nodes=None):
+    graph = list(BASE_GRAPH_NODES)
+    if nodes:
+        if isinstance(nodes, dict):
+            graph.append(nodes)
+        else:
+            graph.extend(n for n in nodes if n)
+    return {"@context": "https://schema.org", "@graph": graph}
+
+def serialize_jsonld(data):
+    return json.dumps(data, separators=(",", ":")).replace("</", "<\\/")
+
+def software_ld(name, url, desc, node_id=SOFTWARE_ID):
+    return {
+        "@type": "SoftwareApplication",
+        "@id": node_id,
+        "name": name,
+        "url": url,
+        "description": desc,
+        "image": OG_IMAGE,
+        "operatingSystem": "macOS 12 or later (Apple Silicon)",
+        "applicationCategory": "DriverApplication",
+        "softwareRequirements": SOFTWARE_REQUIREMENTS,
+        "license": GPL_LICENSE,
+        "downloadUrl": PKG_URL,
+        "softwareVersion": VERSION,
+        "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"},
+        "author": {"@id": PERSON_ID},
+        "publisher": {"@id": ORG_ID},
+        "sameAs": [REPO],
+    }
+
+def reviews_ld():
+    return [
+        {
+            "@type": "Review",
+            "author": {"@type": "Person", "name": user},
+            "reviewBody": quote,
+            "url": url,
+            "itemReviewed": {"@id": SOFTWARE_ID},
+        }
+        for user, _model, url, quote in REDDIT_REVIEWS
+    ]
+
+def faq_ld(qa):
+    return {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in qa]}
+
+def crumbs_ld(items):
+    return {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": i + 1, "name": n, "item": u} for i, (n, u) in enumerate(items)]}
 PRINTER_SVG = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>'
 
 def coffee_card(lang="en"):
@@ -305,7 +396,7 @@ def page(title, desc, canonical, body, jsonld=None, keywords="", robots="", goog
     if ui_alts:
         links = "".join(f'<a href="{u}" lang="{l}">{T[l]["lang_name"]}</a>' for l, u in ui_alts.items() if l != lang)
         switch = f'<details class="langs"><summary>{t["lang_name"]}</summary><div>{links}</div></details>'
-    ld = f'<script type="application/ld+json">{json.dumps(jsonld, separators=(",",":"))}</script>' if jsonld else ""
+    ld = f'<script type="application/ld+json">{serialize_jsonld(jsonld_graph(jsonld))}</script>'
     # home pages only: in the shared footer this would move lastmod on every URL for a credit link
     credit = ""
     if (track or {}).get("page_type") == "home":
@@ -432,13 +523,9 @@ def model_page(m, b, siblings, is_indexed=False):
     url = f"{BASE}/{path}/"
     crumbs = [("Home", f"{BASE}/"), (brand_label, brand_url), (name, url)]
     ld = [
-        {"@context": "https://schema.org", "@type": "SoftwareApplication", "name": f"{name} driver for macOS (Apple Silicon)",
-         "operatingSystem": "macOS 12 or later (Apple Silicon)", "applicationCategory": "DriverApplication",
-         "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "downloadUrl": PKG_URL, "softwareVersion": VERSION},
-        {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement":
-            [{"@type": "ListItem", "position": i + 1, "name": n, "item": u} for i, (n, u) in enumerate(crumbs)]},
-        {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity":
-            [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in qa]},
+        software_ld(f"{name} driver for macOS (Apple Silicon)", url, desc, node_id=f"{url}#software"),
+        crumbs_ld(crumbs),
+        faq_ld(qa),
     ]
     return page(title, desc, url, body, ld,
                 keywords=f"{name} driver mac, {name} mac driver, {name} macos 27, {name} macos 27 golden gate, {name} mac tahoe, {name} apple silicon, {name} m1, {b} printer driver mac",
@@ -532,10 +619,6 @@ def iphone_promo(l):
             f'<h2>{t["promo_title"]}</h2><p class="sub" style="margin-bottom:14px">{t["promo_body"]}</p>'
             f'<p class="note" lang="en" style="margin:0 0 16px"><em>“After installing the app, i see it as an airprint printer in my iPhone! Yay!”</em> · u/nick-parker (Canon G3010)</p>'
             f'<a class="btn" href="{BASE}/{P(l)}print-from-iphone/">{t["promo_link"]}</a></div>{app_mock(l)}</div></div></section>')
-def faq_ld(qa):
-    return {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in qa]}
-def crumbs_ld(items):
-    return {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": i + 1, "name": n, "item": u} for i, (n, u) in enumerate(items)]}
 def search_script(t):
     return f"""<script>
 const BASE={json.dumps(BASE)},ALIAS={json.dumps(ALIAS)};let MODELS=null,sel=-1,st;
@@ -560,7 +643,7 @@ q.addEventListener('input',search);q.addEventListener('keydown',e=>{{const items
 function pick(){{const items=[...res.children];const it=items[sel]||items[0];if(it&&it.onclick)it.click()}}
 document.getElementById('qf').addEventListener('submit',e=>{{e.preventDefault();pick()}});
 q.addEventListener('search',pick);q.addEventListener('keyup',e=>{{if(e.key==='Enter')pick()}});
-(async()=>{{const h=decodeURIComponent(location.hash.slice(1));if(h){{await load();const m=MODELS.find(x=>x.id===h);if(m)show(m)}}}})();
+(async()=>{{const qp=new URLSearchParams(location.search).get('q');if(qp&&qp.trim()){{q.value=qp.trim();await search();return}}const h=decodeURIComponent(location.hash.slice(1));if(h){{await load();const m=MODELS.find(x=>x.id===h);if(m)show(m)}}}})();
 </script>"""
 
 def is_brand_indexed(b, l):
@@ -654,11 +737,12 @@ def home_page(l):
 {search_script(t)}
 """
     desc = fill(t["home_desc"], n=n)
-    ld = [{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "Mac Printer Drivers", "operatingSystem": "macOS", "applicationCategory": "DriverApplication",
-           "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "downloadUrl": PKG_URL, "softwareVersion": VERSION,
-           "license": "https://www.gnu.org/licenses/old-licenses/gpl-2.0.html", "image": f"{BASE}/not-compatible.png", "description": desc},
-          faq_ld(qas),
-          {"@context": "https://schema.org", "@type": "HowTo", "name": t["how_h2"], "step": [{"@type": "HowToStep", "text": x} for x in t["steps"]]}]
+    ld = [
+        software_ld("Mac Printer Drivers", pre, desc, node_id=SOFTWARE_ID),
+        *reviews_ld(),
+        faq_ld(qas),
+        {"@type": "HowTo", "name": t["how_h2"], "step": [{"@type": "HowToStep", "text": x} for x in t["steps"]]},
+    ]
     indexed = l in INDEXED_LANGS
     alts = alts_for("", INDEXED_LANGS) if indexed else None
     return page(t["home_title"], desc, pre, body, ld, lang=l, alts=alts, switch_alts=alts_for(""),
@@ -698,7 +782,7 @@ def brand_page(b, l):
 {coffee_card(l)}
 <p>{t["other_brands"]} <span class="brands">{others} <a href="{pre}brands/">{t["all_brands_link"]}</a></span></p>
 """
-    ld = [{"@context": "https://schema.org", "@type": "ItemList", "name": title, "numberOfItems": len(ms),
+    ld = [{"@type": "ItemList", "name": title, "numberOfItems": len(ms),
            "itemListElement": [{"@type": "ListItem", "position": i + 1, "name": m["name"], "url": f"{BASE}/{model_path(m)}/"} for i, m in enumerate(ms[:200])]},
           faq_ld(qa), crumbs_ld([(t["crumb_home"], pre), (t["crumb_brands"], f"{pre}brands/"), (b, f"{pre}{slug(b)}/")])]
     return page(title, fill(t["brand_desc"], b=b, n=n, macos=t["macos"]), f"{pre}{slug(b)}/", body, ld, lang=l, alts=alts,
@@ -761,14 +845,44 @@ def apple_page(l):
 </div></section>
 {search_script(t)}
 """
-    return page(t["apple_title"], fill(t["apple_desc"], n=n), f"{pre}apple/", body, lang=l, alts=None, switch_alts=alts_for("apple/"),
+    url = f"{pre}apple/"
+    desc = fill(t["apple_desc"], n=n)
+    ld = [
+        software_ld("Mac Printer Drivers", url, desc, node_id=SOFTWARE_ID),
+        *reviews_ld(),
+        faq_ld(qas),
+        {"@type": "HowTo", "name": t["how_h2"], "step": [{"@type": "HowToStep", "text": x} for x in t["steps"]]},
+        crumbs_ld([(t["crumb_home"], pre), (t["crumb_brands"], f"{pre}brands/"), ("Apple", url)]),
+    ]
+    return page(t["apple_title"], desc, url, body, ld, lang=l, alts=None, switch_alts=alts_for("apple/"),
                 googlebot="" if l == "en" else "noindex, follow", track={"page_type": "landing"}, keywords=t["home_keywords"], wide=True)
 
 def brands_index(l):
     t = T[l]; pre = f"{BASE}/{P(l)}"; n = num(len(models), l)
-    return page(t["brands_title"], fill(t["brands_desc"], n=n, brands=len(BRANDS)), f"{pre}brands/",
+    url = f"{pre}brands/"
+    desc = fill(t["brands_desc"], n=n, brands=len(BRANDS))
+    ld = [
+        {
+            "@type": "CollectionPage",
+            "@id": f"{url}#webpage",
+            "name": t["brands_title"],
+            "description": desc,
+            "url": url,
+            "isPartOf": {"@id": WEBSITE_ID},
+            "mainEntity": {"@id": f"{url}#brand-list"},
+        },
+        {
+            "@type": "ItemList",
+            "@id": f"{url}#brand-list",
+            "name": t["brands_h1"],
+            "numberOfItems": len(BRANDS),
+            "itemListElement": [{"@type": "ListItem", "position": i + 1, "name": b, "url": f"{pre}{slug(b)}/"} for i, b in enumerate(BRANDS)],
+        },
+        crumbs_ld([(t["crumb_home"], pre), (t["crumb_brands"], url)]),
+    ]
+    return page(t["brands_title"], desc, url,
                 f"<h1>{t['brands_h1']}</h1><p class='lead'>{fill(t['brands_lead'], n=n)}</p>{brand_grid_html(l, BRANDS)}",
-                lang=l, alts=None, switch_alts=alts_for("brands/"), googlebot="" if l == "en" else "noindex, follow")
+                ld, lang=l, alts=None, switch_alts=alts_for("brands/"), googlebot="" if l == "en" else "noindex, follow")
 
 def help_page(l):
     t = T[l]; pre = f"{BASE}/{P(l)}"; f = t["faq"]
@@ -793,7 +907,7 @@ def iphone_page(l):
 <h2>{t["iphone_works_h2"]}</h2><p class="brands">{brands}</p>
 <h2>{t["faq_h2"]}</h2>{faq_list(t["iphone_faq"])}
 {coffee_card(l)}"""
-    ld = [faq_ld(t["iphone_faq"]), {"@context": "https://schema.org", "@type": "HowTo", "name": t["iphone_how"], "step": [{"@type": "HowToStep", "text": x} for x in t["iphone_steps"]]},
+    ld = [faq_ld(t["iphone_faq"]), {"@type": "HowTo", "name": t["iphone_how"], "step": [{"@type": "HowToStep", "text": x} for x in t["iphone_steps"]]},
           crumbs_ld([(t["crumb_home"], pre), (t["iphone_crumb"], f"{pre}print-from-iphone/")])]
     return page(t["iphone_title"], t["iphone_desc"], f"{pre}print-from-iphone/", body, ld, lang=l, alts=None, switch_alts=alts_for("print-from-iphone/"),
                 googlebot="" if l == "en" else "noindex, follow", track={"page_type": "iphone"}, keywords=t["iphone_keywords"])
@@ -841,14 +955,16 @@ def fix_page(g):
 """
     ld = [
         {
-            "@context": "https://schema.org",
             "@type": "TechArticle",
             "headline": g["h1"],
             "description": g["desc"],
             "url": url,
+            "image": OG_IMAGE,
+            "mainEntityOfPage": {"@type": "WebPage", "@id": url},
             "datePublished": g.get("published", TODAY),
             "dateModified": g.get("updated", TODAY),
-            "author": {"@type": "Person", "name": "Can Çetin", "url": "https://cancetin.com/"},
+            "author": {"@id": PERSON_ID},
+            "publisher": {"@id": ORG_ID},
         },
         faq_ld(g["faq"]),
         crumbs_ld([("Home", f"{BASE}/"), ("Troubleshooting", f"{BASE}/troubleshooting/"), (g["h1"], url)]),
