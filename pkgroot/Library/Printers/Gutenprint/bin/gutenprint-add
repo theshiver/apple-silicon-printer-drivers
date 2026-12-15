@@ -119,10 +119,10 @@ if [ -z "$URI" ]; then
   BRAND=$(grep '^\*Manufacturer' "$OUT" | cut -d'"' -f2 | awk '{print $1}')
   case "$MODEL" in
     brlaser-*|splix-*|foo2-*|hbpl1-*)
-      URI=$(lpinfo -v 2>/dev/null | awk '$2 ~ /^usb:\/\//{print $2}' | while read -r device; do
+      URI=$(lpinfo --include-schemes usb -v 2>/dev/null | awk '$2 ~ /^usb:\/\//{print $2}' | while read -r device; do
         if [ "$("$0" --match-usb "$device")" = "$MODEL" ]; then printf '%s\n' "$device"; break; fi
       done);;
-    *) URI=$(lpinfo -v 2>/dev/null | awk -v b="$BRAND" 'tolower($2) ~ "^usb://" tolower(b) {print $2; exit}');;
+    *) URI=$(lpinfo --include-schemes usb -v 2>/dev/null | awk -v b="$BRAND" 'tolower($2) ~ "^usb://" tolower(b) {print $2; exit}');;
   esac
 fi
 if [ -n "$URI" ]; then
