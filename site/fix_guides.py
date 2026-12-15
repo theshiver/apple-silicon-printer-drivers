@@ -1,4 +1,16 @@
 """Error guide pages and Tier-1 model hardware notes for site/build-site.py."""
+import html
+
+
+def code_block(cmd, aria_label, label="Copy", copied="Copied"):
+    """Render a <pre> code block with an accessible copy button."""
+    return (
+        f'<pre><button type="button" class="copy" '
+        f'aria-label="{html.escape(aria_label, quote=True)}" '
+        f'data-done="{html.escape(copied, quote=True)}">'
+        f'{html.escape(label)}</button><code>{html.escape(cmd)}</code></pre>'
+    )
+
 
 FIX_GUIDES = [
     {
@@ -21,8 +33,11 @@ FIX_GUIDES = [
             (
                 "Option A: Reinstall Rosetta 2 (temporary bridge)",
                 "<p>If you only want your vendor driver back for now, Apple still lets you install Rosetta 2 manually in macOS 27:</p>"
-                "<pre><button class=\"copy\">Copy</button><code>softwareupdate --install-rosetta --agree-to-license</code></pre>"
-                "<ol class=\"steps\">"
+                + code_block(
+                    "softwareupdate --install-rosetta --agree-to-license",
+                    "Copy Rosetta 2 install command",
+                )
+                + "<ol class=\"steps\">"
                 "<li>Run the command above in Terminal and wait for it to finish.</li>"
                 "<li>Open <strong>System Settings → Printers &amp; Scanners</strong> and remove the broken printer queue.</li>"
                 "<li>Restart your Mac, then add the printer again.</li>"
@@ -134,8 +149,11 @@ FIX_GUIDES = [
             (
                 "2. Check why the filter failed in Console / CUPS log",
                 "<p>If resetting the queue didn't solve it, the vendor's filter binary inside <code>/Library/Printers/</code> is failing to run on Apple Silicon or macOS 27:</p>"
-                "<pre><button class=\"copy\">Copy</button><code>grep -iE \"filter|Bad CPU|gutenprint|brlaser|qpdl\" /var/log/cups/error_log | tail -n 20</code></pre>"
-                "<p>If you see <code>Bad CPU type in executable</code>, <code>Library not loaded</code>, or a missing filter inside <code>/Library/Printers/</code>, your old Intel driver is broken and needs a native Apple Silicon replacement.</p>",
+                + code_block(
+                    'grep -iE "filter|Bad CPU|gutenprint|brlaser|qpdl" /var/log/cups/error_log | tail -n 20',
+                    "Copy CUPS error log check command",
+                )
+                + "<p>If you see <code>Bad CPU type in executable</code>, <code>Library not loaded</code>, or a missing filter inside <code>/Library/Printers/</code>, your old Intel driver is broken and needs a native Apple Silicon replacement.</p>",
             ),
             (
                 "3. Replace the crashed vendor filter with native arm64 drivers",
@@ -263,8 +281,11 @@ FIX_GUIDES = [
             (
                 "5. Check if your current printer will survive macOS 28",
                 "<p>Even if your printer works on macOS 27 today (especially if you reinstalled Rosetta), check whether any installed filter binary in <code>/Library/Printers/</code> is still Intel-only (<code>x86_64</code>):</p>"
-                "<pre><button class=\"copy\">Copy</button><code>find /Library/Printers -type f -perm +111 -exec file {} + 2&gt;/dev/null | grep \"Mach-O\"</code></pre>"
-                "<p>If the output shows <code>arm64</code> or <code>universal binary</code>, your filter runs natively on Apple Silicon and is ready for macOS 28. If it shows only <code>x86_64</code>, that driver depends on Rosetta and will stop permanently when Apple removes general Rosetta 2 support in macOS 28. Follow our <a href=\"/fix/macos-28-printer-drivers/\">macOS 28 printer readiness guide</a> to switch early.</p>",
+                + code_block(
+                    'find /Library/Printers -type f -perm +111 -exec file {} + 2>/dev/null | grep "Mach-O"',
+                    "Copy printer driver architecture check command",
+                )
+                + "<p>If the output shows <code>arm64</code> or <code>universal binary</code>, your filter runs natively on Apple Silicon and is ready for macOS 28. If it shows only <code>x86_64</code>, that driver depends on Rosetta and will stop permanently when Apple removes general Rosetta 2 support in macOS 28. Follow our <a href=\"/fix/macos-28-printer-drivers/\">macOS 28 printer readiness guide</a> to switch early.</p>",
             ),
         ],
         "faq": [
@@ -320,8 +341,11 @@ FIX_GUIDES = [
             (
                 "2. Check in 10 seconds if your printer driver is Intel-only",
                 "<p>You do not need to wait for macOS 28 to find out whether your current driver will break. Run this command in Terminal to inspect the CPU architecture of every executable inside <code>/Library/Printers/</code>:</p>"
-                "<pre><button class=\"copy\">Copy</button><code>find /Library/Printers -type f -perm +111 -exec file {} + 2&gt;/dev/null | grep \"Mach-O\"</code></pre>"
-                "<ul>"
+                + code_block(
+                    'find /Library/Printers -type f -perm +111 -exec file {} + 2>/dev/null | grep "Mach-O"',
+                    "Copy printer driver architecture check command",
+                )
+                + "<ul>"
                 "<li><strong><code>arm64</code> or <code>universal binary</code>:</strong> Your printer filter runs natively on Apple Silicon and does not depend on Rosetta 2.</li>"
                 "<li><strong><code>x86_64</code> only (no <code>arm64</code>):</strong> Your printer is still running through Intel translation and will stop working on macOS 28.</li>"
                 "</ul>"

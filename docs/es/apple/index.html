@@ -128,7 +128,7 @@ tbody tr:first-child{background:var(--ok-soft);font-weight:600}tbody tr:last-chi
 main details:not(.langs){border-bottom:1px solid var(--line);padding:13px 0}main details:not(.langs) summary{cursor:pointer;font-weight:600}main details:not(.langs) p{margin:.6em 0 .2em;color:var(--muted)}
 pre,code{font:.9em ui-monospace,SFMono-Regular,Menlo,monospace}pre{background:var(--code);padding:12px 14px;border-radius:10px;overflow:auto;position:relative;border:1px solid var(--line)}code{background:var(--code);padding:1px 5px;border-radius:4px}pre code{background:none;padding:0}
 button.copy{position:absolute;top:8px;right:8px;font-size:.78rem;padding:4px 8px;border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:6px}
-.hidden{display:none}ol.steps li{margin:.4em 0}
+.hidden{display:none}.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}ol.steps li{margin:.4em 0}
 .footer-cards{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));margin-top:28px}.footer-cards .card{margin:0}
 #dl-toast{position:fixed;right:18px;bottom:18px;z-index:80;max-width:360px;background:var(--card);border:1px solid var(--line);border-left:4px solid var(--ok);border-radius:14px;padding:14px 16px;box-shadow:0 10px 30px #0003;display:none}
 #dl-toast.show{display:block}#dl-toast p{margin:0 0 8px;font-size:.94rem}#dl-toast .t-act{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
@@ -154,9 +154,9 @@ footer{color:var(--muted);font-size:.88rem;margin-top:36px;border-top:1px solid 
 </div>
 <div class="cta-row">
 <a class="btn" href="https://github.com/theshiver/apple-silicon-printer-drivers/releases/download/v2.1.2/Mac-Printer-Drivers-2.1.2.pkg" data-loc="card">⬇ Descargar el driver gratis</a>
-<span class="brew-chip"><code>brew install --cask theshiver/tap/mac-printer-drivers</code><button type="button" class="js-copy" data-copy="brew install --cask theshiver/tap/mac-printer-drivers" data-done="Copiado">Copiar</button></span>
+<span class="brew-chip"><code>brew install --cask theshiver/tap/mac-printer-drivers</code><button type="button" class="js-copy" data-copy="brew install --cask theshiver/tap/mac-printer-drivers" data-done="Copiado" aria-label="Copiar comando de instalación de Homebrew">Copiar</button></span>
 </div>
-<div class="trust-strip"><span>Gratis · Firmado y notarizado por Apple · Cualquier Mac con Apple Silicon, macOS 12 o posterior</span><span>· Más de 14.900 descargas · 114 estrellas en <a href="https://github.com/theshiver/apple-silicon-printer-drivers">GitHub</a> · Sin crear cuenta</span></div>
+<div class="trust-strip"><span>Gratis · Firmado y notarizado por Apple · Cualquier Mac con Apple Silicon, macOS 12 o posterior</span><span>· Más de 15.200 descargas · 115 estrellas en <a href="https://github.com/theshiver/apple-silicon-printer-drivers">GitHub</a> · Sin crear cuenta</span></div>
 
 </div><div class="mac-win" data-sub-bad="Inactiva · Controlador Intel del fabricante" data-sub-good="Inactiva · Gutenprint 5.3.5 nativo arm64" data-msg-bad="Software no compatible" data-msg-good="Lista para imprimir" data-foot-bad="Bloqueada en macOS 27 sin controlador nativo ARM64" data-foot-good="Configurada automáticamente por USB · Lista para AirPrint">
 <div class="mac-titlebar"><div class="dots"><i></i><i></i><i></i></div><div class="mac-title">Impresoras y escáneres</div>
@@ -168,7 +168,7 @@ footer{color:var(--muted);font-size:.88rem;margin-top:36px;border-top:1px solid 
 </div></div></section>
 
 <section class="band" id="reviews"><div class="wrap">
-<div class="rev-head"><div><h2>Confiado por más de 14.900 usuarios de Mac</h2><p class="sub">Comentarios reales en r/MacOS de personas que recuperaron sus impresoras antiguas.</p></div>
+<div class="rev-head"><div><h2>Confiado por más de 15.200 usuarios de Mac</h2><p class="sub">Comentarios reales en r/MacOS de personas que recuperaron sus impresoras antiguas.</p></div>
 <div class="rev-nav"><button type="button" id="rev-prev" aria-label="Opiniones anteriores">←</button><button type="button" id="rev-next" aria-label="Siguientes opiniones">→</button></div></div>
 <div class="spotlight-quote"><div><blockquote lang="en">“Apple breaks the printer, random guy fixes 3670 of them. Classic”</blockquote><div class="qmeta">u/SoulfulDeer · 42 upvotes on r/MacOS</div></div>
 <a class="mpill" href="https://www.reddit.com/r/MacOS/comments/1xpa11l/update_on_the_free_fix_for_software_is_not/" rel="noopener">Ver hilo en r/MacOS (225 votos) →</a></div>
@@ -236,6 +236,7 @@ q.addEventListener('search',pick);q.addEventListener('keyup',e=>{if(e.key==='Ent
 
 </main>
 <div class="wrap"><footer><a href="https://macprinterdrivers.com/es/brands/">Todas las marcas</a> · <a href="https://github.com/theshiver/apple-silicon-printer-drivers">GitHub</a> · <a href="https://buymeacoffee.com/cancetin" data-loc="footer">☕ Invítame a un café</a> · <a href="https://macprinterdrivers.com/es/privacy/">Privacidad</a><br>Gratis y de código abierto. Sin relación con Canon, Epson, HP, Brother ni Apple. Los nombres de producto son marcas de sus propietarios.</footer></div>
+<div id="copy-status" class="sr-only" role="status" aria-live="polite" aria-atomic="true" data-copied="Copiado al portapapeles" data-fail="No se pudo copiar. Selecciona y copia el comando manualmente."></div>
 <script>(function(){var G='G-RL7H0KSZYM',d=document;
 window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}
 var s=d.createElement('script');s.async=true;s.src='https://www.googletagmanager.com/gtag/js?id='+G;d.head.appendChild(s);
@@ -247,8 +248,9 @@ d.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest(
 d.addEventListener('toggle',function(e){var s=e.target.querySelector&&e.target.querySelector('summary');if(e.target.open&&s&&e.target.closest('main'))track('faq_open',{question:s.textContent.slice(0,100)})},true);
 })();(function(){var d=document;
 d.querySelectorAll('.js-air-toggle').forEach(function(btn){btn.addEventListener('click',function(){var on=btn.classList.toggle('on'),row=btn.closest('div'),st=row&&row.querySelector('.js-air-status');if(st){st.textContent=on?btn.dataset.on:btn.dataset.off;st.className=on?'on js-air-status':'off js-air-status'}})});
-d.querySelectorAll('.js-copy').forEach(function(btn){btn.addEventListener('click',async function(){try{await navigator.clipboard.writeText(btn.dataset.copy);var prev=btn.textContent;btn.textContent=btn.dataset.done||'Copied';setTimeout(function(){btn.textContent=prev},1500)}catch(e){}})});
-d.querySelectorAll('button.copy').forEach(function(b){b.onclick=async function(){try{await navigator.clipboard.writeText(b.nextElementSibling.textContent);b.textContent='Copied';setTimeout(function(){b.textContent='Copy'},1500)}catch(e){}}});
+var cs=d.getElementById('copy-status'),csTimer;
+function announceCopy(msg){if(!cs)return;clearTimeout(csTimer);cs.textContent='';csTimer=setTimeout(function(){cs.textContent=msg},20)}
+d.querySelectorAll('.js-copy,button.copy').forEach(function(btn){btn.addEventListener('click',async function(){var text=btn.dataset.copy||(btn.nextElementSibling?btn.nextElementSibling.textContent:'');if(!btn.dataset.orig)btn.dataset.orig=btn.textContent;try{if(!navigator.clipboard||!navigator.clipboard.writeText)throw new Error('Clipboard unavailable');await navigator.clipboard.writeText(text);var done=btn.dataset.done||'Copied';btn.textContent=done;clearTimeout(btn._copyTimer);btn._copyTimer=setTimeout(function(){btn.textContent=btn.dataset.orig},1500);announceCopy((cs&&cs.dataset.copied)||done)}catch(e){announceCopy((cs&&cs.dataset.fail)||'Copy failed. Select and copy the command manually.')}})});
 var trk=d.getElementById('reviews-track');
 if(trk){var prev=d.getElementById('rev-prev'),next=d.getElementById('rev-next');if(prev)prev.onclick=function(){trk.scrollBy({left:-350,behavior:'smooth'})};if(next)next.onclick=function(){trk.scrollBy({left:350,behavior:'smooth'})}}
 d.querySelectorAll('.js-ba').forEach(function(btn){btn.addEventListener('click',function(){d.querySelectorAll('.js-ba').forEach(function(b){b.classList.remove('active')});btn.classList.add('active');var after=btn.dataset.mode==='after',w=btn.closest('.mac-win');if(!w)return;w.querySelector('.js-ba-name').textContent=after?'Canon MP250 series - macprinterdrivers.com':'Canon MP250 series';w.querySelector('.js-ba-sub').textContent=after?w.dataset.subGood:w.dataset.subBad;var bn=w.querySelector('.js-ba-banner');bn.className='status-banner js-ba-banner '+(after?'good':'bad');bn.textContent=(after?'✓ ':'✕ ')+(after?w.dataset.msgGood:w.dataset.msgBad);w.querySelector('.js-ba-foot').textContent=after?w.dataset.footGood:w.dataset.footBad})});

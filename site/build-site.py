@@ -6,7 +6,7 @@
 import json, re, html, datetime, pathlib, collections, sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-from fix_guides import FIX_GUIDES, tier1_extra_notes
+from fix_guides import FIX_GUIDES, tier1_extra_notes, code_block
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 DOCS = ROOT / "docs"
@@ -251,7 +251,7 @@ tbody tr:first-child{background:var(--ok-soft);font-weight:600}tbody tr:last-chi
 main details:not(.langs){border-bottom:1px solid var(--line);padding:13px 0}main details:not(.langs) summary{cursor:pointer;font-weight:600}main details:not(.langs) p{margin:.6em 0 .2em;color:var(--muted)}
 pre,code{font:.9em ui-monospace,SFMono-Regular,Menlo,monospace}pre{background:var(--code);padding:12px 14px;border-radius:10px;overflow:auto;position:relative;border:1px solid var(--line)}code{background:var(--code);padding:1px 5px;border-radius:4px}pre code{background:none;padding:0}
 button.copy{position:absolute;top:8px;right:8px;font-size:.78rem;padding:4px 8px;border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:6px}
-.hidden{display:none}ol.steps li{margin:.4em 0}
+.hidden{display:none}.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}ol.steps li{margin:.4em 0}
 .footer-cards{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));margin-top:28px}.footer-cards .card{margin:0}
 #dl-toast{position:fixed;right:18px;bottom:18px;z-index:80;max-width:360px;background:var(--card);border:1px solid var(--line);border-left:4px solid var(--ok);border-radius:14px;padding:14px 16px;box-shadow:0 10px 30px #0003;display:none}
 #dl-toast.show{display:block}#dl-toast p{margin:0 0 8px;font-size:.94rem}#dl-toast .t-act{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
@@ -275,8 +275,9 @@ d.addEventListener('toggle',function(e){var s=e.target.querySelector&&e.target.q
 
 UI_JS = """(function(){var d=document;
 d.querySelectorAll('.js-air-toggle').forEach(function(btn){btn.addEventListener('click',function(){var on=btn.classList.toggle('on'),row=btn.closest('div'),st=row&&row.querySelector('.js-air-status');if(st){st.textContent=on?btn.dataset.on:btn.dataset.off;st.className=on?'on js-air-status':'off js-air-status'}})});
-d.querySelectorAll('.js-copy').forEach(function(btn){btn.addEventListener('click',async function(){try{await navigator.clipboard.writeText(btn.dataset.copy);var prev=btn.textContent;btn.textContent=btn.dataset.done||'Copied';setTimeout(function(){btn.textContent=prev},1500)}catch(e){}})});
-d.querySelectorAll('button.copy').forEach(function(b){b.onclick=async function(){try{await navigator.clipboard.writeText(b.nextElementSibling.textContent);b.textContent='Copied';setTimeout(function(){b.textContent='Copy'},1500)}catch(e){}}});
+var cs=d.getElementById('copy-status'),csTimer;
+function announceCopy(msg){if(!cs)return;clearTimeout(csTimer);cs.textContent='';csTimer=setTimeout(function(){cs.textContent=msg},20)}
+d.querySelectorAll('.js-copy,button.copy').forEach(function(btn){btn.addEventListener('click',async function(){var text=btn.dataset.copy||(btn.nextElementSibling?btn.nextElementSibling.textContent:'');if(!btn.dataset.orig)btn.dataset.orig=btn.textContent;try{if(!navigator.clipboard||!navigator.clipboard.writeText)throw new Error('Clipboard unavailable');await navigator.clipboard.writeText(text);var done=btn.dataset.done||'Copied';btn.textContent=done;clearTimeout(btn._copyTimer);btn._copyTimer=setTimeout(function(){btn.textContent=btn.dataset.orig},1500);announceCopy((cs&&cs.dataset.copied)||done)}catch(e){announceCopy((cs&&cs.dataset.fail)||'Copy failed. Select and copy the command manually.')}})});
 var trk=d.getElementById('reviews-track');
 if(trk){var prev=d.getElementById('rev-prev'),next=d.getElementById('rev-next');if(prev)prev.onclick=function(){trk.scrollBy({left:-350,behavior:'smooth'})};if(next)next.onclick=function(){trk.scrollBy({left:350,behavior:'smooth'})}}
 d.querySelectorAll('.js-ba').forEach(function(btn){btn.addEventListener('click',function(){d.querySelectorAll('.js-ba').forEach(function(b){b.classList.remove('active')});btn.classList.add('active');var after=btn.dataset.mode==='after',w=btn.closest('.mac-win');if(!w)return;w.querySelector('.js-ba-name').textContent=after?'Canon MP250 series - macprinterdrivers.com':'Canon MP250 series';w.querySelector('.js-ba-sub').textContent=after?w.dataset.subGood:w.dataset.subBad;var bn=w.querySelector('.js-ba-banner');bn.className='status-banner js-ba-banner '+(after?'good':'bad');bn.textContent=(after?'✓ ':'✕ ')+(after?w.dataset.msgGood:w.dataset.msgBad);w.querySelector('.js-ba-foot').textContent=after?w.dataset.footGood:w.dataset.footBad})});
@@ -339,6 +340,7 @@ def page(title, desc, canonical, body, jsonld=None, keywords="", robots="", goog
 {main_html}
 </main>
 <div class="wrap"><footer><a href="{pre}brands/">{t["all_brands"]}</a> · <a href="{REPO}">GitHub</a> · <a href="{COFFEE}" data-loc="footer">{t["nav_coffee"]}</a> · <a href="{pre}privacy/">{t["privacy"]}</a>{credit}<br>{t["footer_note"]}</footer></div>
+<div id="copy-status" class="sr-only" role="status" aria-live="polite" aria-atomic="true" data-copied="{html.escape(t["copy_done"], quote=True)}" data-fail="{html.escape(t["copy_failed"], quote=True)}"></div>
 <script>{TRACK_JS}{UI_JS}</script>
 </body></html>"""
 
@@ -350,6 +352,14 @@ def download_card(ok="", lang="en", steps=True):
     after = fill(t["dl_after"], help_url=f"{BASE}/{P(lang)}troubleshooting/")
     return (f'<div class="dl">{f"<p class=ok>✅ {ok}</p>" if ok else ""}<a class="btn" href="{PKG_URL}" data-loc="card">⬇ {t["dl_btn"]}</a>'
             f'<p class="trust">{t["dl_trust"]}</p>{quick_steps(lang) if steps else ""}</div>\n' + (f'<p class="note">{after}</p>' if steps else ""))
+def brew_chip(t):
+    return (
+        f'<span class="brew-chip"><code>{html.escape(BREW_CMD)}</code>'
+        f'<button type="button" class="js-copy" data-copy="{html.escape(BREW_CMD, quote=True)}" '
+        f'data-done="{html.escape(t["brew_copied"], quote=True)}" '
+        f'aria-label="{html.escape(t["brew_copy_aria"], quote=True)}">'
+        f'{html.escape(t["brew_label"])}</button></span>'
+    )
 def faq_list(qa):
     """Questions stay in the HTML for search engines and find-in-page, but the page reads short."""
     return "\n".join(f"<details><summary>{html.escape(q)}</summary><p>{html.escape(a)}</p></details>" for q, a in qa)
@@ -421,9 +431,9 @@ def model_page(m, b, siblings, is_indexed=False):
 {faq_list(qa)}
 <details><summary>Advanced: set it up from Terminal</summary>
 <p>Driver: {driver} · Model id: <code>{html.escape(mid)}</code></p>
-<pre><button class="copy">Copy</button><code>sudo gutenprint-add {html.escape(mid)}</code></pre>
+{code_block(f"sudo gutenprint-add {mid}", "Copy USB setup command")}
 <p>Network printer, with a name and its address:</p>
-<pre><button class="copy">Copy</button><code>sudo gutenprint-add {html.escape(mid)} MyPrinter socket://192.168.1.50</code></pre>
+{code_block(f"sudo gutenprint-add {mid} MyPrinter socket://192.168.1.50", "Copy network setup command")}
 </details>
 {coffee_card()}
 {f'<h2>Similar {html.escape(b)} models</h2><p>{sib}</p>' if sib else ''}
@@ -610,7 +620,7 @@ def home_page(l):
 </div>
 <div class="cta-row">
 <a class="btn" href="{PKG_URL}" data-loc="card">⬇ {t["dl_btn"]}</a>
-<span class="brew-chip"><code>{BREW_CMD}</code><button type="button" class="js-copy" data-copy="{BREW_CMD}" data-done="{html.escape(t["brew_copied"], quote=True)}">{html.escape(t["brew_label"])}</button></span>
+{brew_chip(t)}
 </div>
 <div class="trust-strip"><span>{t["dl_trust"]}</span><span>· {fill(t["proof"], downloads=num(DOWNLOADS, l), stars=STARS, repo=REPO)}</span></div>
 {f'<p class="note" style="margin:.75em 0 0"><strong>macOS 27 or preparing for macOS 28?</strong> See our <a href="{BASE}/fix/printer-not-working-after-macos-update/">macOS 27 &amp; 28 printer stopped working guide</a> or check <a href="{BASE}/fix/macos-28-printer-drivers/">macOS 28 Rosetta 2 removal readiness</a>.</p>' if l == "en" else ""}
@@ -725,7 +735,7 @@ def apple_page(l):
 </div>
 <div class="cta-row">
 <a class="btn" href="{PKG_URL}" data-loc="card">⬇ {t["dl_btn"]}</a>
-<span class="brew-chip"><code>{BREW_CMD}</code><button type="button" class="js-copy" data-copy="{BREW_CMD}" data-done="{html.escape(t["brew_copied"], quote=True)}">{html.escape(t["brew_label"])}</button></span>
+{brew_chip(t)}
 </div>
 <div class="trust-strip"><span>{t["dl_trust"]}</span><span>· {fill(t["proof"], downloads=num(DOWNLOADS, l), stars=STARS, repo=REPO)}</span></div>
 {f'<p class="note" style="margin:.75em 0 0"><strong>macOS 27 or preparing for macOS 28?</strong> See our <a href="{BASE}/fix/printer-not-working-after-macos-update/">macOS 27 &amp; 28 printer stopped working guide</a> or check <a href="{BASE}/fix/macos-28-printer-drivers/">macOS 28 Rosetta 2 removal readiness</a>.</p>' if l == "en" else ""}
