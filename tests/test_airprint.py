@@ -136,6 +136,44 @@ echo "printer Canon_MP250__Mac_ is idle.  enabled since Fri Sep 19 14:43:48 2025
         self.assertEqual(code, 1)
         self.assertIsNone(args)
 
+    def test_forward_blocks_invalid_media_and_allows_valid_pwg_names(self):
+        for media in ("na_letter_8.5x11in", "iso_a4_210x297mm", "na_govt-letter_8x10in"):
+            code, args = self.forward("application/pdf", IPP_MEDIA=media)
+            self.assertEqual(code, 0)
+            self.assertIn(f"media={media}", args)
+
+        for bad in (
+            "na_letter_8.5x11in marker-opt=canary",
+            "na_letter_8.5x11in\traw",
+            "iso_a4=raw",
+            'iso_a4"raw',
+            "iso_a4;raw",
+        ):
+            code, args = self.forward("application/pdf", IPP_MEDIA=bad)
+            self.assertEqual(code, 0)
+            self.assertFalse(any(a.startswith("media=") for a in args), args)
+            self.assertNotIn("marker-opt=canary", args)
+            self.assertNotIn("raw", args)
+
+        col = "{media-size={x-dimension=10160 y-dimension=15240}}"
+        code, args = self.forward("application/pdf", IPP_MEDIA="na_letter_8.5x11in marker-opt=canary", IPP_MEDIA_COL=col)
+        self.assertEqual(code, 0)
+        self.assertIn("media=Custom.101.6x152.4mm", args)
+        self.assertNotIn("marker-opt=canary", args)
+
+    def test_forward_restricts_sides_to_valid_ipp_keywords(self):
+        for sides in ("one-sided", "two-sided-long-edge", "two-sided-short-edge"):
+            code, args = self.forward("application/pdf", IPP_SIDES=sides)
+            self.assertEqual(code, 0)
+            self.assertIn(f"sides={sides}", args)
+
+        for bad in ("one-sided marker-side=canary", "two-sided-long-edge raw", "invalid-sides"):
+            code, args = self.forward("application/pdf", IPP_SIDES=bad)
+            self.assertEqual(code, 0)
+            self.assertFalse(any(a.startswith("sides=") for a in args), args)
+            self.assertNotIn("marker-side=canary", args)
+            self.assertNotIn("raw", args)
+
 
 class InstallerTest(unittest.TestCase):
     def test_distribution_is_arm64_and_shows_the_closing_screen(self):
