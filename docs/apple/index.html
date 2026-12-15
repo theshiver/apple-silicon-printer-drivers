@@ -27,7 +27,9 @@ a{color:var(--accent)}button{font:inherit;cursor:pointer}
 .wrap{max-width:1100px;margin:0 auto;padding:0 20px}.wrap.narrow{max-width:940px}.page-pad{padding:28px 20px 52px}
 .band{background:var(--band);border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:54px 0}.sec{padding:54px 0}
 header.site-nav{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-bottom:1px solid var(--line)}
-@media(max-width:1040px){html{scroll-padding-top:0}header.site-nav{position:static}}
+@media(max-width:1020px){html{scroll-padding-top:116px}}
+@media(max-width:820px){html{scroll-padding-top:152px}}
+@media(max-width:640px){html{scroll-padding-top:0}header.site-nav{position:static}}
 .header-in{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;min-height:62px;padding:8px 0}
 .brand-logo{display:inline-flex;align-items:center;gap:9px;color:var(--fg);text-decoration:none;font-weight:750;font-size:16px;letter-spacing:-.01em;margin-right:auto}
 .brand-icon{width:30px;height:30px;border-radius:8px;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;flex:none}
@@ -66,7 +68,7 @@ a.btn:hover{filter:brightness(1.08)}a:focus-visible,button:focus-visible,summary
 .status-banner.bad{background:var(--bad-soft);color:var(--bad);border:1px solid color-mix(in srgb,var(--bad) 25%,transparent)}
 .status-banner.good{background:var(--ok-soft);color:var(--ok);border:1px solid color-mix(in srgb,var(--ok) 25%,transparent)}
 .mac-foot{margin-top:11px;font-size:12px;color:var(--muted);display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px}
-input[type=search]{width:100%;font-size:1.05rem;padding:13px 15px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);color:var(--fg)}input[type=search]:focus{border-color:var(--accent)}
+input[type=search]{width:100%;font-size:1.05rem;padding:13px 15px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);color:var(--fg)}input[type=search]:focus{border-color:var(--accent);outline:2px solid var(--accent);outline-offset:-1px}
 #results{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:6px}
 #results li{padding:10px 14px;border:1px solid var(--line);border-radius:10px;background:var(--card);cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:.95rem}
 #results li span{font-size:.8rem;color:var(--muted);font-weight:600}
@@ -158,7 +160,7 @@ footer{color:var(--muted);font-size:.88rem;margin-top:36px;border-top:1px solid 
 <a class="btn" href="https://github.com/theshiver/apple-silicon-printer-drivers/releases/download/v2.1.2/Mac-Printer-Drivers-2.1.2.pkg" data-loc="card">⬇ Download the free driver</a>
 <span class="brew-chip"><code>brew install --cask theshiver/tap/mac-printer-drivers</code><button type="button" class="js-copy" data-copy="brew install --cask theshiver/tap/mac-printer-drivers" data-done="Copied">Copy</button></span>
 </div>
-<div class="trust-strip"><span>Free · Signed and notarized by Apple · Any Apple Silicon Mac, macOS 12 or later</span><span>· 15,200+ downloads · 115 stars on <a href="https://github.com/theshiver/apple-silicon-printer-drivers">GitHub</a> · No account needed</span></div>
+<div class="trust-strip"><span>Free · Signed and notarized by Apple · Any Apple Silicon Mac, macOS 12 or later</span><span>· 15,200+ downloads · 116 stars on <a href="https://github.com/theshiver/apple-silicon-printer-drivers">GitHub</a> · No account needed</span></div>
 <p class="note" style="margin:.75em 0 0"><strong>macOS 27 or preparing for macOS 28?</strong> See our <a href="https://macprinterdrivers.com/fix/printer-not-working-after-macos-update/">macOS 27 &amp; 28 printer stopped working guide</a> or check <a href="https://macprinterdrivers.com/fix/macos-28-printer-drivers/">macOS 28 Rosetta 2 removal readiness</a>.</p>
 </div><div class="mac-win" data-sub-bad="Idle · Intel-only vendor driver" data-sub-good="Idle · Native arm64 Gutenprint 5.3.5" data-msg-bad="Software not compatible" data-msg-good="Ready to print" data-foot-bad="Blocked by macOS 27 without native ARM64 driver" data-foot-good="Auto-configured over USB · AirPrint-ready">
 <div class="mac-titlebar"><div class="dots"><i></i><i></i><i></i></div><div class="mac-title">Printers &amp; Scanners</div>
