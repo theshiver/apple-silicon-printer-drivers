@@ -173,10 +173,10 @@ function modelPath(m){const w=m.name.split(' ')[0],b=ALIAS[w]||w;return slug(b)+
 function engineOf(id){return id.startsWith('brlaser-')?'brlaser':id.startsWith('splix-')?'SpliX':id.startsWith('foo2-')?'foo2zjs':id.startsWith('hbpl1-')?'HBPL':'Gutenprint'}
 const q=document.getElementById('q'),res=document.getElementById('results'),ans=document.getElementById('answer');
 const norm=s=>s.toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
-async function load(){if(!MODELS){MODELS=await (await fetch('/models.json')).json();MODELS.forEach(m=>m.n=norm(m.name+' '+m.id));}}
-function score(m,terms){let s=0;for(const t of terms){if(!m.n.includes(t))return 0;s+=(m.n.split(' ').includes(t)?3:1)}return s+Math.max(0,20-m.name.length)/20}
+async function load(){if(!MODELS){MODELS=await (await fetch('/models.json')).json();MODELS.forEach(m=>{m.n=norm(m.name+' '+m.id);m.w=new Set(m.n.split(' '))});}}
+function score(m,terms){let s=0;for(const t of terms){if(!m.n.includes(t))return 0;s+=(m.w.has(t)?3:1)}return s+Math.max(0,20-m.name.length)/20}
 async function search(){await load();const terms=norm(q.value).split(' ').filter(Boolean);res.innerHTML='';sel=-1;if(!terms.length)return;
- const hits=MODELS.map(m=>[score(m,terms),m]).filter(x=>x[0]>0).sort((a,b)=>b[0]-a[0]).slice(0,8);
+ const hits=[];for(const m of MODELS){const s=score(m,terms);if(s<=0||(hits.length===8&&s<=hits[7][0]))continue;let i=hits.length<8?hits.length:7;while(i>0&&s>hits[i-1][0]){hits[i]=hits[i-1];i--}hits[i]=[s,m]}
  clearTimeout(st);st=setTimeout(()=>window.track&&track('printer_search',{search_term:q.value.trim().slice(0,60),result_count:hits.length}),1500);
  if(!hits.length){res.innerHTML='<li style="cursor:default">'+"No match. Try only the model number (e.g. \u201cMP250\u201d)."+'</li>';return}
  for(const [,m] of hits){const li=document.createElement('li');li.innerHTML=`<strong>${m.name}</strong><span>${engineOf(m.id)}</span>`;li.onclick=()=>show(m);res.appendChild(li)}}
