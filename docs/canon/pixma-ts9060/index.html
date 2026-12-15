@@ -28,15 +28,32 @@ a{color:var(--accent)}button{font:inherit;cursor:pointer}
 .band{background:var(--band);border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:54px 0}.sec{padding:54px 0}
 header.site-nav{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-bottom:1px solid var(--line)}
 .header-in{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;min-height:62px;padding:8px 0}
-.brand-logo{display:inline-flex;align-items:center;gap:9px;color:var(--fg);text-decoration:none;font-weight:750;font-size:16px;letter-spacing:-.01em;margin-right:auto}
+.brand-logo{display:inline-flex;align-items:center;gap:9px;color:var(--fg);text-decoration:none;font-weight:750;font-size:16px;letter-spacing:-.01em;margin-right:auto;min-width:0}
+.brand-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .brand-icon{width:30px;height:30px;border-radius:8px;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;flex:none}
-header nav{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px}
-header nav a{color:var(--muted);text-decoration:none;font-size:.92rem;font-weight:500}
-header nav a:hover{color:var(--fg)}
-header nav a.nav-coffee{background:var(--band);color:var(--fg);border:1px solid var(--line);padding:5px 11px;border-radius:999px;font-size:.86rem;font-weight:550;white-space:nowrap}
-header nav a.nav-coffee:hover{border-color:var(--accent);color:var(--accent)}
-header nav a.nav-cta{background:var(--btn-bg);color:var(--btn-fg);padding:7px 15px;border-radius:999px;font-weight:650;font-size:.88rem;white-space:nowrap}
-header nav a.nav-cta:hover{filter:brightness(1.08);color:var(--btn-fg)}
+.nav-desktop{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px}
+.nav-desktop a{color:var(--muted);text-decoration:none;font-size:.92rem;font-weight:500}
+.nav-desktop a:hover{color:var(--fg)}
+header a.nav-coffee{background:var(--band);color:var(--fg);border:1px solid var(--line);padding:5px 11px;border-radius:999px;font-size:.86rem;font-weight:550;white-space:nowrap;text-decoration:none}
+header a.nav-coffee:hover{border-color:var(--accent);color:var(--accent)}
+header a.nav-cta{background:var(--btn-bg);color:var(--btn-fg);padding:7px 15px;border-radius:999px;font-weight:650;font-size:.88rem;white-space:nowrap;text-decoration:none;display:inline-flex;align-items:center;gap:5px}
+header a.nav-cta:hover{filter:brightness(1.08);color:var(--btn-fg)}
+.nav-mobile{display:none}
+.nav-menu-btn{list-style:none;display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--fg);cursor:pointer;flex:none}
+.nav-menu-btn::-webkit-details-marker{display:none}
+.nav-menu-btn .ic-close{display:none}
+.nav-menu[open] .nav-menu-btn{border-color:var(--accent);background:var(--accent-soft);color:var(--accent)}
+.nav-menu[open] .nav-menu-btn .ic-open{display:none}
+.nav-menu[open] .nav-menu-btn .ic-close{display:block}
+.nav-drawer{position:absolute;left:0;right:0;top:100%;z-index:60;background:var(--card);border-bottom:1px solid var(--line);box-shadow:var(--shadow);padding:8px 20px 16px;display:flex;flex-direction:column;max-height:calc(100vh - 60px);overflow-y:auto}
+.nav-drawer>a{display:flex;align-items:center;min-height:44px;padding:10px 4px;color:var(--fg);text-decoration:none;font-size:1rem;font-weight:550;border-bottom:1px solid var(--line)}
+.nav-drawer>a:hover{color:var(--accent)}
+.nav-drawer>a.nav-coffee{margin-top:12px;padding:10px 16px;justify-content:center;border-radius:12px;border:1px solid var(--line);font-size:.95rem}
+.nav-langs{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+.nav-langs a,.nav-langs-cur{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--band);color:var(--fg);font-size:.9rem;font-weight:500;text-decoration:none}
+.nav-langs-cur{background:var(--accent-soft);border-color:color-mix(in srgb,var(--accent) 35%,transparent);color:var(--accent);font-weight:650}
+.nav-langs a:hover{border-color:var(--accent);color:var(--accent)}
+@media(max-width:767px){.header-in{flex-wrap:nowrap;gap:8px;min-height:56px;padding:6px 0}.brand-logo{font-size:15px;gap:8px}.nav-desktop{display:none}.nav-mobile{display:flex;align-items:center;gap:8px;flex:none}.nav-mobile a.nav-cta{padding:8px 13px;font-size:.85rem}}
 h1{font-size:clamp(1.95rem,4vw,2.8rem);line-height:1.1;letter-spacing:-.025em;margin:.2em 0 .4em;font-weight:750}
 h2{font-size:clamp(1.4rem,2.6vw,1.9rem);line-height:1.2;letter-spacing:-.02em;margin:0 0 .35em}
 .page-pad h2{margin-top:2em}
@@ -46,7 +63,7 @@ p.lead{font-size:1.12rem;color:var(--muted);margin-top:0;max-width:58ch}.sub{col
 .hero{display:grid;gap:34px;align-items:center;padding:42px 0 48px}@media(min-width:900px){.hero{grid-template-columns:1.22fr 1fr}}
 .cta-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:14px 0}
 a.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--btn-bg);color:var(--btn-fg);font-size:1.05rem;font-weight:650;text-decoration:none;padding:13px 24px;border-radius:12px}
-a.btn:hover{filter:brightness(1.08)}a.btn:focus-visible,summary:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+a.btn:hover{filter:brightness(1.08)}a.btn:focus-visible,header a:focus-visible,summary:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .brew-chip{display:inline-flex;align-items:center;gap:8px;background:var(--code);border:1px solid var(--line);border-radius:10px;padding:8px 11px;font:12.5px ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--fg);max-width:100%;overflow:auto}
 .brew-chip button{background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:3px 8px;font-family:-apple-system,sans-serif;font-size:11.5px;font-weight:600;flex:none}
 .trust-strip{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:.88rem;color:var(--muted);margin-top:8px}
@@ -139,8 +156,9 @@ footer{color:var(--muted);font-size:.88rem;margin-top:36px;border-top:1px solid 
 </style>
 </head>
 <body data-track="{&quot;page_type&quot;: &quot;model&quot;, &quot;printer_brand&quot;: &quot;Canon&quot;, &quot;printer_model&quot;: &quot;Canon PIXMA TS9060&quot;}">
-<header class="site-nav"><div class="wrap header-in"><a class="brand-logo" href="https://macprinterdrivers.com/"><span class="brand-icon"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg></span>Mac Printer Drivers</a>
-<nav><a href="https://macprinterdrivers.com/#search">Check my printer</a><a href="https://macprinterdrivers.com/print-from-iphone/">iPhone &amp; iPad</a><a href="https://macprinterdrivers.com/troubleshooting/">Help</a><a href="https://github.com/theshiver/apple-silicon-printer-drivers">GitHub</a><a class="nav-coffee" href="https://buymeacoffee.com/cancetin" data-loc="header">☕ Buy me a coffee</a><a class="nav-cta" href="https://github.com/theshiver/apple-silicon-printer-drivers/releases/download/v2.1.3/Mac-Printer-Drivers-2.1.3.pkg" data-loc="header">⬇ Download v2.1.3</a></nav></div></header>
+<header class="site-nav"><div class="wrap header-in"><a class="brand-logo" href="https://macprinterdrivers.com/"><span class="brand-icon"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg></span><span class="brand-name">Mac Printer Drivers</span></a>
+<nav class="nav-desktop"><a href="https://macprinterdrivers.com/#search">Check my printer</a><a href="https://macprinterdrivers.com/print-from-iphone/">iPhone &amp; iPad</a><a href="https://macprinterdrivers.com/troubleshooting/">Help</a><a href="https://github.com/theshiver/apple-silicon-printer-drivers">GitHub</a><a class="nav-coffee" href="https://buymeacoffee.com/cancetin" data-loc="header">☕ Buy me a coffee</a><a class="nav-cta" href="https://github.com/theshiver/apple-silicon-printer-drivers/releases/download/v2.1.3/Mac-Printer-Drivers-2.1.3.pkg" data-loc="header">⬇ Download v2.1.3</a></nav>
+<div class="nav-mobile"><a class="nav-cta" href="https://github.com/theshiver/apple-silicon-printer-drivers/releases/download/v2.1.3/Mac-Printer-Drivers-2.1.3.pkg" data-loc="header">⬇ Download</a><details class="nav-menu"><summary class="nav-menu-btn" aria-label="Menu"><svg class="ic-open" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg><svg class="ic-close" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg></summary><nav class="nav-drawer" aria-label="Menu"><a href="https://macprinterdrivers.com/#search">Check my printer</a><a href="https://macprinterdrivers.com/print-from-iphone/">iPhone &amp; iPad</a><a href="https://macprinterdrivers.com/troubleshooting/">Help</a><a href="https://github.com/theshiver/apple-silicon-printer-drivers">GitHub</a><a class="nav-coffee" href="https://buymeacoffee.com/cancetin" data-loc="header">☕ Buy me a coffee</a></nav></details></div></div></header>
 <main>
 <div class="wrap narrow page-pad">
 <p class="note"><a href="https://macprinterdrivers.com/">Home</a> › <a href="https://macprinterdrivers.com/canon/">Canon printers</a> › Canon PIXMA TS9060</p>
