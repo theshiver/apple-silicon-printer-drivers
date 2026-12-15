@@ -18,8 +18,8 @@
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
 <script type="application/ld+json">[{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Epson Stylus Pro 11800/11880 Back Compatible driver for macOS (Apple Silicon)","operatingSystem":"macOS 12 or later (Apple Silicon)","applicationCategory":"DriverApplication","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"downloadUrl":"https://github.com/theshiver/apple-silicon-printer-drivers/releases/download/v2.1.2/Mac-Printer-Drivers-2.1.2.pkg","softwareVersion":"2.1.2"},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://macprinterdrivers.com/"},{"@type":"ListItem","position":2,"name":"Epson printers","item":"https://macprinterdrivers.com/epson/"},{"@type":"ListItem","position":3,"name":"Epson Stylus Pro 11800/11880 Back Compatible","item":"https://macprinterdrivers.com/epson/stylus-pro-11800-11880-back-compatible/"}]},{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Does the Epson Stylus Pro 11800/11880 Back Compatible work on macOS 27 Golden Gate, macOS 26 Tahoe and Apple Silicon?","acceptedAnswer":{"@type":"Answer","text":"Yes. This free package adds a native arm64 Gutenprint driver for the Epson Stylus Pro 11800/11880 Back Compatible. It runs on every Apple Silicon Mac with macOS 12 or later, including macOS 27 Golden Gate, without Rosetta."}},{"@type":"Question","name":"Do I need to write my own Epson Stylus Pro 11800/11880 Back Compatible driver?","acceptedAnswer":{"@type":"Answer","text":"No. The Epson Stylus Pro 11800/11880 Back Compatible is already supported by Gutenprint, an open source driver with years of tuning for this printer. Install the package; there is nothing to write, compile or patch."}},{"@type":"Question","name":"Why does my Epson Stylus Pro 11800/11880 Back Compatible say \u201cThe printer software is not compatible with this device\u201d?","acceptedAnswer":{"@type":"Answer","text":"Epson's Mac driver for the Epson Stylus Pro 11800/11880 Back Compatible is Intel-only, and macOS 27 Golden Gate marks Intel-only printer drivers as incompatible. Install this package, restart the Mac once, then unplug and re-plug the printer."}}]}]</script>
 <style>
-:root{color-scheme:light dark;--bg:#fff;--band:#f5f6f8;--card:#fff;--elevated:#eef1f6;--fg:#111827;--muted:#525d6f;--line:#e2e6ed;--accent:#0071e3;--accent-hover:#0062c4;--accent-soft:#e8f2ff;--code:#f1f3f7;--ok:#15803d;--ok-soft:#e8f7ee;--bad:#dc2626;--bad-soft:#fef2f2;--btn-bg:#0071e3;--btn-fg:#fff;--shadow:0 12px 32px rgba(17,24,39,.08)}
-@media(prefers-color-scheme:dark){:root{--bg:#0d1015;--band:#131720;--card:#161b22;--elevated:#1d2430;--fg:#e6edf3;--muted:#9aa5b5;--line:#29313d;--accent:#58a6ff;--accent-hover:#79b8ff;--accent-soft:rgba(88,166,255,.14);--code:#1c222b;--ok:#4ade80;--ok-soft:rgba(74,222,128,.12);--bad:#f87171;--bad-soft:rgba(248,113,113,.14);--btn-bg:#58a6ff;--btn-fg:#0b1a2b;--shadow:0 14px 36px rgba(0,0,0,.45)}}
+:root{color-scheme:light dark;--bg:#fff;--band:#f5f6f8;--card:#fff;--elevated:#eef1f6;--fg:#111827;--muted:#525d6f;--line:#e2e6ed;--control-border:#767f8e;--control-off:#767f8e;--accent:#0071e3;--accent-hover:#0062c4;--accent-soft:#e8f2ff;--code:#f1f3f7;--ok:#15803d;--ok-soft:#e8f7ee;--bad:#dc2626;--bad-soft:#fef2f2;--btn-bg:#0071e3;--btn-fg:#fff;--shadow:0 12px 32px rgba(17,24,39,.08)}
+@media(prefers-color-scheme:dark){:root{--bg:#0d1015;--band:#131720;--card:#161b22;--elevated:#1d2430;--fg:#e6edf3;--muted:#9aa5b5;--line:#29313d;--control-border:#737f91;--control-off:#737f91;--accent:#58a6ff;--accent-hover:#79b8ff;--accent-soft:rgba(88,166,255,.14);--code:#1c222b;--ok:#4ade80;--ok-soft:rgba(74,222,128,.12);--bad:#f87171;--bad-soft:rgba(248,113,113,.14);--btn-bg:#58a6ff;--btn-fg:#0b1a2b;--shadow:0 14px 36px rgba(0,0,0,.45)}}
 *{box-sizing:border-box}[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--fg);font:16.5px/1.6 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
 a{color:var(--accent)}button{font:inherit;cursor:pointer}
@@ -32,7 +32,7 @@ header.site-nav{position:sticky;top:0;z-index:50;background:color-mix(in srgb,va
 header nav{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px}
 header nav a{color:var(--muted);text-decoration:none;font-size:.92rem;font-weight:500}
 header nav a:hover{color:var(--fg)}
-header nav a.nav-coffee{background:var(--band);color:var(--fg);border:1px solid var(--line);padding:5px 11px;border-radius:999px;font-size:.86rem;font-weight:550;white-space:nowrap}
+header nav a.nav-coffee{background:var(--band);color:var(--fg);border:1px solid var(--control-border);padding:5px 11px;border-radius:999px;font-size:.86rem;font-weight:550;white-space:nowrap}
 header nav a.nav-coffee:hover{border-color:var(--accent);color:var(--accent)}
 header nav a.nav-cta{background:var(--btn-bg);color:var(--btn-fg);padding:7px 15px;border-radius:999px;font-weight:650;font-size:.88rem;white-space:nowrap}
 header nav a.nav-cta:hover{filter:brightness(1.08);color:var(--btn-fg)}
@@ -47,13 +47,13 @@ p.lead{font-size:1.12rem;color:var(--muted);margin-top:0;max-width:58ch}.sub{col
 a.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--btn-bg);color:var(--btn-fg);font-size:1.05rem;font-weight:650;text-decoration:none;padding:13px 24px;border-radius:12px}
 a.btn:hover{filter:brightness(1.08)}a.btn:focus-visible,summary:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .brew-chip{display:inline-flex;align-items:center;gap:8px;background:var(--code);border:1px solid var(--line);border-radius:10px;padding:8px 11px;font:12.5px ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--fg);max-width:100%;overflow:auto}
-.brew-chip button{background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:3px 8px;font-family:-apple-system,sans-serif;font-size:11.5px;font-weight:600;flex:none}
+.brew-chip button{background:var(--card);color:var(--fg);border:1px solid var(--control-border);border-radius:6px;padding:3px 8px;font-family:-apple-system,sans-serif;font-size:11.5px;font-weight:600;flex:none}
 .trust-strip{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:.88rem;color:var(--muted);margin-top:8px}
 .mac-win{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);overflow:hidden}
 .mac-titlebar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 14px;background:var(--elevated);border-bottom:1px solid var(--line)}
 .dots{display:flex;gap:6px}.dots i{width:11px;height:11px;border-radius:50%;display:block}.dots i:nth-child(1){background:#ff5f57}.dots i:nth-child(2){background:#febc2e}.dots i:nth-child(3){background:#28c840}
 .mac-title{font-size:12.5px;font-weight:600;color:var(--muted)}
-.seg{display:inline-flex;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:2px}
+.seg{display:inline-flex;background:var(--bg);border:1px solid var(--control-border);border-radius:8px;padding:2px}
 .seg button{border:0;background:transparent;color:var(--muted);font-size:11.5px;font-weight:600;padding:4px 10px;border-radius:6px}
 .seg button.active{background:var(--btn-bg);color:var(--btn-fg)}
 .mac-body{padding:18px}
@@ -64,9 +64,9 @@ a.btn:hover{filter:brightness(1.08)}a.btn:focus-visible,summary:focus-visible,bu
 .status-banner.bad{background:var(--bad-soft);color:var(--bad);border:1px solid color-mix(in srgb,var(--bad) 25%,transparent)}
 .status-banner.good{background:var(--ok-soft);color:var(--ok);border:1px solid color-mix(in srgb,var(--ok) 25%,transparent)}
 .mac-foot{margin-top:11px;font-size:12px;color:var(--muted);display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px}
-input[type=search]{width:100%;font-size:1.05rem;padding:13px 15px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);color:var(--fg)}input[type=search]:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+input[type=search]{width:100%;font-size:1.05rem;padding:13px 15px;border:1.5px solid var(--control-border);border-radius:12px;background:var(--card);color:var(--fg)}input[type=search]:focus{outline:2px solid transparent;outline-offset:2px;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
 #results{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:6px}
-#results li{padding:10px 14px;border:1px solid var(--line);border-radius:10px;background:var(--card);cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:.95rem}
+#results li{padding:10px 14px;border:1px solid var(--control-border);border-radius:10px;background:var(--card);cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:.95rem}
 #results li span{font-size:.8rem;color:var(--muted);font-weight:600}
 #results li:hover,#results li.sel{border-color:var(--accent);background:var(--accent-soft)}
 .search-result{background:var(--ok-soft);border:1px solid color-mix(in srgb,var(--ok) 35%,transparent);border-radius:12px;padding:14px 16px;margin-top:10px;font-size:.95rem}
@@ -75,12 +75,12 @@ input[type=search]{width:100%;font-size:1.05rem;padding:13px 15px;border:1.5px s
 .dl .ok{font-size:1.05rem;font-weight:600;margin:0 0 12px;color:var(--ok)}.dl .trust{color:var(--muted);font-size:.9rem;margin:10px 0 12px}
 .rev-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:12px;margin-bottom:18px}
 .rev-head .sub{margin-bottom:0}.rev-nav{display:flex;gap:8px}
-.rev-nav button{width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--fg);font-weight:700;display:grid;place-items:center}
+.rev-nav button{width:36px;height:36px;border-radius:50%;border:1px solid var(--control-border);background:var(--card);color:var(--fg);font-weight:700;display:grid;place-items:center}
 .rev-nav button:hover{border-color:var(--accent);color:var(--accent)}
 .spotlight-quote{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:14px;padding:18px 22px;margin-bottom:18px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:14px}
 .spotlight-quote blockquote{margin:0;font-size:1.15rem;font-weight:650;letter-spacing:-.01em}.spotlight-quote .qmeta{font-size:.85rem;color:var(--muted);margin-top:3px}
 .reviews-track{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;padding:4px 2px 12px;-webkit-overflow-scrolling:touch}
-.reviews-track::-webkit-scrollbar{height:6px}.reviews-track::-webkit-scrollbar-thumb{background:var(--line);border-radius:999px}
+.reviews-track::-webkit-scrollbar{height:6px}.reviews-track::-webkit-scrollbar-thumb{background:var(--control-border);border-radius:999px}
 .tcard{flex:0 0 min(84vw,330px);scroll-snap-align:start;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;display:flex;flex-direction:column;justify-content:space-between;gap:14px}
 .tcard p{margin:0;font-size:.93rem;line-height:1.55}
 .tcard-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:.8rem;color:var(--muted);border-top:1px solid var(--line);padding-top:10px}
@@ -102,21 +102,21 @@ ol.quick li::before{content:counter(q);display:inline-grid;place-items:center;wi
 .app{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:4px 12px}
 .app div{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);line-height:1.25}.app div:last-child{border:0}
 .app strong{display:block;font-size:.92rem}.app small{display:block;font-size:.8rem;font-weight:500}.app small.on{color:var(--ok)}.app small.off{color:var(--muted)}
-button.toggle{flex:none;width:40px;height:23px;border:0;border-radius:999px;background:var(--line);position:relative;transition:background .15s}
+button.toggle{flex:none;width:40px;height:23px;border:0;border-radius:999px;background:var(--control-off);position:relative;transition:background .15s}
 button.toggle::after{content:"";position:absolute;left:2px;top:2px;width:19px;height:19px;border-radius:50%;background:#fff;transition:transform .15s;box-shadow:0 1px 3px rgba(0,0,0,.25)}
-button.toggle.on{background:var(--btn-bg)}button.toggle.on::after{transform:translateX(17px)}
+button.toggle.on{background:var(--btn-bg)}button.toggle.on::after{transform:translateX(17px);background:var(--btn-fg)}
 .brand-grid{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}
-.bcard{display:flex;justify-content:space-between;align-items:center;padding:11px 14px;border:1px solid var(--line);border-radius:10px;background:var(--card);text-decoration:none;color:var(--fg);font-size:.93rem;font-weight:600}
+.bcard{display:flex;justify-content:space-between;align-items:center;padding:11px 14px;border:1px solid var(--control-border);border-radius:10px;background:var(--card);text-decoration:none;color:var(--fg);font-size:.93rem;font-weight:600}
 .bcard:hover{border-color:var(--accent);color:var(--accent)}.bcard span{font-size:.8rem;color:var(--muted);font-weight:500}
 .cards{display:grid;gap:14px;grid-template-columns:repeat(2,minmax(0,1fr))}
 .cards div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px}.cards strong{display:block;margin-bottom:6px}
 .guide-grid{display:grid;gap:10px;grid-template-columns:repeat(2,minmax(0,1fr))}
-.gcard{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 15px;border:1px solid var(--line);border-radius:10px;background:var(--card);text-decoration:none;color:var(--fg);font-size:.93rem;font-weight:500}
+.gcard{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 15px;border:1px solid var(--control-border);border-radius:10px;background:var(--card);text-decoration:none;color:var(--fg);font-size:.93rem;font-weight:500}
 .gcard:hover{border-color:var(--accent);color:var(--accent)}.gcard span{color:var(--muted);flex:none}
 @media(max-width:680px){.cards,.guide-grid{grid-template-columns:1fr}}
 .card{background:var(--band);border:1px solid var(--line);border-radius:16px;padding:18px 22px;margin:18px 0}
 .brands a,.pill-links a{display:inline-block;margin:4px 8px 4px 0}
-.pill-links a{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:5px 12px;text-decoration:none;font-size:.88rem;color:var(--fg)}
+.pill-links a{background:var(--card);border:1px solid var(--control-border);border-radius:999px;padding:5px 12px;text-decoration:none;font-size:.88rem;color:var(--fg)}
 .pill-links a:hover{border-color:var(--accent);color:var(--accent)}
 .table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:14px;background:var(--card)}
 table{border-collapse:collapse;width:100%;font-size:.93rem}td,th{text-align:left;padding:11px 14px;border-bottom:1px solid var(--line);vertical-align:top}
@@ -127,7 +127,7 @@ tbody tr:first-child{background:var(--ok-soft);font-weight:600}tbody tr:last-chi
 .models{columns:3 220px;list-style:none;padding:0;margin:0}.models li{padding:3px 0;break-inside:avoid}
 main details:not(.langs){border-bottom:1px solid var(--line);padding:13px 0}main details:not(.langs) summary{cursor:pointer;font-weight:600}main details:not(.langs) p{margin:.6em 0 .2em;color:var(--muted)}
 pre,code{font:.9em ui-monospace,SFMono-Regular,Menlo,monospace}pre{background:var(--code);padding:12px 14px;border-radius:10px;overflow:auto;position:relative;border:1px solid var(--line)}code{background:var(--code);padding:1px 5px;border-radius:4px}pre code{background:none;padding:0}
-button.copy{position:absolute;top:8px;right:8px;font-size:.78rem;padding:4px 8px;border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:6px}
+button.copy{position:absolute;top:8px;right:8px;font-size:.78rem;padding:4px 8px;border:1px solid var(--control-border);background:var(--card);color:var(--fg);border-radius:6px}
 .hidden{display:none}ol.steps li{margin:.4em 0}
 .footer-cards{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));margin-top:28px}.footer-cards .card{margin:0}
 #dl-toast{position:fixed;right:18px;bottom:18px;z-index:80;max-width:360px;background:var(--card);border:1px solid var(--line);border-left:4px solid var(--ok);border-radius:14px;padding:14px 16px;box-shadow:0 10px 30px #0003;display:none}
