@@ -379,5 +379,52 @@
   "Я уже пробовал Gutenprint раньше и он не работал. В чём разница?",
   "Официальные сборки Gutenprint для Mac на SourceForge остановились много лет назад на Intel. Этот пакет компилирует Gutenprint 5.3.5 нативно для Apple Silicon (arm64) и добавляет brlaser, SpliX и foo2zjs для Brother, Samsung, Xerox и HP с подписью и нотаризацией Apple."
  ],
- "more_trouble_h2": "Другие вопросы по настройке и печати"
+ "more_trouble_h2": "Другие вопросы по настройке и печати",
+ "search_empty": {
+  "title_unsupported": "{query} не поддерживается ({family})",
+  "title_unknown": "{query} нет в списке поддерживаемых",
+  "families": {
+   "dyesub": {
+    "label": "сублимационный фотопринтер",
+    "reason": "Сублимационным фотопринтерам требуется специальный USB-бэкенд, который этот пакет не может включить в macOS.",
+    "maker": "сайте поддержки производителя"
+   },
+   "brother_tank": {
+    "label": "принтер Brother с СНПЧ",
+    "reason": "Для принтеров Brother DCP-T и MFC-T с СНПЧ нет свободного драйвера, поэтому этот пакет не может их добавить.",
+    "maker": "поддержке Brother (support.brother.com)"
+   },
+   "brother_ql": {
+    "label": "принтер этикеток Brother QL",
+    "reason": "Принтеры этикеток Brother QL используют закрытый протокол, который не поддерживается этими открытыми драйверами CUPS.",
+    "maker": "поддержке Brother (support.brother.com)"
+   },
+   "canon_laser": {
+    "label": "лазерный Canon CAPT / UFR II",
+    "reason": "Лазерные принтеры Canon CAPT и UFR II используют закрытый язык печати, который не поддерживается этими открытыми драйверами.",
+    "maker": "поддержке Canon"
+   },
+   "hp_lidil": {
+    "label": "струйный HP LIDIL / PSC 1300",
+    "reason": "Принтерам HP LIDIL и PSC 1300 требуется драйвер LIDIL из HPLIP, который не входит в этот пакет для macOS.",
+    "maker": "поддержке HP"
+   },
+   "unknown": {
+    "label": "",
+    "reason": "Этой модели пока нет во включённых открытых драйверах, или она указана под более коротким номером модели.",
+    "maker": "сайте поддержки производителя"
+   }
+  },
+  "maker_support": "поддержке {brand}",
+  "tip_airprint_label": "AirPrint:",
+  "tip_airprint": "Подключите принтер к Wi-Fi и добавьте его в Системных настройках → Принтеры и сканеры через AirPrint.",
+  "tip_maker_label": "Драйвер производителя:",
+  "tip_maker": "Проверьте в {maker}, есть ли нативный драйвер или утилита для macOS.",
+  "tip_generic_label": "Универсальный драйвер:",
+  "tip_generic": "Попробуйте Generic PostScript или Generic PCL, если ваш принтер их поддерживает.",
+  "req_btn": "Запросить «{query}» на GitHub →",
+  "wrong_model": "Другая модель? Введите только номер модели (например, MP250).",
+  "issue_title": "Printer support request: {query}",
+  "issue_body": "Printer model: {query}\nConnection (USB or Wi-Fi): \nmacOS version: \n\nNotes: "
+ }
 }

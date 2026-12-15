@@ -379,5 +379,52 @@
   "Daha önce Gutenprint denedim ama çalışmadı. Bunun farkı ne?",
   "SourceForge'daki resmi Gutenprint Mac derlemeleri yıllar önce yalnızca Intel olarak durdu. Bu paket Gutenprint 5.3.5'i Apple Silicon (arm64) için yerel olarak derler ve Brother, Samsung, Xerox ve HP lazerler için brlaser, SpliX ile foo2zjs'yi ekler; tümü Apple tarafından imzalı ve onaylıdır."
  ],
- "more_trouble_h2": "Diğer yazıcı ve kurulum soruları"
+ "more_trouble_h2": "Diğer yazıcı ve kurulum soruları",
+ "search_empty": {
+  "title_unsupported": "{query} desteklenmiyor ({family})",
+  "title_unknown": "{query} desteklenen listede yok",
+  "families": {
+   "dyesub": {
+    "label": "boya süblimasyonlu fotoğraf yazıcısı",
+    "reason": "Boya süblimasyonlu fotoğraf yazıcıları, bu sürücü paketinin macOS'ta içeremediği özel bir USB arka ucu gerektirir.",
+    "maker": "üreticinin destek sitesini"
+   },
+   "brother_tank": {
+    "label": "Brother mürekkep tanklı yazıcı",
+    "reason": "Brother DCP-T ve MFC-T mürekkep tanklı yazıcıların ücretsiz açık kaynak sürücüsü olmadığından bu paket onları ekleyemez.",
+    "maker": "Brother Destek sayfasını (support.brother.com)"
+   },
+   "brother_ql": {
+    "label": "Brother QL etiket yazıcısı",
+    "reason": "Brother QL etiket yazıcıları, bu açık kaynak CUPS sürücülerinin kapsamadığı özel bir etiket protokolü kullanır.",
+    "maker": "Brother Destek sayfasını (support.brother.com)"
+   },
+   "canon_laser": {
+    "label": "Canon CAPT / UFR II lazer yazıcı",
+    "reason": "Canon CAPT ve UFR II lazer yazıcılar, bu açık kaynak sürücülerin desteklemediği özel bir yazıcı dili kullanır.",
+    "maker": "Canon Destek sayfasını"
+   },
+   "hp_lidil": {
+    "label": "HP LIDIL / PSC 1300 mürekkep püskürtmeli",
+    "reason": "HP LIDIL ve PSC 1300 yazıcılar, bu macOS paketinde bulunmayan HPLIP LIDIL sürücüsünü gerektirir.",
+    "maker": "HP Destek sayfasını"
+   },
+   "unknown": {
+    "label": "",
+    "reason": "Bu yazıcı modeli paketlenen açık kaynak sürücülerde henüz yok veya daha kısa bir model numarasıyla listelenmiş olabilir.",
+    "maker": "üreticinin destek sitesini"
+   }
+  },
+  "maker_support": "{brand} Destek sayfasını",
+  "tip_airprint_label": "AirPrint:",
+  "tip_airprint": "Yazıcıyı Wi-Fi'ye bağlayın ve Sistem Ayarları → Yazıcılar ve Tarayıcılar bölümünden AirPrint ile ekleyin.",
+  "tip_maker_label": "Üretici sürücüsü:",
+  "tip_maker": "Yerel bir macOS sürücüsü veya yardımcı programı için {maker} kontrol edin.",
+  "tip_generic_label": "Genel sürücü:",
+  "tip_generic": "Yazıcınız destekliyorsa Generic PostScript veya Generic PCL sürücüsünü deneyin.",
+  "req_btn": "GitHub'da “{query}” için istek aç →",
+  "wrong_model": "Yanlış model mi? Yalnızca model numarasını deneyin (örn. MP250).",
+  "issue_title": "Printer support request: {query}",
+  "issue_body": "Printer model: {query}\nConnection (USB or Wi-Fi): \nmacOS version: \n\nNotes: "
+ }
 }

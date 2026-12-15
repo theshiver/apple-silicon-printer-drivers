@@ -379,5 +379,52 @@
   "Probé Gutenprint antes y no funcionó. ¿En qué se diferencia?",
   "Las compilaciones oficiales de Gutenprint para Mac en SourceForge se detuvieron hace años solo para Intel. Este paquete compila Gutenprint 5.3.5 nativamente para Apple Silicon (arm64) y añade brlaser, SpliX y foo2zjs para Brother, Samsung, Xerox y HP, todo firmado y notarizado por Apple."
  ],
- "more_trouble_h2": "Más preguntas sobre impresoras y configuración"
+ "more_trouble_h2": "Más preguntas sobre impresoras y configuración",
+ "search_empty": {
+  "title_unsupported": "{query} no es compatible ({family})",
+  "title_unknown": "{query} no aparece en la lista",
+  "families": {
+   "dyesub": {
+    "label": "impresora fotográfica de sublimación",
+    "reason": "Las impresoras fotográficas de sublimación requieren un backend USB propio que este paquete no puede incluir en macOS.",
+    "maker": "el soporte del fabricante"
+   },
+   "brother_tank": {
+    "label": "impresora Brother de depósito de tinta",
+    "reason": "Las impresoras Brother DCP-T y MFC-T de depósito de tinta no tienen driver libre, por lo que este paquete no puede añadirlas.",
+    "maker": "el soporte de Brother (support.brother.com)"
+   },
+   "brother_ql": {
+    "label": "impresora de etiquetas Brother QL",
+    "reason": "Las impresoras de etiquetas Brother QL usan un protocolo propietario que estos drivers CUPS libres no cubren.",
+    "maker": "el soporte de Brother (support.brother.com)"
+   },
+   "canon_laser": {
+    "label": "láser Canon CAPT / UFR II",
+    "reason": "Las impresoras láser Canon CAPT y UFR II usan un lenguaje propietario que estos drivers libres no admiten.",
+    "maker": "el soporte de Canon"
+   },
+   "hp_lidil": {
+    "label": "inyección HP LIDIL / PSC 1300",
+    "reason": "Las impresoras HP LIDIL y PSC 1300 requieren el driver LIDIL de HPLIP, que no está incluido en este paquete para macOS.",
+    "maker": "el soporte de HP"
+   },
+   "unknown": {
+    "label": "",
+    "reason": "Este modelo todavía no está en los drivers libres incluidos, o puede aparecer con un número de modelo más corto.",
+    "maker": "el soporte del fabricante"
+   }
+  },
+  "maker_support": "el soporte de {brand}",
+  "tip_airprint_label": "AirPrint:",
+  "tip_airprint": "Conecta la impresora al Wi-Fi y añádela en Ajustes del Sistema → Impresoras y escáneres usando AirPrint.",
+  "tip_maker_label": "Driver del fabricante:",
+  "tip_maker": "Revisa {maker} para ver si hay un driver o utilidad nativa para macOS.",
+  "tip_generic_label": "Driver genérico:",
+  "tip_generic": "Prueba Generic PostScript o Generic PCL si tu impresora lo admite.",
+  "req_btn": "Solicitar “{query}” en GitHub →",
+  "wrong_model": "¿Modelo incorrecto? Prueba solo con el número de modelo (ej. MP250).",
+  "issue_title": "Printer support request: {query}",
+  "issue_body": "Printer model: {query}\nConnection (USB or Wi-Fi): \nmacOS version: \n\nNotes: "
+ }
 }
