@@ -698,10 +698,42 @@ def brand_page(b, l):
 {coffee_card(l)}
 <p>{t["other_brands"]} <span class="brands">{others} <a href="{pre}brands/">{t["all_brands_link"]}</a></span></p>
 """
-    ld = [{"@context": "https://schema.org", "@type": "ItemList", "name": title, "numberOfItems": len(ms),
-           "itemListElement": [{"@type": "ListItem", "position": i + 1, "name": m["name"], "url": f"{BASE}/{model_path(m)}/"} for i, m in enumerate(ms[:200])]},
-          faq_ld(qa), crumbs_ld([(t["crumb_home"], pre), (t["crumb_brands"], f"{pre}brands/"), (b, f"{pre}{slug(b)}/")])]
-    return page(title, fill(t["brand_desc"], b=b, n=n, macos=t["macos"]), f"{pre}{slug(b)}/", body, ld, lang=l, alts=alts,
+    url = f"{pre}{slug(b)}/"
+    desc = fill(t["brand_desc"], b=b, n=n, macos=t["macos"])
+    indexed_ms = [m for m in ms if model_path(m) in INDEXED_MODELS]
+    if indexed_ms:
+        primary_ld = {
+            "@context": "https://schema.org",
+            "@type": "ItemList",
+            "name": title,
+            "numberOfItems": len(indexed_ms),
+            "itemListElement": [
+                {"@type": "ListItem", "position": i + 1, "name": m["name"], "url": f"{BASE}/{model_path(m)}/"}
+                for i, m in enumerate(indexed_ms)
+            ],
+        }
+    else:
+        primary_ld = {
+            "@context": "https://schema.org",
+            "@type": "CollectionPage",
+            "name": title,
+            "description": desc,
+            "url": url,
+            "mainEntity": {
+                "@type": "SoftwareApplication",
+                "name": "Mac Printer Drivers",
+                "operatingSystem": "macOS",
+                "applicationCategory": "DriverApplication",
+                "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"},
+                "downloadUrl": PKG_URL,
+                "softwareVersion": VERSION,
+                "license": "https://www.gnu.org/licenses/old-licenses/gpl-2.0.html",
+                "image": f"{BASE}/not-compatible.png",
+                "description": desc,
+            },
+        }
+    ld = [primary_ld, faq_ld(qa), crumbs_ld([(t["crumb_home"], pre), (t["crumb_brands"], f"{pre}brands/"), (b, url)])]
+    return page(title, desc, url, body, ld, lang=l, alts=alts,
                 switch_alts=switch_alts, googlebot="" if indexed else "noindex, follow",
                 track={"page_type": "brand", "printer_brand": b}, keywords=fill(t["brand_keywords"], b=b))
 
