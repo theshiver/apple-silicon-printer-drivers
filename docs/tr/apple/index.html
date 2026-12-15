@@ -156,19 +156,19 @@ footer{color:var(--muted);font-size:.88rem;margin-top:36px;border-top:1px solid 
 <a class="btn" href="https://github.com/theshiver/apple-silicon-printer-drivers/releases/download/v2.1.2/Mac-Printer-Drivers-2.1.2.pkg" data-loc="card">⬇ Ücretsiz sürücüyü indir</a>
 <span class="brew-chip"><code>brew install --cask theshiver/tap/mac-printer-drivers</code><button type="button" class="js-copy" data-copy="brew install --cask theshiver/tap/mac-printer-drivers" data-done="Kopyalandı">Kopyala</button></span>
 </div>
-<div class="trust-strip"><span>Ücretsiz · Apple tarafından imzalı ve onaylı · Her Apple Silicon Mac, macOS 12 veya üstü</span><span>· 14.900+ indirme · <a href="https://github.com/theshiver/apple-silicon-printer-drivers">GitHub</a>'da 114 yıldız · Hesap gerekmez</span></div>
+<div class="trust-strip"><span>Ücretsiz · Apple tarafından imzalı ve onaylı · Her Apple Silicon Mac, macOS 12 veya üstü</span><span>· 15.200+ indirme · <a href="https://github.com/theshiver/apple-silicon-printer-drivers">GitHub</a>'da 115 yıldız · Hesap gerekmez</span></div>
 
 </div><div class="mac-win" data-sub-bad="Boşta · Yalnızca Intel üretici sürücüsü" data-sub-good="Boşta · Yerel arm64 Gutenprint 5.3.5" data-msg-bad="Yazılım uyumlu değil" data-msg-good="Yazdırmaya hazır" data-foot-bad="Yerel ARM64 sürücüsü olmadan macOS 27 tarafından engellendi" data-foot-good="USB üzerinden otomatik kuruldu · AirPrint&#x27;e hazır">
-<div class="mac-titlebar"><div class="dots"><i></i><i></i><i></i></div><div class="mac-title">Yazıcılar ve Tarayıcılar</div>
-<div class="seg"><button type="button" class="active js-ba" data-mode="before">Önce</button><button type="button" class="js-ba" data-mode="after">Sonra</button></div></div>
+<div class="mac-titlebar"><div class="dots"><i></i><i></i><i></i></div><div class="mac-title" id="mac-title">Yazıcılar ve Tarayıcılar</div>
+<div class="seg" role="group" aria-labelledby="mac-title"><button type="button" class="active js-ba" data-mode="before" aria-pressed="true">Önce</button><button type="button" class="js-ba" data-mode="after" aria-pressed="false">Sonra</button></div></div>
 <div class="mac-body">
 <div class="printer-row"><div class="printer-meta"><div class="printer-badge"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg></div><div><h4 class="js-ba-name">Canon MP250 series</h4><small class="js-ba-sub">Boşta · Yalnızca Intel üretici sürücüsü</small></div></div><span class="mpill">USB</span></div>
-<div class="status-banner bad js-ba-banner">✕ Yazılım uyumlu değil</div>
+<div class="status-banner bad js-ba-banner" role="status" aria-live="polite">✕ Yazılım uyumlu değil</div>
 <div class="mac-foot"><span class="js-ba-foot">Yerel ARM64 sürücüsü olmadan macOS 27 tarafından engellendi</span><span>Yukarıdan Önce / Sonra değiştirin</span></div>
 </div></div></section>
 
 <section class="band" id="reviews"><div class="wrap">
-<div class="rev-head"><div><h2>14.900+ Mac kullanıcısının güvendiği çözüm</h2><p class="sub">r/MacOS başlıklarında eski ev ve ofis yazıcılarını yeniden çalıştıran kullanıcıların gerçek yorumları.</p></div>
+<div class="rev-head"><div><h2>15.200+ Mac kullanıcısının güvendiği çözüm</h2><p class="sub">r/MacOS başlıklarında eski ev ve ofis yazıcılarını yeniden çalıştıran kullanıcıların gerçek yorumları.</p></div>
 <div class="rev-nav"><button type="button" id="rev-prev" aria-label="Önceki yorumlar">←</button><button type="button" id="rev-next" aria-label="Sonraki yorumlar">→</button></div></div>
 <div class="spotlight-quote"><div><blockquote lang="en">“Apple breaks the printer, random guy fixes 3670 of them. Classic”</blockquote><div class="qmeta">u/SoulfulDeer · 42 upvotes on r/MacOS</div></div>
 <a class="mpill" href="https://www.reddit.com/r/MacOS/comments/1xpa11l/update_on_the_free_fix_for_software_is_not/" rel="noopener">r/MacOS başlığını oku (225 upvote) →</a></div>
@@ -246,11 +246,11 @@ d.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest(
 d.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href*="buymeacoffee.com/cancetin"]');if(a)track('coffee_click',{link_location:a.dataset.loc||'other'})});
 d.addEventListener('toggle',function(e){var s=e.target.querySelector&&e.target.querySelector('summary');if(e.target.open&&s&&e.target.closest('main'))track('faq_open',{question:s.textContent.slice(0,100)})},true);
 })();(function(){var d=document;
-d.querySelectorAll('.js-air-toggle').forEach(function(btn){btn.addEventListener('click',function(){var on=btn.classList.toggle('on'),row=btn.closest('div'),st=row&&row.querySelector('.js-air-status');if(st){st.textContent=on?btn.dataset.on:btn.dataset.off;st.className=on?'on js-air-status':'off js-air-status'}})});
+d.querySelectorAll('.js-air-toggle').forEach(function(btn){btn.addEventListener('click',function(){var on=btn.classList.toggle('on'),row=btn.closest('div'),st=row&&row.querySelector('.js-air-status');btn.setAttribute('aria-checked',String(on));if(st){st.textContent=on?btn.dataset.on:btn.dataset.off;st.className=on?'on js-air-status':'off js-air-status'}})});
 d.querySelectorAll('.js-copy').forEach(function(btn){btn.addEventListener('click',async function(){try{await navigator.clipboard.writeText(btn.dataset.copy);var prev=btn.textContent;btn.textContent=btn.dataset.done||'Copied';setTimeout(function(){btn.textContent=prev},1500)}catch(e){}})});
 d.querySelectorAll('button.copy').forEach(function(b){b.onclick=async function(){try{await navigator.clipboard.writeText(b.nextElementSibling.textContent);b.textContent='Copied';setTimeout(function(){b.textContent='Copy'},1500)}catch(e){}}});
 var trk=d.getElementById('reviews-track');
 if(trk){var prev=d.getElementById('rev-prev'),next=d.getElementById('rev-next');if(prev)prev.onclick=function(){trk.scrollBy({left:-350,behavior:'smooth'})};if(next)next.onclick=function(){trk.scrollBy({left:350,behavior:'smooth'})}}
-d.querySelectorAll('.js-ba').forEach(function(btn){btn.addEventListener('click',function(){d.querySelectorAll('.js-ba').forEach(function(b){b.classList.remove('active')});btn.classList.add('active');var after=btn.dataset.mode==='after',w=btn.closest('.mac-win');if(!w)return;w.querySelector('.js-ba-name').textContent=after?'Canon MP250 series - macprinterdrivers.com':'Canon MP250 series';w.querySelector('.js-ba-sub').textContent=after?w.dataset.subGood:w.dataset.subBad;var bn=w.querySelector('.js-ba-banner');bn.className='status-banner js-ba-banner '+(after?'good':'bad');bn.textContent=(after?'✓ ':'✕ ')+(after?w.dataset.msgGood:w.dataset.msgBad);w.querySelector('.js-ba-foot').textContent=after?w.dataset.footGood:w.dataset.footBad})});
+d.querySelectorAll('.js-ba').forEach(function(btn){btn.addEventListener('click',function(){var w=btn.closest('.mac-win');if(!w)return;w.querySelectorAll('.js-ba').forEach(function(b){var on=b===btn;b.classList.toggle('active',on);b.setAttribute('aria-pressed',String(on))});var after=btn.dataset.mode==='after';w.querySelector('.js-ba-name').textContent=after?'Canon MP250 series - macprinterdrivers.com':'Canon MP250 series';w.querySelector('.js-ba-sub').textContent=after?w.dataset.subGood:w.dataset.subBad;var bn=w.querySelector('.js-ba-banner');bn.className='status-banner js-ba-banner '+(after?'good':'bad');bn.textContent=(after?'✓ ':'✕ ')+(after?w.dataset.msgGood:w.dataset.msgBad);w.querySelector('.js-ba-foot').textContent=after?w.dataset.footGood:w.dataset.footBad})});
 })();</script>
 </body></html>

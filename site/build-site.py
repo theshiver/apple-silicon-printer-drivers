@@ -274,12 +274,12 @@ d.addEventListener('toggle',function(e){var s=e.target.querySelector&&e.target.q
 })();""" % GA_ID
 
 UI_JS = """(function(){var d=document;
-d.querySelectorAll('.js-air-toggle').forEach(function(btn){btn.addEventListener('click',function(){var on=btn.classList.toggle('on'),row=btn.closest('div'),st=row&&row.querySelector('.js-air-status');if(st){st.textContent=on?btn.dataset.on:btn.dataset.off;st.className=on?'on js-air-status':'off js-air-status'}})});
+d.querySelectorAll('.js-air-toggle').forEach(function(btn){btn.addEventListener('click',function(){var on=btn.classList.toggle('on'),row=btn.closest('div'),st=row&&row.querySelector('.js-air-status');btn.setAttribute('aria-checked',String(on));if(st){st.textContent=on?btn.dataset.on:btn.dataset.off;st.className=on?'on js-air-status':'off js-air-status'}})});
 d.querySelectorAll('.js-copy').forEach(function(btn){btn.addEventListener('click',async function(){try{await navigator.clipboard.writeText(btn.dataset.copy);var prev=btn.textContent;btn.textContent=btn.dataset.done||'Copied';setTimeout(function(){btn.textContent=prev},1500)}catch(e){}})});
 d.querySelectorAll('button.copy').forEach(function(b){b.onclick=async function(){try{await navigator.clipboard.writeText(b.nextElementSibling.textContent);b.textContent='Copied';setTimeout(function(){b.textContent='Copy'},1500)}catch(e){}}});
 var trk=d.getElementById('reviews-track');
 if(trk){var prev=d.getElementById('rev-prev'),next=d.getElementById('rev-next');if(prev)prev.onclick=function(){trk.scrollBy({left:-350,behavior:'smooth'})};if(next)next.onclick=function(){trk.scrollBy({left:350,behavior:'smooth'})}}
-d.querySelectorAll('.js-ba').forEach(function(btn){btn.addEventListener('click',function(){d.querySelectorAll('.js-ba').forEach(function(b){b.classList.remove('active')});btn.classList.add('active');var after=btn.dataset.mode==='after',w=btn.closest('.mac-win');if(!w)return;w.querySelector('.js-ba-name').textContent=after?'Canon MP250 series - macprinterdrivers.com':'Canon MP250 series';w.querySelector('.js-ba-sub').textContent=after?w.dataset.subGood:w.dataset.subBad;var bn=w.querySelector('.js-ba-banner');bn.className='status-banner js-ba-banner '+(after?'good':'bad');bn.textContent=(after?'✓ ':'✕ ')+(after?w.dataset.msgGood:w.dataset.msgBad);w.querySelector('.js-ba-foot').textContent=after?w.dataset.footGood:w.dataset.footBad})});
+d.querySelectorAll('.js-ba').forEach(function(btn){btn.addEventListener('click',function(){var w=btn.closest('.mac-win');if(!w)return;w.querySelectorAll('.js-ba').forEach(function(b){var on=b===btn;b.classList.toggle('active',on);b.setAttribute('aria-pressed',String(on))});var after=btn.dataset.mode==='after';w.querySelector('.js-ba-name').textContent=after?'Canon MP250 series - macprinterdrivers.com':'Canon MP250 series';w.querySelector('.js-ba-sub').textContent=after?w.dataset.subGood:w.dataset.subBad;var bn=w.querySelector('.js-ba-banner');bn.className='status-banner js-ba-banner '+(after?'good':'bad');bn.textContent=(after?'✓ ':'✕ ')+(after?w.dataset.msgGood:w.dataset.msgBad);w.querySelector('.js-ba-foot').textContent=after?w.dataset.footGood:w.dataset.footBad})});
 })();"""
 
 COFFEE = "https://buymeacoffee.com/cancetin"
@@ -482,11 +482,11 @@ STACK_CSS = ("<style>@media(max-width:600px){table.stack,.stack tbody,.stack tr,
              ".stack td:first-child{font-weight:600}.stack td:not(:first-child)::before{content:attr(data-l);display:block;color:var(--muted);font-size:.85rem}}</style>")
 def mac_window(t):
     return f"""<div class="mac-win" data-sub-bad="{html.escape(t["ba_sub_bad"], quote=True)}" data-sub-good="{html.escape(t["ba_sub_good"], quote=True)}" data-msg-bad="{html.escape(t["mock_bad"], quote=True)}" data-msg-good="{html.escape(t["mock_good"], quote=True)}" data-foot-bad="{html.escape(t["ba_foot_bad"], quote=True)}" data-foot-good="{html.escape(t["ba_foot_good"], quote=True)}">
-<div class="mac-titlebar"><div class="dots"><i></i><i></i><i></i></div><div class="mac-title">{html.escape(t["ba_title"])}</div>
-<div class="seg"><button type="button" class="active js-ba" data-mode="before">{html.escape(t["ba_before"])}</button><button type="button" class="js-ba" data-mode="after">{html.escape(t["ba_after"])}</button></div></div>
+<div class="mac-titlebar"><div class="dots"><i></i><i></i><i></i></div><div class="mac-title" id="mac-title">{html.escape(t["ba_title"])}</div>
+<div class="seg" role="group" aria-labelledby="mac-title"><button type="button" class="active js-ba" data-mode="before" aria-pressed="true">{html.escape(t["ba_before"])}</button><button type="button" class="js-ba" data-mode="after" aria-pressed="false">{html.escape(t["ba_after"])}</button></div></div>
 <div class="mac-body">
 <div class="printer-row"><div class="printer-meta"><div class="printer-badge">{PRINTER_SVG}</div><div><h4 class="js-ba-name">Canon MP250 series</h4><small class="js-ba-sub">{html.escape(t["ba_sub_bad"])}</small></div></div><span class="mpill">USB</span></div>
-<div class="status-banner bad js-ba-banner">✕ {html.escape(t["mock_bad"])}</div>
+<div class="status-banner bad js-ba-banner" role="status" aria-live="polite">✕ {html.escape(t["mock_bad"])}</div>
 <div class="mac-foot"><span class="js-ba-foot">{html.escape(t["ba_foot_bad"])}</span><span>{html.escape(t["ba_hint"])}</span></div>
 </div></div>"""
 
@@ -524,8 +524,8 @@ def table(head, rows):
 def app_mock(l):
     t = T[l]; on = html.escape(t["app_on"], quote=True); off = html.escape(t["app_off"], quote=True)
     return (f'<div class="sw-win"><div class="sw-head">Mac Printer Drivers AirPrint</div><div class="sw-sub">{html.escape(t["airprint_hint"])}</div>'
-            f'<div class="app"><div><span><strong>Canon PIXMA MP250</strong><small class="on js-air-status">{t["app_on"]}</small></span><button type="button" class="toggle on js-air-toggle" data-on="{on}" data-off="{off}" aria-label="Toggle Canon PIXMA MP250 AirPrint"></button></div>'
-            f'<div><span><strong>HP LaserJet 1020</strong><small class="off js-air-status">{t["app_off"]}</small></span><button type="button" class="toggle js-air-toggle" data-on="{on}" data-off="{off}" aria-label="Toggle HP LaserJet 1020 AirPrint"></button></div></div></div>')
+            f'<div class="app"><div><span><strong>Canon PIXMA MP250</strong><small class="on js-air-status" role="status" aria-live="polite">{t["app_on"]}</small></span><button type="button" role="switch" aria-checked="true" class="toggle on js-air-toggle" data-on="{on}" data-off="{off}" aria-label="Toggle Canon PIXMA MP250 AirPrint"></button></div>'
+            f'<div><span><strong>HP LaserJet 1020</strong><small class="off js-air-status" role="status" aria-live="polite">{t["app_off"]}</small></span><button type="button" role="switch" aria-checked="false" class="toggle js-air-toggle" data-on="{on}" data-off="{off}" aria-label="Toggle HP LaserJet 1020 AirPrint"></button></div></div></div>')
 def iphone_promo(l):
     t = T[l]
     return (f'<section class="sec" id="airprint"><div class="wrap"><div class="air-box"><div><span class="eyebrow">{t["airprint_badge"]}</span>'
