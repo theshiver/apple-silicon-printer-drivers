@@ -37,6 +37,15 @@ enum hbpl_profile { HBPL_PROFILE_PORTABLE = 0, HBPL_PROFILE_REFERENCE = 1 };
 int hbpl_encode_page(const uint8_t *pixels, int stride, int height, int color,
                      int profile, hbpl_buf *out);
 
+/* Compress one page in place into a data block, replacing out's contents.
+ * buf must hold ((size_t)stride + 1 + (size_t)stride * height) * bpp bytes
+ * (bpp = color ? 4 : 1), with the H rows of W pixels starting at offset
+ * ((size_t)stride + 1) * bpp. The guard prefix and column 0 of the raster are
+ * overwritten in place; no full-page copy is allocated.
+ * Returns 0 or -1. */
+int hbpl_encode_page_inplace(uint8_t *buf, int stride, int height, int color,
+                             int profile, hbpl_buf *out);
+
 /* Job-level parameters (PJL header). */
 typedef struct {
     const char *title;      /* DNAME; NULL = empty */
@@ -71,6 +80,10 @@ typedef struct {
 
 /* Write the PJL header and the A record. Returns 0 or -1. */
 int hbpl_append_job_header(hbpl_buf *out, const hbpl_job *job);
+/* Write C, Q, and the R record header including the 4-byte data_len. Returns 0 or -1. */
+int hbpl_append_page_header(hbpl_buf *out, const hbpl_page *page, size_t data_len);
+/* Write the page trailer (S, D records). Returns 0 or -1. */
+int hbpl_append_page_trailer(hbpl_buf *out);
 /* Write C, Q, R (with data's bytes as the page data block), S, D. Returns 0 or -1. */
 int hbpl_append_page(hbpl_buf *out, const hbpl_page *page, const hbpl_buf *data);
 /* Write B and the PJL trailer. Returns 0 or -1. */

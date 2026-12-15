@@ -21,6 +21,7 @@
 #include <fcntl.h>
 #include <math.h>
 #include <signal.h>
+#include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -198,9 +199,20 @@ int main(int argc, char *argv[])
                 "image %dx%d\n", pages + 1, h.cupsWidth, h.cupsHeight, gray ? "gray" : "RGB", bx, by, pw, ph,
                 p >= 0 ? papers[p].code : 255, width, height);
 
-        size_t need = (size_t)stride * height * deep;
+        size_t pre = (size_t)stride + 1;
+        if (pre > SIZE_MAX / (size_t)deep ||
+            (size_t)height > (SIZE_MAX / (size_t)deep - pre) / (size_t)stride) {
+            fprintf(stderr, "ERROR: Out of memory\n");
+            ok = 0;
+            break;
+        }
+        size_t prefix_bytes = pre * (size_t)deep;
+        size_t row_bytes = (size_t)stride * (size_t)deep;
+        size_t need = (pre + (size_t)stride * (size_t)height) * (size_t)deep;
         if (need > page_size) {
             free(page);
+            page = NULL;
+            page_size = 0;
             if (!(page = malloc(need))) {
                 fprintf(stderr, "ERROR: Out of memory\n");
                 ok = 0;
@@ -208,7 +220,18 @@ int main(int argc, char *argv[])
             }
             page_size = need;
         }
-        memset(page, 0, need);
+        uint8_t *img = page + prefix_bytes;
+        long row_start = -(long)sy;
+        long row_end = (long)h.cupsHeight - (long)sy;
+        int first_row = row_start <= 0 ? 0 : (row_start >= height ? height : (int)row_start);
+        int end_row = row_end <= first_row ? first_row : (row_end >= height ? height : (int)row_end);
+        if (first_row > 0)
+            memset(img, 0, (size_t)first_row * row_bytes);
+        if (end_row < height)
+            memset(img + (size_t)end_row * row_bytes, 0, (size_t)(height - end_row) * row_bytes);
+        size_t left_bytes = (size_t)(LEFT_PAD + dx) * (size_t)deep;
+        size_t right_off = (size_t)(LEFT_PAD + dx + cols) * (size_t)deep;
+        size_t right_bytes = row_bytes - right_off;
         if (h.cupsBytesPerLine > line_size) {
             free(line);
             if (!(line = malloc(h.cupsBytesPerLine))) {
@@ -229,18 +252,22 @@ int main(int argc, char *argv[])
             if (row < 0 || row >= height)
                 continue;
             const uint8_t *src = line + (size_t)sx * (gray ? 1 : 3);
-            uint8_t *dst = page + ((size_t)row * stride + LEFT_PAD + dx) * deep;
+            uint8_t *row_ptr = img + (size_t)row * row_bytes;
+            memset(row_ptr, 0, left_bytes);
+            uint8_t *dst = row_ptr + left_bytes;
             if (gray)
                 (color ? color_gray_to_kcmy : color_gray_to_k)(src, dst, cols);
             else
                 (color ? color_rgb_to_kcmy : color_rgb_to_k)(src, dst, cols);
             if (econo)
                 color_draft(dst, cols * deep);
+            if (right_bytes)
+                memset(row_ptr + right_off, 0, right_bytes);
         }
         if (!ok || canceled)
             break;
 
-        if (hbpl_encode_page(page, stride, height, color, HBPL_PROFILE_PORTABLE, &data)) {
+        if (hbpl_encode_page_inplace(page, stride, height, color, HBPL_PROFILE_PORTABLE, &data)) {
             fprintf(stderr, "ERROR: Unable to encode page %d\n", pages + 1);
             ok = 0;
             break;
@@ -272,7 +299,9 @@ int main(int argc, char *argv[])
             .height = (uint32_t)height,
             .color = color,
         };
-        ok = ok && !hbpl_append_page(&out, &pg, &data) && write_buf(&out);
+        ok = ok && !hbpl_append_page_header(&out, &pg, data.len) && write_buf(&out) &&
+             write_buf(&data) && !hbpl_append_page_trailer(&out) && write_buf(&out);
+        hbpl_buf_free(&data);
         if (ok) {
             pages++;
             fprintf(stderr, "PAGE: %d 1\n", pages);

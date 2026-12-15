@@ -207,29 +207,18 @@ static void put_le32(uint8_t *p, uint32_t v)
     p[3] = (uint8_t)(v >> 24);
 }
 
-int hbpl_encode_page(const uint8_t *pixels, int stride, int height, int color,
-                     int profile, hbpl_buf *out)
+static int encode_page_work(uint8_t *work, int stride, int height, int color,
+                            int profile, hbpl_buf *out)
 {
-    if (!pixels || !out || stride < 16 || stride % 8 != 0 || height < 1)
-        return -1;
-    if (profile != HBPL_PROFILE_PORTABLE && profile != HBPL_PROFILE_REFERENCE)
-        return -1;
-
     const long W = stride;
     const long N = (long)stride * height;
-    if (N / stride != height || (uint64_t)N > UINT32_MAX)
-        return -1;
     const int bpp = color ? 4 : 1;
     const int nch = bpp;
     const uint8_t guard = color ? 0xFF : 0x00;
     const long pre = W + 1;    /* guard pixels before pixel 0 (linear model) */
 
-    uint8_t *work = malloc((size_t)(pre + N) * (size_t)bpp);
-    if (!work)
-        return -1;
     memset(work, guard, (size_t)pre * (size_t)bpp);
-    uint8_t *img = work + pre * bpp;
-    memcpy(img, pixels, (size_t)N * (size_t)bpp);
+    uint8_t *img = work + (size_t)pre * (size_t)bpp;
 
     /* 8.1: overwrite column 0. */
     for (long y = 0; y < height; y++) {
@@ -341,8 +330,6 @@ int hbpl_encode_page(const uint8_t *pixels, int stride, int height, int color,
         p += n;
     }
 
-    free(work);
-
     /* 7.5: terminate streams. */
     bw_finish(&tok);
     if (buf_byte(&tok.buf, 0xFF) < 0)
@@ -385,6 +372,45 @@ int hbpl_encode_page(const uint8_t *pixels, int stride, int height, int color,
     hbpl_buf_free(&tok.buf);
     for (int c = 0; c < 4; c++)
         hbpl_buf_free(&diff[c].buf);
+    return rc;
+}
+
+int hbpl_encode_page_inplace(uint8_t *buf, int stride, int height, int color,
+                             int profile, hbpl_buf *out)
+{
+    if (!buf || !out || stride < 16 || stride % 8 != 0 || height < 1)
+        return -1;
+    if (profile != HBPL_PROFILE_PORTABLE && profile != HBPL_PROFILE_REFERENCE)
+        return -1;
+    const long N = (long)stride * height;
+    if (N / stride != height || (uint64_t)N > UINT32_MAX)
+        return -1;
+    return encode_page_work(buf, stride, height, color, profile, out);
+}
+
+int hbpl_encode_page(const uint8_t *pixels, int stride, int height, int color,
+                     int profile, hbpl_buf *out)
+{
+    if (!pixels || !out || stride < 16 || stride % 8 != 0 || height < 1)
+        return -1;
+    if (profile != HBPL_PROFILE_PORTABLE && profile != HBPL_PROFILE_REFERENCE)
+        return -1;
+
+    const long W = stride;
+    const long N = (long)stride * height;
+    if (N / stride != height || (uint64_t)N > UINT32_MAX)
+        return -1;
+    const int bpp = color ? 4 : 1;
+    const size_t pre = (size_t)W + 1;
+    if ((size_t)N > SIZE_MAX - pre || (pre + (size_t)N) > SIZE_MAX / (size_t)bpp)
+        return -1;
+
+    uint8_t *work = malloc((pre + (size_t)N) * (size_t)bpp);
+    if (!work)
+        return -1;
+    memcpy(work + pre * (size_t)bpp, pixels, (size_t)N * (size_t)bpp);
+    int rc = encode_page_work(work, stride, height, color, profile, out);
+    free(work);
     return rc;
 }
 
@@ -555,9 +581,9 @@ static int attr_c4(hbpl_buf *b, uint8_t id, uint32_t x, uint32_t y)
     return hbpl_buf_append(b, r, sizeof r);
 }
 
-int hbpl_append_page(hbpl_buf *out, const hbpl_page *page, const hbpl_buf *data)
+int hbpl_append_page_header(hbpl_buf *out, const hbpl_page *page, size_t data_len)
 {
-    if (!out || !page || !data || (data->len && !data->data) || data->len > UINT32_MAX)
+    if (!out || !page || data_len > UINT32_MAX)
         return -1;
     if (page->paper_code < 0 || page->paper_code > 255)
         return -1;
@@ -586,14 +612,30 @@ int hbpl_append_page(hbpl_buf *out, const hbpl_page *page, const hbpl_buf *data)
     e |= attr_c4(b, 0xA2, page->stride, page->height);
     e |= buf_byte(b, 0x51);   /* Q */
 
-    uint8_t r[9] = { 0x52, 0xA3, 0xA1, 0x00, 0xA4, 0xB1, 0xA4 };
+    uint8_t r[7] = { 0x52, 0xA3, 0xA1, 0x00, 0xA4, 0xB1, 0xA4 };
     uint8_t len[4];
-    put_le32(len, (uint32_t)data->len);
-    e |= hbpl_buf_append(b, r, 7);
-    e |= hbpl_buf_append(b, len, 4);
-    e |= hbpl_buf_append(b, data->data, data->len);
-    e |= hbpl_buf_append(b, "SD", 2);
+    put_le32(len, (uint32_t)data_len);
+    e |= hbpl_buf_append(b, r, sizeof r);
+    e |= hbpl_buf_append(b, len, sizeof len);
     return e ? -1 : 0;
+}
+
+int hbpl_append_page_trailer(hbpl_buf *out)
+{
+    if (!out)
+        return -1;
+    return hbpl_buf_append(out, "SD", 2) < 0 ? -1 : 0;
+}
+
+int hbpl_append_page(hbpl_buf *out, const hbpl_page *page, const hbpl_buf *data)
+{
+    if (!out || !page || !data || (data->len && !data->data) || data->len > UINT32_MAX)
+        return -1;
+    if (hbpl_append_page_header(out, page, data->len) < 0 ||
+        hbpl_buf_append(out, data->data, data->len) < 0 ||
+        hbpl_append_page_trailer(out) < 0)
+        return -1;
+    return 0;
 }
 
 int hbpl_append_job_trailer(hbpl_buf *out)
