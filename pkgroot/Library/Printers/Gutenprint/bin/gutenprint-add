@@ -56,18 +56,30 @@ case "${1:-}" in
     O="$T/out"; mkdir -p "$O" "$PPDDIR" || exit 1
     LC_ALL=C "$GEN" -Z -p "$O" >/dev/null 2>&1 || { echo "PPD generation failed"; exit 1; }
     sed 's#^\(.*\)$#'"$O"'/stp-\1.5.3.ppd#' "$NOBACKEND" | tr '\n' '\0' | xargs -0 rm -f
+    find "$O" -name '*.ppd' -exec perl -pi -e "$FIX" {} + || { echo "PPD preparation failed"; exit 1; }
     for d in brlaser splix foo2zjs hbpl1; do
       for f in "$GP/share/$d/ppd"/*.ppd; do [ -f "$f" ] && cp "$GP/share/$d/ppd"/*.ppd "$O"/; break; done
     done
-    find "$O" -name '*.ppd' -exec perl -pi -e "$FIX" {} + &&
-      find "$O" -name '*.ppd' -exec gzip -n {} + &&
-      find "$O" -name '*.ppd.gz' -exec perl -e 'for (@ARGV) { my $n = $_; $n =~ s#/(?:stp-)?([^/]+?)(?:\.5\.3)?\.ppd\.gz$#/Gutenprint-$1.ppd.gz#; rename $_, $n or die "$_: $!\n" }' {} + ||
+    [ -n "$(find "$O" -name '*.ppd' | head -n 1)" ] || { echo "no PPDs generated"; exit 1; }
+    JOBS=$(sysctl -n hw.ncpu 2>/dev/null || nproc 2>/dev/null || echo 4)
+    case "$JOBS" in ''|*[!0-9]*) JOBS=4;; *) [ "$JOBS" -gt 0 ] 2>/dev/null || JOBS=4;; esac
+    find "$O" -name '*.ppd' -print0 | xargs -0 -P "$JOBS" -n 32 gzip -n ||
       { echo "PPD preparation failed"; exit 1; }
-    N=$(find "$O" -name 'Gutenprint-*.ppd.gz' | wc -l | tr -d ' ')
-    [ "$N" -gt 0 ] || { echo "no PPDs generated"; exit 1; }
+    [ -n "$(find "$O" -name '*.ppd.gz' | head -n 1)" ] || { echo "no PPDs generated"; exit 1; }
     find "$PPDDIR" -maxdepth 1 \( -name 'Gutenprint-*.ppd' -o -name 'Gutenprint-*.ppd.gz' \) -delete
-    find "$O" -name 'Gutenprint-*.ppd.gz' -exec perl -MFile::Copy=move -e 'my $d = shift; for (@ARGV) { chmod 0644, $_; move($_, $d) or die "$_: $!\n" }' "$PPDDIR" {} + ||
-      { echo "could not install PPDs in $PPDDIR"; exit 1; }
+    N=$(find "$O" -name '*.ppd.gz' -print0 | perl -0 -MFile::Copy=move -e '
+      my $d = shift; my $n = 0;
+      while (<STDIN>) {
+        chomp;
+        m#/(?:stp-)?([^/]+?)(?:\.5\.3)?\.ppd\.gz$# or die "$_: unexpected name\n";
+        my $dst = "$d/Gutenprint-$1.ppd.gz";
+        chmod 0644, $_ or die "$_: $!\n";
+        move($_, $dst) or die "$_: $!\n";
+        chmod 0644, $dst or die "$dst: $!\n";
+        $n++;
+      }
+      print "$n\n";
+    ' "$PPDDIR") || { echo "could not install PPDs in $PPDDIR"; exit 1; }
     echo "$N PPDs installed in $PPDDIR"
     exit 0;;
   --list|-l) shift; list_models | { [ -n "${1:-}" ] && grep -i -- "$1" || cat; }; exit 0;;
