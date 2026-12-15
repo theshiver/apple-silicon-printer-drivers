@@ -215,6 +215,108 @@ fi
         args = (self.root / "lpadmin.log").read_text().splitlines()
         self.assertEqual(args[args.index("-p") + 1], "Bad")  # Good is left alone
 
+    def run_relocated_postinstall(self, fs, *, owner="0", mode="755"):
+        (fs / "Library/Printers/Gutenprint/bin").mkdir(parents=True, exist_ok=True)
+        (fs / "Library/Printers/Gutenprint/libexec").mkdir(parents=True, exist_ok=True)
+        self.script(fs / "Library/Printers/Gutenprint/bin/gutenprint-add", "exit 0")
+        self.script(fs / "Library/Printers/Gutenprint/libexec/cups-genppd.5.3", "exit 0")
+        (fs / "Library/Extensions/BJUSBLoad.kext/Contents").mkdir(parents=True, exist_ok=True)
+        (fs / "Library/Extensions/BJUSBLoad.kext/Contents/Info.plist").write_text("kext")
+        (fs / "Library/Printers/Canon/BJPrinter").mkdir(parents=True, exist_ok=True)
+        (fs / "Library/Printers/Canon/BJPrinter/driver").write_text("canon")
+        (fs / "Library/Printers/PPDs/Contents/Resources").mkdir(parents=True, exist_ok=True)
+        (fs / "Library/Printers/PPDs/Contents/Resources/CanonIJTest.ppd.gz").write_text("ppd")
+        (fs / "Users/Shared").mkdir(parents=True, exist_ok=True)
+        (fs / "etc/cups/ppd").mkdir(parents=True, exist_ok=True)
+        (fs / "usr/local/bin").mkdir(parents=True, exist_ok=True)
+
+        src = (ROOT / "scripts/postinstall").read_text()
+        for prefix in ("/Library/", "/Users/", "/usr/local/bin", "/Applications/", "/etc/cups"):
+            src = src.replace(prefix, f"{fs}{prefix}")
+        patched = fs / "postinstall"
+        patched.write_text(src)
+        patched.chmod(0o755)
+
+        stub_bin = fs / "stub-bin"
+        stub_bin.mkdir(exist_ok=True)
+        for cmd in ("chown", "chmod", "kmutil", "launchctl", "pkgutil", "lpinfo", "lpadmin"):
+            self.script(stub_bin / cmd, "exit 0")
+        self.script(stub_bin / "install", 'for arg in "$@"; do last="$arg"; done\nmkdir -p "$last"')
+        self.script(stub_bin / "stat", '''
+case "$2" in
+  %u) printf '%s\\n' "$TEST_STAT_OWNER" ;;
+  %Lp|%a) printf '%s\\n' "$TEST_STAT_MODE" ;;
+  *) exit 1 ;;
+esac
+''')
+        env = dict(os.environ,
+                   PATH=f"{stub_bin}:/usr/bin:/bin:/usr/sbin:/sbin",
+                   TEST_STAT_OWNER=owner,
+                   TEST_STAT_MODE=mode)
+        return subprocess.run(["/bin/sh", str(patched)], env=env, capture_output=True, text=True)
+
+    def test_postinstall_ignores_shared_backup_symlink(self):
+        fs = self.root / "fs-shared-symlink"
+        canary = self.root / "canary-shared"
+        canary.mkdir()
+        (fs / "Users/Shared").mkdir(parents=True)
+        (fs / "Users/Shared/printer-driver-backup").symlink_to(canary)
+
+        result = self.run_relocated_postinstall(fs)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        for name in ("BJUSBLoad.kext", "Canon", "CanonIJTest.ppd.gz"):
+            self.assertFalse((canary / name).exists(), f"{name} leaked into symlink target")
+
+        backup_root = fs / "Library/Printers/printer-driver-backup"
+        self.assertTrue(backup_root.is_dir())
+        subdirs = [p for p in backup_root.iterdir() if p.is_dir()]
+        self.assertEqual(len(subdirs), 1)
+        for name in ("BJUSBLoad.kext", "Canon", "CanonIJTest.ppd.gz"):
+            self.assertTrue((subdirs[0] / name).exists(), f"{name} missing from backup subdir")
+
+    def test_postinstall_refuses_symlink_at_backup_path(self):
+        fs = self.root / "fs-backup-symlink"
+        canary = self.root / "canary-backup"
+        canary.mkdir()
+        (fs / "Library/Printers").mkdir(parents=True)
+        (fs / "Library/Printers/printer-driver-backup").symlink_to(canary)
+
+        result = self.run_relocated_postinstall(fs)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertEqual(list(canary.iterdir()), [])
+        self.assertTrue((fs / "Library/Extensions/BJUSBLoad.kext").exists())
+        self.assertTrue((fs / "Library/Printers/Canon/BJPrinter").exists())
+        self.assertTrue((fs / "Library/Printers/PPDs/Contents/Resources/CanonIJTest.ppd.gz").exists())
+
+    def test_postinstall_refuses_non_root_or_world_writable_backup_dir(self):
+        for label, owner, mode in (("non-root", "501", "755"), ("world-writable", "0", "777")):
+            with self.subTest(case=label):
+                fs = self.root / f"fs-{label}"
+                backup_root = fs / "Library/Printers/printer-driver-backup"
+                backup_root.mkdir(parents=True)
+
+                result = self.run_relocated_postinstall(fs, owner=owner, mode=mode)
+                self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+                self.assertEqual(list(backup_root.iterdir()), [])
+                self.assertTrue((fs / "Library/Extensions/BJUSBLoad.kext").exists())
+                self.assertTrue((fs / "Library/Printers/Canon/BJPrinter").exists())
+                self.assertTrue((fs / "Library/Printers/PPDs/Contents/Resources/CanonIJTest.ppd.gz").exists())
+
+    def test_postinstall_preserves_existing_backups_on_upgrade(self):
+        fs = self.root / "fs-upgrade"
+        backup_root = fs / "Library/Printers/printer-driver-backup"
+        prior = backup_root / "Canon/prior.txt"
+        prior.parent.mkdir(parents=True)
+        prior.write_text("previous backup")
+
+        result = self.run_relocated_postinstall(fs)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertEqual(prior.read_text(), "previous backup")
+        subdirs = [p for p in backup_root.iterdir() if p.is_dir() and p.name != "Canon"]
+        self.assertEqual(len(subdirs), 1)
+        for name in ("BJUSBLoad.kext", "Canon", "CanonIJTest.ppd.gz"):
+            self.assertTrue((subdirs[0] / name).exists(), f"{name} missing from upgrade backup subdir")
+
     def install_all(self):
         ppds = self.root / "ppds"
         ppds.mkdir(exist_ok=True)

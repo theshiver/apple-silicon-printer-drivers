@@ -6,7 +6,7 @@ The `.pkg` copies files to `/Library/Printers/Gutenprint/` and then runs
 [`scripts/postinstall`](scripts/postinstall) as root. That script, in full:
 
 1. Sets permissions on `/Library/Printers/Gutenprint` and symlinks `gutenprint-add` into `/usr/local/bin`.
-2. If Canon's Intel-only IJ driver is present, **moves** (never deletes) these to `/Users/Shared/printer-driver-backup`:
+2. If Canon's Intel-only IJ driver is present, **moves** (never deletes) these to `/Library/Printers/printer-driver-backup`:
    `/Library/Extensions/BJUSBLoad.kext`, `/Library/Printers/Canon`, `/Library/Printers/PPDs/Contents/Resources/CanonIJ*.ppd.gz`.
    It also removes printer queues that reference the (now unusable) Canon filters.
 3. Runs `lpinfo -v`, matches USB printers against the combined Gutenprint, brlaser, SpliX, foo2zjs and HBPL model list, and creates queues with `lpadmin`.
