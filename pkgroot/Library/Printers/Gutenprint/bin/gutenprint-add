@@ -45,6 +45,44 @@ all_models() {
 # Filters get absolute paths, since CUPS only looks in its own filter directory otherwise.
 # Keep *NickName untouched: rastertogutenprint checks it at a fixed offset and rejects any change.
 FIX='$_="" if /^\*(Param)?CustomStp/; s#(\*cupsFilter:\s*"application/vnd\.cups-raster \d+ )rastertogutenprint\.5\.3"#$1'"$GP"'/libexec/rastertogutenprint.5.3"#; s#(\*cupsFilter:\s*"application/vnd\.cups-command \d+ )(commandto\w+)"#$1'"$GP"'/libexec/$2"#'
+decode_device_desc() {
+  perl -e '
+    my $s = shift // "";
+    if ($s =~ m#^usb://#i) {
+      $s =~ s#^usb://##i;
+      $s =~ s#\?.*##;
+      $s =~ s#/# #g;
+    } elsif ($s =~ m#^dnssd://#i) {
+      $s =~ s#^dnssd://##i;
+      $s =~ s#/?\?.*##;
+      $s =~ s#/$##;
+      $s =~ s/\._[a-z0-9-]+\._(?:tcp|udp)\.local\.?$//i;
+    } elsif ($s =~ m#^(?:ipps?|lpd|socket)://#i) {
+      $s = "";
+    }
+    $s =~ s/%([0-9A-Fa-f]{2})/chr(hex($1))/ge;
+    $s =~ s/\s+@\s+.*$//;
+    $s =~ s/\s*[\(\[][0-9A-Fa-f]{4,12}[\)\]]\s*$//;
+    $s =~ s/\s+/ /g;
+    $s =~ s/^ | $//g;
+    print $s;
+  ' "$1"
+}
+match_device_name() {
+  DEV="$1"
+  [ -n "$DEV" ] || return 0
+  list_models | awk -v dev="$DEV" '
+    function norm(s, t){ t=tolower(s); gsub(/[^a-z0-9]+/," ",t); t=" " t " "; gsub(/ hewlett packard /," hp ",t); gsub(/ seiko epson /," epson ",t); gsub(/ (series|inc|corp|co|ltd|usb|printer) /," ",t); gsub(/ +/," ",t); gsub(/^ | $/,"",t); return t }
+    BEGIN{ nd=split(norm(dev),dt," ") }
+    nd == 0 { exit }
+    { id=$1; name=$0; sub(/^[^ ]+ +/,"",name); n=norm(name); m=split(n,nt," "); delete have; for(i=1;i<=m;i++) have[nt[i]]=1
+      ok=1; for(i=1;i<=nd;i++) if(!(dt[i] in have)) { ok=0; break }
+      # brlaser wins over a Gutenprint entry for the same device (e.g. HL-5030)
+      b=(id ~ /^brlaser-/)
+      if(ok && (best=="" || b>bestb || (b==bestb && length(n)<length(bestn)))) { best=id; bestn=n; bestb=b }
+    }
+    END{ if(best!="") print best }'
+}
 case "${1:-}" in
   ""|-h|--help) sed -n '2,6p' "$0"; exit 0;;
   --install-all-ppds)
@@ -87,16 +125,16 @@ case "${1:-}" in
     # Internal interface shared with postinstall. Only USB URIs are candidates.
     case "${2:-}" in usb://*) ;; *) exit 1;; esac
     DEV=$(printf '%s' "$2" | sed -E 's#^usb://##; s#\?.*##; s#%20# #g; s#/# #')
-    list_models | awk -v dev="$DEV" '
-      function norm(s, t){ t=tolower(s); gsub(/[^a-z0-9]+/," ",t); t=" " t " "; gsub(/ hewlett packard /," hp ",t); gsub(/ seiko epson /," epson ",t); gsub(/ (series|inc|corp|co|ltd|usb|printer) /," ",t); gsub(/ +/," ",t); gsub(/^ | $/,"",t); return t }
-      BEGIN{ nd=split(norm(dev),dt," ") }
-      { id=$1; name=$0; sub(/^[^ ]+ +/,"",name); n=norm(name); m=split(n,nt," "); delete have; for(i=1;i<=m;i++) have[nt[i]]=1
-        ok=1; for(i=1;i<=nd;i++) if(!(dt[i] in have)) { ok=0; break }
-        # brlaser wins over a Gutenprint entry for the same device (e.g. HL-5030)
-        b=(id ~ /^brlaser-/)
-        if(ok && (best=="" || b>bestb || (b==bestb && length(n)<length(bestn)))) { best=id; bestn=n; bestb=b }
-      }
-      END{ if(best!="") print best }'
+    match_device_name "$DEV"
+    exit 0;;
+  --match-device)
+    # Accepts USB URIs, Bonjour dnssd:// URIs, network URIs + optional description, or plain model names.
+    [ -n "${2:-}" ] || exit 1
+    DEV=$(decode_device_desc "$2")
+    if [ -z "$DEV" ] && [ -n "${3:-}" ]; then
+      DEV=$(decode_device_desc "$3")
+    fi
+    match_device_name "$DEV"
     exit 0;;
 esac
 MODEL=$1; QUEUE=${2:-}; URI=${3:-}
