@@ -286,7 +286,6 @@ COFFEE = "https://buymeacoffee.com/cancetin"
 ORG_ID = f"{BASE}/#organization"
 WEBSITE_ID = f"{BASE}/#website"
 PERSON_ID = f"{BASE}/#person"
-SOFTWARE_ID = f"{BASE}/#software"
 GPL_LICENSE = "https://www.gnu.org/licenses/old-licenses/gpl-2.0.html"
 OG_IMAGE = f"{BASE}/not-compatible.png"
 LOGO_URL = f"{BASE}/apple-touch-icon.png"
@@ -337,10 +336,10 @@ def jsonld_graph(nodes=None):
 def serialize_jsonld(data):
     return json.dumps(data, separators=(",", ":")).replace("</", "<\\/")
 
-def software_ld(name, url, desc, node_id=SOFTWARE_ID):
+def software_ld(name, url, desc, node_id=None):
     return {
         "@type": "SoftwareApplication",
-        "@id": node_id,
+        "@id": node_id or f"{url}#software",
         "name": name,
         "url": url,
         "description": desc,
@@ -356,18 +355,6 @@ def software_ld(name, url, desc, node_id=SOFTWARE_ID):
         "publisher": {"@id": ORG_ID},
         "sameAs": [REPO],
     }
-
-def reviews_ld():
-    return [
-        {
-            "@type": "Review",
-            "author": {"@type": "Person", "name": user},
-            "reviewBody": quote,
-            "url": url,
-            "itemReviewed": {"@id": SOFTWARE_ID},
-        }
-        for user, _model, url, quote in REDDIT_REVIEWS
-    ]
 
 def faq_ld(qa):
     return {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in qa]}
@@ -738,8 +725,7 @@ def home_page(l):
 """
     desc = fill(t["home_desc"], n=n)
     ld = [
-        software_ld("Mac Printer Drivers", pre, desc, node_id=SOFTWARE_ID),
-        *reviews_ld(),
+        software_ld("Mac Printer Drivers", pre, desc),
         faq_ld(qas),
         {"@type": "HowTo", "name": t["how_h2"], "step": [{"@type": "HowToStep", "text": x} for x in t["steps"]]},
     ]
@@ -782,10 +768,30 @@ def brand_page(b, l):
 {coffee_card(l)}
 <p>{t["other_brands"]} <span class="brands">{others} <a href="{pre}brands/">{t["all_brands_link"]}</a></span></p>
 """
-    ld = [{"@type": "ItemList", "name": title, "numberOfItems": len(ms),
-           "itemListElement": [{"@type": "ListItem", "position": i + 1, "name": m["name"], "url": f"{BASE}/{model_path(m)}/"} for i, m in enumerate(ms[:200])]},
-          faq_ld(qa), crumbs_ld([(t["crumb_home"], pre), (t["crumb_brands"], f"{pre}brands/"), (b, f"{pre}{slug(b)}/")])]
-    return page(title, fill(t["brand_desc"], b=b, n=n, macos=t["macos"]), f"{pre}{slug(b)}/", body, ld, lang=l, alts=alts,
+    url = f"{pre}{slug(b)}/"
+    desc = fill(t["brand_desc"], b=b, n=n, macos=t["macos"])
+    listed = ms[:200]
+    ld = [
+        {
+            "@type": "CollectionPage",
+            "@id": f"{url}#webpage",
+            "name": title,
+            "description": desc,
+            "url": url,
+            "isPartOf": {"@id": WEBSITE_ID},
+            "mainEntity": {"@id": f"{url}#model-list"},
+        },
+        {
+            "@type": "ItemList",
+            "@id": f"{url}#model-list",
+            "name": title,
+            "numberOfItems": len(listed),
+            "itemListElement": [{"@type": "ListItem", "position": i + 1, "name": m["name"], "url": f"{BASE}/{model_path(m)}/"} for i, m in enumerate(listed)],
+        },
+        faq_ld(qa),
+        crumbs_ld([(t["crumb_home"], pre), (t["crumb_brands"], f"{pre}brands/"), (b, url)]),
+    ]
+    return page(title, desc, url, body, ld, lang=l, alts=alts,
                 switch_alts=switch_alts, googlebot="" if indexed else "noindex, follow",
                 track={"page_type": "brand", "printer_brand": b}, keywords=fill(t["brand_keywords"], b=b))
 
@@ -848,8 +854,7 @@ def apple_page(l):
     url = f"{pre}apple/"
     desc = fill(t["apple_desc"], n=n)
     ld = [
-        software_ld("Mac Printer Drivers", url, desc, node_id=SOFTWARE_ID),
-        *reviews_ld(),
+        software_ld("Mac Printer Drivers", url, desc),
         faq_ld(qas),
         {"@type": "HowTo", "name": t["how_h2"], "step": [{"@type": "HowToStep", "text": x} for x in t["steps"]]},
         crumbs_ld([(t["crumb_home"], pre), (t["crumb_brands"], f"{pre}brands/"), ("Apple", url)]),

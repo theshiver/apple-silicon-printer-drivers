@@ -146,7 +146,6 @@ class StructuredDataTest(unittest.TestCase):
             "WebSite",
             "Person",
             "SoftwareApplication",
-            "Review",
             "FAQPage",
             "HowTo",
             "BreadcrumbList",
@@ -165,30 +164,81 @@ class StructuredDataTest(unittest.TestCase):
         ):
             self.assertIn(expected, brands_types, f"/brands/ missing {expected}")
 
-    def test_reviews_on_homepages_and_apple_without_fabricated_ratings(self):
+    def test_no_unrated_review_or_fabricated_rating_nodes(self):
+        pages, models = indexed_urls()
+        for url in pages + models:
+            _raw, data = extract_graph(url_to_html_path(url))
+            graph = data["@graph"]
+            self.assertFalse(
+                any(n.get("@type") == "Review" for n in graph),
+                f"Unrated Review node must not be emitted on {url}",
+            )
+            self.assertFalse(
+                any(n.get("@type") == "AggregateRating" for n in graph),
+                f"AggregateRating must not be fabricated on {url}",
+            )
+
+    def test_no_conflicting_or_duplicate_ids_across_locales(self):
+        seen_by_id = {}
         pages_to_check = [
             DOCS / "index.html",
             DOCS / "de" / "index.html",
             DOCS / "fr" / "index.html",
             DOCS / "es" / "index.html",
             DOCS / "pl" / "index.html",
+            DOCS / "it" / "index.html",
+            DOCS / "ru" / "index.html",
+            DOCS / "tr" / "index.html",
             DOCS / "apple" / "index.html",
+            DOCS / "de" / "apple" / "index.html",
+            DOCS / "canon" / "index.html",
+            DOCS / "de" / "canon" / "index.html",
+            DOCS / "brands" / "index.html",
+            DOCS / "de" / "brands" / "index.html",
         ]
+        sw_ids = set()
         for html_path in pages_to_check:
             _raw, data = extract_graph(html_path)
-            graph = data["@graph"]
-            reviews = [n for n in graph if n.get("@type") == "Review"]
-            self.assertEqual(len(reviews), 10, f"Expected 10 Review nodes on {html_path}")
-            self.assertFalse(
-                any(n.get("@type") == "AggregateRating" for n in graph),
-                f"AggregateRating must not be fabricated on {html_path}",
-            )
-            for rev in reviews:
-                self.assertNotIn("reviewRating", rev, f"reviewRating must not be fabricated on {html_path}")
-                self.assertEqual(rev.get("itemReviewed"), {"@id": f"{BASE}/#software"})
-                self.assertTrue(rev.get("author", {}).get("name"))
-                self.assertTrue(rev.get("reviewBody"))
-                self.assertTrue(rev.get("url"))
+            page_ids = set()
+            for node in data["@graph"]:
+                node_id = node.get("@id")
+                if not node_id:
+                    continue
+                self.assertNotIn(node_id, page_ids, f"Duplicate @id {node_id} on {html_path}")
+                page_ids.add(node_id)
+                if node.get("@type") == "SoftwareApplication":
+                    self.assertNotIn(node_id, sw_ids, f"Duplicate SoftwareApplication @id {node_id} on {html_path}")
+                    sw_ids.add(node_id)
+                serialized = json.dumps(node, sort_keys=True)
+                if node_id in seen_by_id:
+                    self.assertEqual(
+                        seen_by_id[node_id],
+                        serialized,
+                        f"Conflicting node definition for shared @id {node_id} on {html_path}",
+                    )
+                else:
+                    seen_by_id[node_id] = serialized
+
+    def test_brand_pages_have_linked_collection_and_accurate_itemlist_count(self):
+        for rel, expected_url in (
+            ("canon/index.html", f"{BASE}/canon/"),
+            ("epson/index.html", f"{BASE}/epson/"),
+            ("hp/index.html", f"{BASE}/hp/"),
+            ("brother/index.html", f"{BASE}/brother/"),
+            ("de/canon/index.html", f"{BASE}/de/canon/"),
+        ):
+            _raw, data = extract_graph(DOCS / rel)
+            by_type = {n.get("@type"): n for n in data["@graph"]}
+            self.assertIn("CollectionPage", by_type, f"Missing CollectionPage on {rel}")
+            self.assertIn("ItemList", by_type, f"Missing ItemList on {rel}")
+            cp = by_type["CollectionPage"]
+            il = by_type["ItemList"]
+            self.assertEqual(cp.get("@id"), f"{expected_url}#webpage")
+            self.assertEqual(cp.get("isPartOf"), {"@id": f"{BASE}/#website"})
+            self.assertEqual(cp.get("mainEntity"), {"@id": f"{expected_url}#model-list"})
+            self.assertEqual(il.get("@id"), f"{expected_url}#model-list")
+            self.assertEqual(il.get("numberOfItems"), len(il.get("itemListElement", [])))
+            self.assertGreater(il.get("numberOfItems", 0), 0)
 
     def test_non_indexed_pages_keep_noindex_and_have_base_graph(self):
         for rel in ("privacy/index.html", "it/index.html", "de/brands/index.html"):
