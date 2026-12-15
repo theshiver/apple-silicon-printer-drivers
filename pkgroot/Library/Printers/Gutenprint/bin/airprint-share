@@ -31,10 +31,11 @@ title() {
 }
 
 # 1 if this Mac can reach the printer now, as far as it can tell
-reachable() {
-  uri=$(LC_ALL=C lpstat -v "$1" 2>/dev/null | sed 's/^device for [^:]*: //')
+reachable_uri() {
+  q=$1
+  uri=${2:-}
   case "$uri" in
-    usb:*) if lpoptions -p "$1" 2>/dev/null | grep -q offline-report; then echo 0; else echo 1; fi; return ;;
+    usb:*) if lpoptions -p "$q" 2>/dev/null | grep -q offline-report; then echo 0; else echo 1; fi; return ;;
     ipp://*|ipps://*|http://*|https://*) port=631 ;;
     socket://*) port=9100 ;;
     lpd://*) port=515 ;;
@@ -43,6 +44,10 @@ reachable() {
   hp=${uri#*://}; hp=${hp%%/*}; hp=${hp%%\?*}; host=${hp%%:*}
   case "$hp" in *:*) port=${hp##*:} ;; esac
   if nc -z -G 1 "$host" "$port" >/dev/null 2>&1; then echo 1; else echo 0; fi
+}
+
+reachable() {
+  reachable_uri "$1" "$(LC_ALL=C lpstat -v "$1" 2>/dev/null | sed 's/^device for [^:]*: //')"
 }
 
 shared() {
@@ -116,10 +121,80 @@ case "$cmd" in
   shared) shared ;;
   info)
     on=$(shared)
-    for q in $(printers); do
+    tmpdir=$(mktemp -d "${TMPDIR:-/tmp}/airprint-share.XXXXXX") || exit 1
+    cleanup() { [ -n "${tmpdir:-}" ] && rm -rf "$tmpdir"; }
+    trap cleanup EXIT
+    trap 'cleanup; exit 130' INT
+    trap 'cleanup; exit 143' TERM
+
+    LC_ALL=C lpstat -l -p 2>/dev/null > "$tmpdir/lpstat_p"
+    LC_ALL=C lpstat -v 2>/dev/null > "$tmpdir/lpstat_v"
+
+    awk '
+      phase == 1 {
+        if ($0 ~ /^device for [^:]+: /) {
+          line = $0
+          sub(/^device for /, "", line)
+          colon = index(line, ": ")
+          if (colon > 1) {
+            q = substr(line, 1, colon - 1)
+            uri[q] = substr(line, colon + 2)
+          }
+        }
+        next
+      }
+      /^printer[ \t]/ {
+        cur = $2
+        if (cur ~ /__Mac_$/) {
+          cur = ""
+          next
+        }
+        if (!(cur in seen)) {
+          seen[cur] = 1
+          order[++n] = cur
+        }
+        next
+      }
+      cur != "" && !(cur in desc) && /^[ \t]*Description: / {
+        d = $0
+        sub(/^[ \t]*Description: /, "", d)
+        sub(/ - (Apple Silicon|macprinterdrivers\.com)$/, "", d)
+        desc[cur] = d
+        next
+      }
+      END {
+        for (i = 1; i <= n; i++) {
+          q = order[i]
+          d = (q in desc) ? desc[q] : ""
+          if (d == "") {
+            d = q
+            gsub(/_/, " ", d)
+          }
+          u = (q in uri) ? uri[q] : ""
+          printf "%d\t%s\t%s\t%s\n", i, q, d, u
+        }
+      }
+    ' phase=1 "$tmpdir/lpstat_v" phase=2 "$tmpdir/lpstat_p" > "$tmpdir/queues"
+
+    tab=$(printf '\t')
+    active=0
+    while IFS="$tab" read -r idx q name uri; do
+      (
+        reachable_uri "$q" "$uri" > "$tmpdir/r.$idx"
+      ) &
+      active=$((active + 1))
+      if [ "$active" -ge 8 ]; then
+        wait
+        active=0
+      fi
+    done < "$tmpdir/queues"
+    wait
+
+    while IFS="$tab" read -r idx q name uri; do
       s=0; echo "$on" | grep -qxF -- "$q" && s=1
-      printf '%s\t%s\t%s\t%s\n' "$q" "$(title "$q")" "$s" "$(reachable "$q")"
-    done
+      r=1; [ -f "$tmpdir/r.$idx" ] && read -r r < "$tmpdir/r.$idx"
+      printf '%s\t%s\t%s\t%s\n' "$q" "$name" "$s" "$r"
+    done < "$tmpdir/queues"
     ;;
   set)
     known=$(printers)
