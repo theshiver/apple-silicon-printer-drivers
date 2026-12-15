@@ -148,6 +148,12 @@ body{margin:0;background:var(--bg);color:var(--fg);font:16.5px/1.6 -apple-system
 a{color:var(--accent)}button{font:inherit;cursor:pointer}
 .wrap{max-width:1100px;margin:0 auto;padding:0 20px}.wrap.narrow{max-width:940px}.page-pad{padding:28px 20px 52px}
 .band{background:var(--band);border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:54px 0}.sec{padding:54px 0}
+.skip-link{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.skip-link:focus{position:fixed;top:12px;left:12px;width:auto;height:auto;margin:0;padding:10px 16px;overflow:visible;clip:auto;z-index:100;background:var(--btn-bg);color:var(--btn-fg);border-radius:10px;font-weight:650;font-size:.95rem;text-decoration:none;box-shadow:var(--shadow);outline:3px solid var(--accent);outline-offset:2px}
+#main-content{scroll-margin-top:80px}#main-content:focus{outline:none}
+nav.breadcrumb{margin:1em 0;color:var(--muted);font-size:.92rem}
+nav.breadcrumb ol{list-style:none;padding:0;margin:0;display:flex;flex-wrap:wrap;align-items:center;gap:0 .45em}
+nav.breadcrumb li{display:inline-flex;align-items:center;gap:.45em}
 header.site-nav{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-bottom:1px solid var(--line)}
 .header-in{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;min-height:62px;padding:8px 0}
 .brand-logo{display:inline-flex;align-items:center;gap:9px;color:var(--fg);text-decoration:none;font-weight:750;font-size:16px;letter-spacing:-.01em;margin-right:auto}
@@ -333,9 +339,10 @@ def page(title, desc, canonical, body, jsonld=None, keywords="", robots="", goog
 <style>{CSS}</style>
 </head>
 <body data-track="{data}">
+<a class="skip-link" href="#main-content">{html.escape(t["skip_to_main"])}</a>
 <header class="site-nav"><div class="wrap header-in"><a class="brand-logo" href="{pre}"><span class="brand-icon">{PRINTER_SVG}</span>Mac Printer Drivers</a>
-<nav><a href="{pre}#search">{t["nav_check"]}</a><a href="{pre}print-from-iphone/">{t["nav_iphone"]}</a><a href="{pre}troubleshooting/">{t["nav_help"]}</a><a href="{REPO}">GitHub</a><a class="nav-coffee" href="{COFFEE}" data-loc="header">{t["nav_coffee"]}</a>{switch}<a class="nav-cta" href="{PKG_URL}" data-loc="header">⬇ {t["nav_dl"]} v{VERSION}</a></nav></div></header>
-<main>
+<nav aria-label="{html.escape(t["nav_primary_label"], quote=True)}"><a href="{pre}#search">{t["nav_check"]}</a><a href="{pre}print-from-iphone/">{t["nav_iphone"]}</a><a href="{pre}troubleshooting/">{t["nav_help"]}</a><a href="{REPO}">GitHub</a><a class="nav-coffee" href="{COFFEE}" data-loc="header">{t["nav_coffee"]}</a>{switch}<a class="nav-cta" href="{PKG_URL}" data-loc="header">⬇ {t["nav_dl"]} v{VERSION}</a></nav></div></header>
+<main id="main-content" tabindex="-1">
 {main_html}
 </main>
 <div class="wrap"><footer><a href="{pre}brands/">{t["all_brands"]}</a> · <a href="{REPO}">GitHub</a> · <a href="{COFFEE}" data-loc="footer">{t["nav_coffee"]}</a> · <a href="{pre}privacy/">{t["privacy"]}</a>{credit}<br>{t["footer_note"]}</footer></div>
@@ -359,6 +366,17 @@ def cards(rows):
 MACOS = "macOS 27 Golden Gate, macOS 26 Tahoe and macOS 15 Sequoia"
 def model_list(ms):
     return '<ul class="models">' + "".join(f'<li><a href="{BASE}/{model_path(m)}/">{html.escape(m["name"])}</a></li>' for m in ms) + "</ul>"
+
+def crumbs_ld(items):
+    return {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": i + 1, "name": n, "item": u} for i, (n, u) in enumerate(items)]}
+
+def breadcrumbs(items, lang="en"):
+    if not items:
+        return ""
+    label = html.escape(T[lang]["breadcrumb_label"], quote=True)
+    parts = [f'<li><a href="{u}">{html.escape(n)}</a><span aria-hidden="true">›</span></li>' for n, u in items[:-1]]
+    parts.append(f'<li aria-current="page">{html.escape(items[-1][0])}</li>')
+    return f'<nav class="breadcrumb" aria-label="{label}"><ol>{"".join(parts)}</ol></nav>'
 
 def model_page(m, b, siblings, is_indexed=False):
     name, mid = m["name"], m["id"]
@@ -405,8 +423,10 @@ def model_page(m, b, siblings, is_indexed=False):
         (f"Why does my {name} say “The printer software is not compatible with this device”?",
          f"{b}'s Mac driver for the {name} is Intel-only, and macOS 27 Golden Gate marks Intel-only printer drivers as incompatible. Install this package, restart the Mac once, then unplug and re-plug the printer."),
     ]
+    url = f"{BASE}/{path}/"
+    crumbs = [("Home", f"{BASE}/"), (brand_label, brand_url), (name, url)]
     body = f"""
-<p class="note"><a href="{BASE}/">Home</a> › <a href="{brand_url}">{html.escape(brand_label)}</a> › {esc}</p>
+{breadcrumbs(crumbs)}
 <h1>{esc} driver for Mac</h1>
 <p class="lead">Works on Apple Silicon Macs with {MACOS}. One free installer, no Rosetta, nothing to compile.</p>
 {download_card(f"The {esc} is supported")}
@@ -429,14 +449,11 @@ def model_page(m, b, siblings, is_indexed=False):
 {f'<h2>Similar {html.escape(b)} models</h2><p>{sib}</p>' if sib else ''}
 <p><a href="{brand_url}">← {html.escape(brand_label)}</a></p>
 """
-    url = f"{BASE}/{path}/"
-    crumbs = [("Home", f"{BASE}/"), (brand_label, brand_url), (name, url)]
     ld = [
         {"@context": "https://schema.org", "@type": "SoftwareApplication", "name": f"{name} driver for macOS (Apple Silicon)",
          "operatingSystem": "macOS 12 or later (Apple Silicon)", "applicationCategory": "DriverApplication",
          "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "downloadUrl": PKG_URL, "softwareVersion": VERSION},
-        {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement":
-            [{"@type": "ListItem", "position": i + 1, "name": n, "item": u} for i, (n, u) in enumerate(crumbs)]},
+        crumbs_ld(crumbs),
         {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity":
             [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in qa]},
     ]
@@ -534,8 +551,6 @@ def iphone_promo(l):
             f'<a class="btn" href="{BASE}/{P(l)}print-from-iphone/">{t["promo_link"]}</a></div>{app_mock(l)}</div></div></section>')
 def faq_ld(qa):
     return {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in qa]}
-def crumbs_ld(items):
-    return {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": i + 1, "name": n, "item": u} for i, (n, u) in enumerate(items)]}
 def search_script(t):
     return f"""<script>
 const BASE={json.dumps(BASE)},ALIAS={json.dumps(ALIAS)};let MODELS=null,sel=-1,st;
@@ -682,8 +697,9 @@ def brand_page(b, l):
         else:
             extra = ""
         fix_note = f'<p class="note">See also: <a href="{BASE}/fix/printer-not-working-after-macos-update/">macOS 27 &amp; 28 printer stopped working fix</a>, <a href="{BASE}/fix/macos-28-printer-drivers/">macOS 28 Rosetta 2 guide</a>, <a href="{BASE}/fix/rosetta-printer-driver-macos-27/">Rosetta vs. native drivers</a>{extra}.</p>'
+    crumbs = [(t["crumb_home"], pre), (t["crumb_brands"], f"{pre}brands/"), (b, f"{pre}{slug(b)}/")]
     body = f"""
-<p class="note"><a href="{pre}">{t["crumb_home"]}</a> › <a href="{pre}brands/">{t["crumb_brands"]}</a> › {e}</p>
+{breadcrumbs(crumbs, l)}
 <h1>{f("brand_h1")}</h1>
 <p class="lead">{f("brand_lead")}</p>
 {download_card(f("brand_ok"), l)}
@@ -700,7 +716,7 @@ def brand_page(b, l):
 """
     ld = [{"@context": "https://schema.org", "@type": "ItemList", "name": title, "numberOfItems": len(ms),
            "itemListElement": [{"@type": "ListItem", "position": i + 1, "name": m["name"], "url": f"{BASE}/{model_path(m)}/"} for i, m in enumerate(ms[:200])]},
-          faq_ld(qa), crumbs_ld([(t["crumb_home"], pre), (t["crumb_brands"], f"{pre}brands/"), (b, f"{pre}{slug(b)}/")])]
+          faq_ld(qa), crumbs_ld(crumbs)]
     return page(title, fill(t["brand_desc"], b=b, n=n, macos=t["macos"]), f"{pre}{slug(b)}/", body, ld, lang=l, alts=alts,
                 switch_alts=switch_alts, googlebot="" if indexed else "noindex, follow",
                 track={"page_type": "brand", "printer_brand": b}, keywords=fill(t["brand_keywords"], b=b))
@@ -775,18 +791,20 @@ def help_page(l):
     trouble_qa = [(q, fill(a, repo=REPO)) for q, a in t["trouble"]]
     extra_faq = [f[3], f[5], f[6], f[7], f[8], f[9], f[10], f[11], f[15], f[16]]
     guides = fix_links_html() if l == "en" else ""
-    body = (f"<p class='note'><a href='{pre}'>{t['crumb_home']}</a> › {t['crumb_help']}</p>"
+    crumbs = [(t["crumb_home"], pre), (t["crumb_help"], f"{pre}troubleshooting/")]
+    body = (f"{breadcrumbs(crumbs, l)}"
             f"<h1>{t['help_h1']}</h1><p class='lead'>{t['help_lead']}</p>"
             f"{guides}{faq_list(trouble_qa[:-1])}"
             f"<h2>{t['more_trouble_h2']}</h2>{faq_list(extra_faq + [trouble_qa[-1]])}{coffee_card(l)}")
-    return page(t["help_title"], t["help_desc"], f"{pre}troubleshooting/", body, [faq_ld(trouble_qa + extra_faq), crumbs_ld([(t["crumb_home"], pre), (t["crumb_help"], f"{pre}troubleshooting/")])],
+    return page(t["help_title"], t["help_desc"], f"{pre}troubleshooting/", body, [faq_ld(trouble_qa + extra_faq), crumbs_ld(crumbs)],
                 lang=l, alts=None, switch_alts=alts_for("troubleshooting/"), googlebot="" if l == "en" else "noindex, follow", keywords=t["help_keywords"])
 
 def iphone_page(l):
     t = T[l]; pre = f"{BASE}/{P(l)}"
     ol = '<ol class="quick">' + "".join(f"<li>{html.escape(x)}</li>" for x in t["iphone_steps"]) + "</ol>"
     brands = " ".join(f'<a href="{pre}{slug(b)}/">{b}</a>' for b in POPULAR[:8] if b in BRANDS)
-    body = f"""<p class="note"><a href="{pre}">{t["crumb_home"]}</a> › {t["nav_iphone"]}</p><section class="hero" style="padding:18px 0 28px"><div><h1>{t["iphone_h1"]}</h1><p class="lead">{t["iphone_lead"]}</p>
+    crumbs = [(t["crumb_home"], pre), (t["iphone_crumb"], f"{pre}print-from-iphone/")]
+    body = f"""{breadcrumbs(crumbs, l)}<section class="hero" style="padding:18px 0 28px"><div><h1>{t["iphone_h1"]}</h1><p class="lead">{t["iphone_lead"]}</p>
 {download_card(lang=l, steps=False)}</div>{app_mock(l)}</section>
 <h2>{t["iphone_how"]}</h2>{ol}
 <h2>{t["iphone_need_h2"]}</h2><p>{t["iphone_need"]}</p>
@@ -794,7 +812,7 @@ def iphone_page(l):
 <h2>{t["faq_h2"]}</h2>{faq_list(t["iphone_faq"])}
 {coffee_card(l)}"""
     ld = [faq_ld(t["iphone_faq"]), {"@context": "https://schema.org", "@type": "HowTo", "name": t["iphone_how"], "step": [{"@type": "HowToStep", "text": x} for x in t["iphone_steps"]]},
-          crumbs_ld([(t["crumb_home"], pre), (t["iphone_crumb"], f"{pre}print-from-iphone/")])]
+          crumbs_ld(crumbs)]
     return page(t["iphone_title"], t["iphone_desc"], f"{pre}print-from-iphone/", body, ld, lang=l, alts=None, switch_alts=alts_for("print-from-iphone/"),
                 googlebot="" if l == "en" else "noindex, follow", track={"page_type": "iphone"}, keywords=t["iphone_keywords"])
 
@@ -823,9 +841,10 @@ def fix_page(g):
 <p class="note" style="margin:.45em 0 .8em">{t["search_note"]}</p>
 </div>"""
         search_js = search_script(t)
+    crumbs = [("Home", f"{BASE}/"), ("Troubleshooting", f"{BASE}/troubleshooting/"), (g["h1"], url)]
     body = f"""
 <style>.plain-table tbody tr:first-child{{background:none;font-weight:400}}</style>
-<p class="note"><a href="{BASE}/">Home</a> › <a href="{BASE}/troubleshooting/">Troubleshooting</a> › {html.escape(g["h1"])}</p>
+{breadcrumbs(crumbs)}
 <h1>{html.escape(g["h1"])}</h1>
 <p class="lead">{html.escape(g["lead"])}</p>
 {search_box}
@@ -851,7 +870,7 @@ def fix_page(g):
             "author": {"@type": "Person", "name": "Can Çetin", "url": "https://cancetin.com/"},
         },
         faq_ld(g["faq"]),
-        crumbs_ld([("Home", f"{BASE}/"), ("Troubleshooting", f"{BASE}/troubleshooting/"), (g["h1"], url)]),
+        crumbs_ld(crumbs),
     ]
     return page(fit(g["title"], limit=70), g["desc"], url, body, ld, keywords=g["keywords"], track={"page_type": "fix_guide"})
 

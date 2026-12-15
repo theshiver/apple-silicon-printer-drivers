@@ -1,5 +1,8 @@
 {
  "lang_name": "Русский",
+ "skip_to_main": "Перейти к основному содержимому",
+ "nav_primary_label": "Основная",
+ "breadcrumb_label": "Хлебные крошки",
  "macos": "macOS 27 Golden Gate, macOS 26 Tahoe и macOS 15 Sequoia",
  "nav_check": "Проверить принтер",
  "nav_help": "Помощь",

@@ -1,5 +1,8 @@
 {
  "lang_name": "Español",
+ "skip_to_main": "Saltar al contenido principal",
+ "nav_primary_label": "Principal",
+ "breadcrumb_label": "Ruta de exploración",
  "macos": "macOS 27 Golden Gate, macOS 26 Tahoe y macOS 15 Sequoia",
  "nav_check": "Comprobar mi impresora",
  "nav_help": "Ayuda",

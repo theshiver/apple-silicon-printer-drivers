@@ -1,5 +1,8 @@
 {
  "lang_name": "English",
+ "skip_to_main": "Skip to main content",
+ "nav_primary_label": "Primary",
+ "breadcrumb_label": "Breadcrumb",
  "macos": "macOS 27 Golden Gate, macOS 26 Tahoe and macOS 15 Sequoia",
  "nav_check": "Check my printer",
  "nav_help": "Help",

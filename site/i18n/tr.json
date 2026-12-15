@@ -1,5 +1,8 @@
 {
  "lang_name": "Türkçe",
+ "skip_to_main": "Ana içeriğe atla",
+ "nav_primary_label": "Ana",
+ "breadcrumb_label": "Sayfa yolu",
  "macos": "macOS 27 Golden Gate, macOS 26 Tahoe ve macOS 15 Sequoia",
  "nav_check": "Yazıcımı kontrol et",
  "nav_help": "Yardım",

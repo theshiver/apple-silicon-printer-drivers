@@ -1,5 +1,8 @@
 {
  "lang_name": "Deutsch",
+ "skip_to_main": "Zum Hauptinhalt springen",
+ "nav_primary_label": "Primär",
+ "breadcrumb_label": "Brotkrumenpfad",
  "macos": "macOS 27 Golden Gate, macOS 26 Tahoe und macOS 15 Sequoia",
  "nav_check": "Drucker prüfen",
  "nav_help": "Hilfe",
