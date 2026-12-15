@@ -1,4 +1,5 @@
 .DS_Store
 dist/
 pkgroot/Applications/
+pkgroot/Library/Printers/Gutenprint/bin/uninstall
 __pycache__/

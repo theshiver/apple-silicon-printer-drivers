@@ -259,6 +259,10 @@
    "Prüfe, ob die Warteschlange genau dein Modell nutzt: Der Treiber eines ähnlichen Modells kann Daten senden, die der Drucker stillschweigend ignoriert."
   ],
   [
+   "Wie deinstalliere ich Mac Printer Drivers?",
+   "Öffne Mac Printer Drivers AirPrint im Ordner Programme und wähle „Mac Printer Drivers deinstallieren…“. Nach der Bestätigung und Eingabe deines Mac-Administratorpassworts werden alle mitgelieferten Treiber, PPDs, zugehörigen Druckerwarteschlangen, AirPrint-LaunchAgents, der HP-Firmware-Loader, gutenprint-add und die AirPrint-App selbst entfernt. Optional kannst du dort auch gesicherte Herstellerdateien aus /Library/Printers/printer-driver-backup wiederherstellen."
+  ],
+  [
    "Nichts davon hat geholfen.",
    "Eröffne auf GitHub ein Issue (https://github.com/theshiver/apple-silicon-printer-drivers/issues) mit deinem Druckermodell, der Verbindungsart (USB oder Netzwerk) und deiner macOS-Version. Schritte für das Terminal für Fortgeschrittene stehen in der README auf GitHub."
   ]
