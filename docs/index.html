@@ -59,7 +59,7 @@ a.btn:hover{filter:brightness(1.08)}a.btn:focus-visible,summary:focus-visible,bu
 .mac-body{padding:18px}
 .printer-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px;border-radius:12px;border:1px solid var(--line);background:var(--bg)}
 .printer-meta{display:flex;align-items:center;gap:12px}.printer-badge{width:40px;height:40px;border-radius:10px;background:var(--elevated);display:grid;place-items:center;color:var(--muted);flex:none}
-.printer-row h4{margin:0;font-size:15px}.printer-row small{color:var(--muted);font-size:12.5px}
+.printer-row .js-ba-name{margin:0;font-size:15px;font-weight:700}.printer-row small{color:var(--muted);font-size:12.5px}
 .status-banner{margin-top:12px;padding:11px 14px;border-radius:10px;font-size:13.5px;font-weight:600}
 .status-banner.bad{background:var(--bad-soft);color:var(--bad);border:1px solid color-mix(in srgb,var(--bad) 25%,transparent)}
 .status-banner.good{background:var(--ok-soft);color:var(--ok);border:1px solid color-mix(in srgb,var(--ok) 25%,transparent)}
@@ -156,19 +156,19 @@ footer{color:var(--muted);font-size:.88rem;margin-top:36px;border-top:1px solid 
 <a class="btn" href="https://github.com/theshiver/apple-silicon-printer-drivers/releases/download/v2.1.2/Mac-Printer-Drivers-2.1.2.pkg" data-loc="card">⬇ Download the free driver</a>
 <span class="brew-chip"><code>brew install --cask theshiver/tap/mac-printer-drivers</code><button type="button" class="js-copy" data-copy="brew install --cask theshiver/tap/mac-printer-drivers" data-done="Copied">Copy</button></span>
 </div>
-<div class="trust-strip"><span>Free · Signed and notarized by Apple · Any Apple Silicon Mac, macOS 12 or later</span><span>· 14,900+ downloads · 114 stars on <a href="https://github.com/theshiver/apple-silicon-printer-drivers">GitHub</a> · No account needed</span></div>
+<div class="trust-strip"><span>Free · Signed and notarized by Apple · Any Apple Silicon Mac, macOS 12 or later</span><span>· 14,100+ downloads · 113 stars on <a href="https://github.com/theshiver/apple-silicon-printer-drivers">GitHub</a> · No account needed</span></div>
 <p class="note" style="margin:.75em 0 0"><strong>macOS 27 or preparing for macOS 28?</strong> See our <a href="https://macprinterdrivers.com/fix/printer-not-working-after-macos-update/">macOS 27 &amp; 28 printer stopped working guide</a> or check <a href="https://macprinterdrivers.com/fix/macos-28-printer-drivers/">macOS 28 Rosetta 2 removal readiness</a>.</p>
 </div><div class="mac-win" data-sub-bad="Idle · Intel-only vendor driver" data-sub-good="Idle · Native arm64 Gutenprint 5.3.5" data-msg-bad="Software not compatible" data-msg-good="Ready to print" data-foot-bad="Blocked by macOS 27 without native ARM64 driver" data-foot-good="Auto-configured over USB · AirPrint-ready">
 <div class="mac-titlebar"><div class="dots"><i></i><i></i><i></i></div><div class="mac-title">Printers &amp; Scanners</div>
 <div class="seg"><button type="button" class="active js-ba" data-mode="before">Before</button><button type="button" class="js-ba" data-mode="after">After</button></div></div>
 <div class="mac-body">
-<div class="printer-row"><div class="printer-meta"><div class="printer-badge"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg></div><div><h4 class="js-ba-name">Canon MP250 series</h4><small class="js-ba-sub">Idle · Intel-only vendor driver</small></div></div><span class="mpill">USB</span></div>
+<div class="printer-row"><div class="printer-meta"><div class="printer-badge"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg></div><div><div class="js-ba-name">Canon MP250 series</div><small class="js-ba-sub">Idle · Intel-only vendor driver</small></div></div><span class="mpill">USB</span></div>
 <div class="status-banner bad js-ba-banner">✕ Software not compatible</div>
 <div class="mac-foot"><span class="js-ba-foot">Blocked by macOS 27 without native ARM64 driver</span><span>Toggle Before / After above</span></div>
 </div></div></section>
 
 <section class="band" id="reviews"><div class="wrap">
-<div class="rev-head"><div><h2>Trusted by 14,900+ Mac users</h2><p class="sub">Real comments from r/MacOS threads where users brought abandoned home and office printers back online.</p></div>
+<div class="rev-head"><div><h2>Trusted by 14,100+ Mac users</h2><p class="sub">Real comments from r/MacOS threads where users brought abandoned home and office printers back online.</p></div>
 <div class="rev-nav"><button type="button" id="rev-prev" aria-label="Previous reviews">←</button><button type="button" id="rev-next" aria-label="Next reviews">→</button></div></div>
 <div class="spotlight-quote"><div><blockquote lang="en">“Apple breaks the printer, random guy fixes 3670 of them. Classic”</blockquote><div class="qmeta">u/SoulfulDeer · 42 upvotes on r/MacOS</div></div>
 <a class="mpill" href="https://www.reddit.com/r/MacOS/comments/1xpa11l/update_on_the_free_fix_for_software_is_not/" rel="noopener">Read r/MacOS thread (225 upvotes) →</a></div>
@@ -186,7 +186,7 @@ footer{color:var(--muted);font-size:.88rem;margin-top:36px;border-top:1px solid 
 
 <section class="band" id="brands"><div class="wrap">
 <h2>3,779 supported printers across 34 brands</h2>
-<p class="sub">Powered by four native arm64 open-source engines: Gutenprint, brlaser, SpliX and foo2zjs.</p>
+<p class="sub">Powered by 5 native arm64 open-source engines: Gutenprint, brlaser, SpliX, foo2zjs and HBPL v1.</p>
 <div class="brand-grid"><a class="bcard" href="https://macprinterdrivers.com/canon/">Canon<span>1,218</span></a><a class="bcard" href="https://macprinterdrivers.com/epson/">Epson<span>628</span></a><a class="bcard" href="https://macprinterdrivers.com/hp/">HP<span>415</span></a><a class="bcard" href="https://macprinterdrivers.com/brother/">Brother<span>148</span></a><a class="bcard" href="https://macprinterdrivers.com/samsung/">Samsung<span>104</span></a><a class="bcard" href="https://macprinterdrivers.com/lexmark/">Lexmark<span>17</span></a><a class="bcard" href="https://macprinterdrivers.com/xerox/">Xerox<span>115</span></a><a class="bcard" href="https://macprinterdrivers.com/kyocera/">Kyocera<span>119</span></a><a class="bcard" href="https://macprinterdrivers.com/ricoh/">Ricoh<span>141</span></a><a class="bcard" href="https://macprinterdrivers.com/oki/">Oki<span>47</span></a><a class="bcard" href="https://macprinterdrivers.com/dell/">Dell<span>8</span></a><a class="bcard" href="https://macprinterdrivers.com/sharp/">Sharp<span>36</span></a></div>
 <p style="margin-top:14px"><a href="https://macprinterdrivers.com/brands/">all brands →</a></p>
 </div></section>
@@ -213,7 +213,7 @@ footer{color:var(--muted);font-size:.88rem;margin-top:36px;border-top:1px solid 
 <details><summary>Can I print from my iPhone or iPad?</summary><p>Yes. Open Mac Printer Drivers AirPrint on your Mac and turn your printer on. Your Mac adds AirPrint for it, even over USB, as long as the Mac stays on.</p></details>
 <details><summary>Is it safe? Will macOS complain?</summary><p>Yes, it&#x27;s safe. The installer is signed and notarized by Apple, so it opens without warnings, and everything it does is listed openly on GitHub.</p></details>
 <p style="margin-top:14px"><a href="https://macprinterdrivers.com/troubleshooting/">More help →</a></p>
-<div class="footer-cards"><div class="card"><strong>Maintained by an independent Mac developer</strong><br>Built from unmodified upstream open-source drivers (Gutenprint, brlaser, SpliX, foo2zjs), signed and notarized with an Apple Developer ID by <a href="https://cancetin.com/">Can Çetin</a>. Every change in the installer is documented in <a href="https://github.com/theshiver/apple-silicon-printer-drivers/blob/main/SECURITY.md">SECURITY.md</a> and <a href="https://github.com/theshiver/apple-silicon-printer-drivers">open on GitHub</a>.</div><div class="card"><strong>☕ Printing again?</strong><br>This driver is free and always will be. If it saved you a new printer, you can say thanks with a coffee. <a href="https://buymeacoffee.com/cancetin" data-loc="card">Buy me a coffee →</a></div></div>
+<div class="footer-cards"><div class="card"><strong>Maintained by an independent Mac developer</strong><br>Built from 5 unmodified upstream open-source drivers (Gutenprint, brlaser, SpliX, foo2zjs, HBPL v1), signed and notarized with an Apple Developer ID by <a href="https://cancetin.com/">Can Çetin</a>. Every change in the installer is documented in <a href="https://github.com/theshiver/apple-silicon-printer-drivers/blob/main/SECURITY.md">SECURITY.md</a> and <a href="https://github.com/theshiver/apple-silicon-printer-drivers">open on GitHub</a>.</div><div class="card"><strong>☕ Printing again?</strong><br>This driver is free and always will be. If it saved you a new printer, you can say thanks with a coffee. <a href="https://buymeacoffee.com/cancetin" data-loc="card">Buy me a coffee →</a></div></div>
 </div></section>
 <script>
 const BASE="https://macprinterdrivers.com",ALIAS={"Dai": "DNP", "PIXMA": "Canon", "imageRunner": "Canon", "Phaser": "Xerox", "e-Studio": "Toshiba", "MP": "Ricoh", "Datamax-ONeil": "Datamax", "TASKalfa": "Kyocera", "Konica": "Konica Minolta", "Fuji": "Fuji Xerox"};let MODELS=null,sel=-1,st;

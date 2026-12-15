@@ -47,6 +47,7 @@ BRANDS = sorted([b for b, l in by_brand.items() if len(l) >= 4], key=lambda b: -
 POPULAR = ["Canon","Epson","HP","Brother","Samsung","Lexmark","Xerox","Kyocera","Ricoh","Oki","Dell","Sharp","Kodak","Sony","Mitsubishi","DNP","Fujifilm","Panasonic"]
 slug = lambda s: re.sub(r"[^a-z0-9]+", "-", s.replace("+", " plus").lower()).strip("-")
 GUTENPRINT, BRLASER, SPLIX, FOO2, HBPL1 = "5.3.5", "6.2.8", "2.0.2", "20200505", "0.1.0"
+ENGINES = ["Gutenprint", "brlaser", "SpliX", "foo2zjs", "HBPL v1"]
 # Every page except the model pages comes in these languages; text lives in site/i18n/<lang>.json
 LANGS = ["en", "de", "fr", "es", "it", "pl", "ru", "tr"]
 INDEXED_LANGS = ["en", "de", "fr", "es", "pl"]
@@ -182,7 +183,7 @@ a.btn:hover{filter:brightness(1.08)}a.btn:focus-visible,summary:focus-visible,bu
 .mac-body{padding:18px}
 .printer-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px;border-radius:12px;border:1px solid var(--line);background:var(--bg)}
 .printer-meta{display:flex;align-items:center;gap:12px}.printer-badge{width:40px;height:40px;border-radius:10px;background:var(--elevated);display:grid;place-items:center;color:var(--muted);flex:none}
-.printer-row h4{margin:0;font-size:15px}.printer-row small{color:var(--muted);font-size:12.5px}
+.printer-row .js-ba-name{margin:0;font-size:15px;font-weight:700}.printer-row small{color:var(--muted);font-size:12.5px}
 .status-banner{margin-top:12px;padding:11px 14px;border-radius:10px;font-size:13.5px;font-weight:600}
 .status-banner.bad{background:var(--bad-soft);color:var(--bad);border:1px solid color-mix(in srgb,var(--bad) 25%,transparent)}
 .status-banner.good{background:var(--ok-soft);color:var(--ok);border:1px solid color-mix(in srgb,var(--ok) 25%,transparent)}
@@ -291,9 +292,9 @@ def coffee_card(lang="en"):
 
 def trust_box(lang="en"):
     t = T[lang]
-    return f'<div class="card"><strong>{t["trust_title"]}</strong><br>{fill(t["trust_body"], repo=REPO)}</div>'
+    return f'<div class="card"><strong>{t["trust_title"]}</strong><br>{fill(t["trust_body"], repo=REPO, engine_count=len(ENGINES))}</div>'
 
-def page(title, desc, canonical, body, jsonld=None, keywords="", robots="", googlebot="", lang="en", alts=None, switch_alts=None, track=None, wide=False):
+def page(title, desc, canonical, body, jsonld=None, keywords="", robots="", googlebot="", lang="en", alts=None, switch_alts=None, track=None, wide=False, og_type="website"):
     """alts: {lang: url} for hreflang; switch_alts: {lang: url} for UI language switcher."""
     t = T[lang]; pre = f"{BASE}/{P(lang)}"
     data = html.escape(json.dumps({"page_type": "other", **(track or {})}), quote=True)
@@ -321,9 +322,9 @@ def page(title, desc, canonical, body, jsonld=None, keywords="", robots="", goog
 {f'<meta name="keywords" content="{html.escape(keywords)}">' if keywords else ''}
 {f'<meta name="robots" content="{robots}">' if robots else ''}
 {f'<meta name="googlebot" content="{googlebot}">' if googlebot else ''}
-<link rel="canonical" href="{canonical}">{hreflang}
-<meta property="og:type" content="website"><meta property="og:title" content="{html.escape(title)}">
-<meta property="og:description" content="{html.escape(desc)}"><meta property="og:url" content="{canonical}">
+{f'<link rel="canonical" href="{canonical}">' if canonical else ''}{hreflang}
+<meta property="og:type" content="{og_type}"><meta property="og:title" content="{html.escape(title)}">
+<meta property="og:description" content="{html.escape(desc)}">{f'<meta property="og:url" content="{canonical}">' if canonical else ''}
 <meta property="og:image" content="{BASE}/not-compatible.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="{BASE}/not-compatible.png">
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
@@ -485,7 +486,7 @@ def mac_window(t):
 <div class="mac-titlebar"><div class="dots"><i></i><i></i><i></i></div><div class="mac-title">{html.escape(t["ba_title"])}</div>
 <div class="seg"><button type="button" class="active js-ba" data-mode="before">{html.escape(t["ba_before"])}</button><button type="button" class="js-ba" data-mode="after">{html.escape(t["ba_after"])}</button></div></div>
 <div class="mac-body">
-<div class="printer-row"><div class="printer-meta"><div class="printer-badge">{PRINTER_SVG}</div><div><h4 class="js-ba-name">Canon MP250 series</h4><small class="js-ba-sub">{html.escape(t["ba_sub_bad"])}</small></div></div><span class="mpill">USB</span></div>
+<div class="printer-row"><div class="printer-meta"><div class="printer-badge">{PRINTER_SVG}</div><div><div class="js-ba-name">Canon MP250 series</div><small class="js-ba-sub">{html.escape(t["ba_sub_bad"])}</small></div></div><span class="mpill">USB</span></div>
 <div class="status-banner bad js-ba-banner">✕ {html.escape(t["mock_bad"])}</div>
 <div class="mac-foot"><span class="js-ba-foot">{html.escape(t["ba_foot_bad"])}</span><span>{html.escape(t["ba_hint"])}</span></div>
 </div></div>"""
@@ -629,7 +630,7 @@ def home_page(l):
 
 <section class="band" id="brands"><div class="wrap">
 <h2>{fill(t["brands_home_h2"], n=n, brands=len(BRANDS))}</h2>
-<p class="sub">{t["brands_home_sub"]}</p>
+<p class="sub">{fill(t["brands_home_sub"], engine_count=len(ENGINES))}</p>
 {brand_grid_html(l, pop_brands)}
 <p style="margin-top:14px"><a href="{pre}brands/">{t["all_brands_link"]}</a></p>
 </div></section>
@@ -741,7 +742,7 @@ def apple_page(l):
 
 <section class="band" id="brands"><div class="wrap">
 <h2>{fill(t["brands_home_h2"], n=n, brands=len(BRANDS))}</h2>
-<p class="sub">{t["brands_home_sub"]}</p>
+<p class="sub">{fill(t["brands_home_sub"], engine_count=len(ENGINES))}</p>
 {brand_grid_html(l, pop_brands)}
 <p style="margin-top:14px"><a href="{pre}brands/">{t["all_brands_link"]}</a></p>
 </div></section>
@@ -766,7 +767,7 @@ def apple_page(l):
 
 def brands_index(l):
     t = T[l]; pre = f"{BASE}/{P(l)}"; n = num(len(models), l)
-    return page(t["brands_title"], fill(t["brands_desc"], n=n, brands=len(BRANDS)), f"{pre}brands/",
+    return page(t["brands_title"], fill(t["brands_desc"], n=n, brands=len(BRANDS), engine_count=len(ENGINES)), f"{pre}brands/",
                 f"<h1>{t['brands_h1']}</h1><p class='lead'>{fill(t['brands_lead'], n=n)}</p>{brand_grid_html(l, BRANDS)}",
                 lang=l, alts=None, switch_alts=alts_for("brands/"), googlebot="" if l == "en" else "noindex, follow")
 
@@ -808,7 +809,20 @@ def privacy_page(l):
 
 def fix_page(g):
     url = f"{BASE}/fix/{g['slug']}/"
-    sections = "".join(f"<h2>{html.escape(h)}</h2>{body}" for h, body in g["sections"])
+    counts = {
+        "n": num(len(models), "en"),
+        "canon_n": num(len(by_brand.get("Canon", [])), "en"),
+        "hp_n": num(len(by_brand.get("HP", [])), "en"),
+        "epson_n": num(len(by_brand.get("Epson", [])), "en"),
+        "brother_n": num(len(by_brand.get("Brother", [])), "en"),
+        "samsung_n": num(len(by_brand.get("Samsung", [])), "en"),
+        "engine_count": len(ENGINES),
+    }
+    desc = fill(g["desc"], **counts)
+    lead = fill(g["lead"], **counts)
+    sections_data = [(fill(h, **counts), fill(b, **counts)) for h, b in g["sections"]]
+    faq_data = [(fill(q, **counts), fill(a, **counts)) for q, a in g["faq"]]
+    sections = "".join(f"<h2>{html.escape(h)}</h2>{body}" for h, body in sections_data)
     related = "".join(f'<li><a href="{BASE}{p}">{html.escape(label)}</a></li>' for label, p in g["related"])
     brands = " ".join(f'<a href="{BASE}/{slug(b)}/">{html.escape(b)}</a>' for b in g["brands"] if b in BRANDS)
     search_box = ""
@@ -827,12 +841,12 @@ def fix_page(g):
 <style>.plain-table tbody tr:first-child{{background:none;font-weight:400}}</style>
 <p class="note"><a href="{BASE}/">Home</a> › <a href="{BASE}/troubleshooting/">Troubleshooting</a> › {html.escape(g["h1"])}</p>
 <h1>{html.escape(g["h1"])}</h1>
-<p class="lead">{html.escape(g["lead"])}</p>
+<p class="lead">{html.escape(lead)}</p>
 {search_box}
 {download_card()}
 {sections}
 <h2>Questions</h2>
-{faq_list(g["faq"])}
+{faq_list(faq_data)}
 <h2>Related guides &amp; brands</h2>
 <ul>{related}</ul>
 <p class="brands">{brands} <a href="{BASE}/brands/">all brands →</a></p>
@@ -844,16 +858,16 @@ def fix_page(g):
             "@context": "https://schema.org",
             "@type": "TechArticle",
             "headline": g["h1"],
-            "description": g["desc"],
+            "description": desc,
             "url": url,
             "datePublished": g.get("published", TODAY),
             "dateModified": g.get("updated", TODAY),
             "author": {"@type": "Person", "name": "Can Çetin", "url": "https://cancetin.com/"},
         },
-        faq_ld(g["faq"]),
+        faq_ld(faq_data),
         crumbs_ld([("Home", f"{BASE}/"), ("Troubleshooting", f"{BASE}/troubleshooting/"), (g["h1"], url)]),
     ]
-    return page(fit(g["title"], limit=70), g["desc"], url, body, ld, keywords=g["keywords"], track={"page_type": "fix_guide"})
+    return page(fit(g["title"], limit=70), desc, url, body, ld, keywords=g["keywords"], track={"page_type": "fix_guide"}, og_type="article")
 
 urls = []
 for l in LANGS:
@@ -925,5 +939,5 @@ If someone's printer stopped working on a Mac, check whether the model is in the
 - [Print from iPhone or iPad]({BASE}/print-from-iphone/): the package adds an app that shares any printer on the Mac over AirPrint, including USB printers. Off by default; the Mac has to stay on.
 - Not covered: scanners and Brother DCP-T/MFC-T ink tanks. Printers that support AirPrint need no driver.
 """)
-(DOCS / "404.html").write_text(page("Page not found", "Page not found", f"{BASE}/", f'<h1>Page not found</h1><p><a href="{BASE}/">Search your printer on the home page →</a></p>', robots="noindex"))
+(DOCS / "404.html").write_text(page("Page not found", "Page not found", "", f'<h1>Page not found</h1><p><a href="{BASE}/">Search your printer on the home page →</a></p>', robots="noindex"))
 print(f"wrote {len(urls)} indexed pages and {len(model_urls)} indexed model pages (total models on disk: {len(models)})")

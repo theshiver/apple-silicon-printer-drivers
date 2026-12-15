@@ -59,7 +59,7 @@ a.btn:hover{filter:brightness(1.08)}a.btn:focus-visible,summary:focus-visible,bu
 .mac-body{padding:18px}
 .printer-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px;border-radius:12px;border:1px solid var(--line);background:var(--bg)}
 .printer-meta{display:flex;align-items:center;gap:12px}.printer-badge{width:40px;height:40px;border-radius:10px;background:var(--elevated);display:grid;place-items:center;color:var(--muted);flex:none}
-.printer-row h4{margin:0;font-size:15px}.printer-row small{color:var(--muted);font-size:12.5px}
+.printer-row .js-ba-name{margin:0;font-size:15px;font-weight:700}.printer-row small{color:var(--muted);font-size:12.5px}
 .status-banner{margin-top:12px;padding:11px 14px;border-radius:10px;font-size:13.5px;font-weight:600}
 .status-banner.bad{background:var(--bad-soft);color:var(--bad);border:1px solid color-mix(in srgb,var(--bad) 25%,transparent)}
 .status-banner.good{background:var(--ok-soft);color:var(--ok);border:1px solid color-mix(in srgb,var(--ok) 25%,transparent)}
@@ -156,19 +156,19 @@ footer{color:var(--muted);font-size:.88rem;margin-top:36px;border-top:1px solid 
 <a class="btn" href="https://github.com/theshiver/apple-silicon-printer-drivers/releases/download/v2.1.2/Mac-Printer-Drivers-2.1.2.pkg" data-loc="card">⬇ Ücretsiz sürücüyü indir</a>
 <span class="brew-chip"><code>brew install --cask theshiver/tap/mac-printer-drivers</code><button type="button" class="js-copy" data-copy="brew install --cask theshiver/tap/mac-printer-drivers" data-done="Kopyalandı">Kopyala</button></span>
 </div>
-<div class="trust-strip"><span>Ücretsiz · Apple tarafından imzalı ve onaylı · Her Apple Silicon Mac, macOS 12 veya üstü</span><span>· 14.900+ indirme · <a href="https://github.com/theshiver/apple-silicon-printer-drivers">GitHub</a>'da 114 yıldız · Hesap gerekmez</span></div>
+<div class="trust-strip"><span>Ücretsiz · Apple tarafından imzalı ve onaylı · Her Apple Silicon Mac, macOS 12 veya üstü</span><span>· 14.100+ indirme · <a href="https://github.com/theshiver/apple-silicon-printer-drivers">GitHub</a>'da 113 yıldız · Hesap gerekmez</span></div>
 
 </div><div class="mac-win" data-sub-bad="Boşta · Yalnızca Intel üretici sürücüsü" data-sub-good="Boşta · Yerel arm64 Gutenprint 5.3.5" data-msg-bad="Yazılım uyumlu değil" data-msg-good="Yazdırmaya hazır" data-foot-bad="Yerel ARM64 sürücüsü olmadan macOS 27 tarafından engellendi" data-foot-good="USB üzerinden otomatik kuruldu · AirPrint&#x27;e hazır">
 <div class="mac-titlebar"><div class="dots"><i></i><i></i><i></i></div><div class="mac-title">Yazıcılar ve Tarayıcılar</div>
 <div class="seg"><button type="button" class="active js-ba" data-mode="before">Önce</button><button type="button" class="js-ba" data-mode="after">Sonra</button></div></div>
 <div class="mac-body">
-<div class="printer-row"><div class="printer-meta"><div class="printer-badge"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg></div><div><h4 class="js-ba-name">Canon MP250 series</h4><small class="js-ba-sub">Boşta · Yalnızca Intel üretici sürücüsü</small></div></div><span class="mpill">USB</span></div>
+<div class="printer-row"><div class="printer-meta"><div class="printer-badge"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg></div><div><div class="js-ba-name">Canon MP250 series</div><small class="js-ba-sub">Boşta · Yalnızca Intel üretici sürücüsü</small></div></div><span class="mpill">USB</span></div>
 <div class="status-banner bad js-ba-banner">✕ Yazılım uyumlu değil</div>
 <div class="mac-foot"><span class="js-ba-foot">Yerel ARM64 sürücüsü olmadan macOS 27 tarafından engellendi</span><span>Yukarıdan Önce / Sonra değiştirin</span></div>
 </div></div></section>
 
 <section class="band" id="reviews"><div class="wrap">
-<div class="rev-head"><div><h2>14.900+ Mac kullanıcısının güvendiği çözüm</h2><p class="sub">r/MacOS başlıklarında eski ev ve ofis yazıcılarını yeniden çalıştıran kullanıcıların gerçek yorumları.</p></div>
+<div class="rev-head"><div><h2>14.100+ Mac kullanıcısının güvendiği çözüm</h2><p class="sub">r/MacOS başlıklarında eski ev ve ofis yazıcılarını yeniden çalıştıran kullanıcıların gerçek yorumları.</p></div>
 <div class="rev-nav"><button type="button" id="rev-prev" aria-label="Önceki yorumlar">←</button><button type="button" id="rev-next" aria-label="Sonraki yorumlar">→</button></div></div>
 <div class="spotlight-quote"><div><blockquote lang="en">“Apple breaks the printer, random guy fixes 3670 of them. Classic”</blockquote><div class="qmeta">u/SoulfulDeer · 42 upvotes on r/MacOS</div></div>
 <a class="mpill" href="https://www.reddit.com/r/MacOS/comments/1xpa11l/update_on_the_free_fix_for_software_is_not/" rel="noopener">r/MacOS başlığını oku (225 upvote) →</a></div>
@@ -186,7 +186,7 @@ footer{color:var(--muted);font-size:.88rem;margin-top:36px;border-top:1px solid 
 
 <section class="band" id="brands"><div class="wrap">
 <h2>34 markada 3.779 desteklenen yazıcı</h2>
-<p class="sub">Dört yerel arm64 açık kaynak motoruyla çalışır: Gutenprint, brlaser, SpliX ve foo2zjs.</p>
+<p class="sub">5 yerel arm64 açık kaynak motoruyla çalışır: Gutenprint, brlaser, SpliX, foo2zjs ve HBPL v1.</p>
 <div class="brand-grid"><a class="bcard" href="https://macprinterdrivers.com/tr/canon/">Canon<span>1.218</span></a><a class="bcard" href="https://macprinterdrivers.com/tr/epson/">Epson<span>628</span></a><a class="bcard" href="https://macprinterdrivers.com/tr/hp/">HP<span>415</span></a><a class="bcard" href="https://macprinterdrivers.com/tr/brother/">Brother<span>148</span></a><a class="bcard" href="https://macprinterdrivers.com/tr/samsung/">Samsung<span>104</span></a><a class="bcard" href="https://macprinterdrivers.com/tr/lexmark/">Lexmark<span>17</span></a><a class="bcard" href="https://macprinterdrivers.com/tr/xerox/">Xerox<span>115</span></a><a class="bcard" href="https://macprinterdrivers.com/tr/kyocera/">Kyocera<span>119</span></a><a class="bcard" href="https://macprinterdrivers.com/tr/ricoh/">Ricoh<span>141</span></a><a class="bcard" href="https://macprinterdrivers.com/tr/oki/">Oki<span>47</span></a><a class="bcard" href="https://macprinterdrivers.com/tr/dell/">Dell<span>8</span></a><a class="bcard" href="https://macprinterdrivers.com/tr/sharp/">Sharp<span>36</span></a></div>
 <p style="margin-top:14px"><a href="https://macprinterdrivers.com/tr/brands/">tüm markalar →</a></p>
 </div></section>
@@ -213,7 +213,7 @@ footer{color:var(--muted);font-size:.88rem;margin-top:36px;border-top:1px solid 
 <details><summary>iPhone veya iPad&#x27;den yazdırabilir miyim?</summary><p>Evet. Mac&#x27;inizde Mac Printer Drivers AirPrint&#x27;i açın ve yazıcınızı açın. Mac&#x27;iniz açık kaldığı sürece, USB ile bağlı olsa bile, onun için AirPrint ekler.</p></details>
 <details><summary>Güvenli mi? macOS uyarı verir mi?</summary><p>Evet, güvenli. Yükleyici Apple tarafından imzalı ve onaylıdır, bu yüzden uyarısız açılır ve yaptığı her şey GitHub&#x27;da açıkça listelenir.</p></details>
 <p style="margin-top:14px"><a href="https://macprinterdrivers.com/tr/troubleshooting/">Daha fazla yardım →</a></p>
-<div class="footer-cards"><div class="card"><strong>Bağımsız bir Mac geliştiricisi tarafından sürdürülür</strong><br>Değiştirilmemiş açık kaynak sürücülerden (Gutenprint, brlaser, SpliX, foo2zjs) derlenir; <a href="https://cancetin.com/tr/">Can Çetin</a> tarafından Apple Developer ID ile imzalanır ve onaylanır. Yükleyicinin yaptığı her değişiklik <a href="https://github.com/theshiver/apple-silicon-printer-drivers/blob/main/SECURITY.md">SECURITY.md</a> ve <a href="https://github.com/theshiver/apple-silicon-printer-drivers">GitHub</a> üzerinde açıktır.</div><div class="card"><strong>☕ Yine yazdırıyor musunuz?</strong><br>Bu sürücü ücretsizdir ve hep öyle kalacak. Yeni bir yazıcı almaktan kurtardıysa, bir kahveyle teşekkür edebilirsiniz. <a href="https://buymeacoffee.com/cancetin" data-loc="card">Bana kahve ısmarla →</a></div></div>
+<div class="footer-cards"><div class="card"><strong>Bağımsız bir Mac geliştiricisi tarafından sürdürülür</strong><br>Değiştirilmemiş açık kaynak sürücülerden (Gutenprint, brlaser, SpliX, foo2zjs, HBPL v1) derlenir; <a href="https://cancetin.com/tr/">Can Çetin</a> tarafından Apple Developer ID ile imzalanır ve onaylanır. Yükleyicinin yaptığı her değişiklik <a href="https://github.com/theshiver/apple-silicon-printer-drivers/blob/main/SECURITY.md">SECURITY.md</a> ve <a href="https://github.com/theshiver/apple-silicon-printer-drivers">GitHub</a> üzerinde açıktır.</div><div class="card"><strong>☕ Yine yazdırıyor musunuz?</strong><br>Bu sürücü ücretsizdir ve hep öyle kalacak. Yeni bir yazıcı almaktan kurtardıysa, bir kahveyle teşekkür edebilirsiniz. <a href="https://buymeacoffee.com/cancetin" data-loc="card">Bana kahve ısmarla →</a></div></div>
 </div></section>
 <script>
 const BASE="https://macprinterdrivers.com",ALIAS={"Dai": "DNP", "PIXMA": "Canon", "imageRunner": "Canon", "Phaser": "Xerox", "e-Studio": "Toshiba", "MP": "Ricoh", "Datamax-ONeil": "Datamax", "TASKalfa": "Kyocera", "Konica": "Konica Minolta", "Fuji": "Fuji Xerox"};let MODELS=null,sel=-1,st;
