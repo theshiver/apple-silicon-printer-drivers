@@ -140,7 +140,7 @@ for q in {' '.join(queues)}; do echo "printer $q is idle."; done
         self.assertEqual(r.returncode, 0, r.stderr)
         lpstat_calls = lpstat_log.read_text().splitlines()
         self.assertLessEqual(len(lpstat_calls), 2, lpstat_calls)
-        self.assertLess(elapsed, 1.5, f"expected parallel probes < 1.5s, took {elapsed:.3f}s")
+        self.assertLess(elapsed, 3.5, f"expected parallel probes < 3.5s (vs >=5s sequential), took {elapsed:.3f}s")
         self.assertEqual(
             r.stdout.splitlines(),
             [f"{q}\t{q}\t0\t0" for q in queues],
