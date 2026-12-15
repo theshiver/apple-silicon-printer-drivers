@@ -1,0 +1,343 @@
+#!/bin/sh
+# printer-setup — backend helper for the Mac Printer Drivers Setup wizard.
+#   printer-setup discover                      list USB & network printers with suggested native drivers
+#   printer-setup audit                         list installed CUPS queues with x86_64-only or missing filters
+#   printer-setup status                        report post-install status (reboot banner, created/legacy queues)
+#   printer-setup models [pattern]              list available native models (<id> <name>)
+#   printer-setup add <model> <queue> <uri>     create a native queue (requires root)
+#   printer-setup replace <queue> <model> [uri] back up old PPD and replace queue driver in place (requires root)
+#   printer-setup remove <queue>                back up old PPD and remove queue (requires root)
+#   printer-setup test-page <queue>             send a test page to an existing queue
+set -u
+GP=/Library/Printers/Gutenprint
+GUTENPRINT_ADD="$GP/bin/gutenprint-add"
+CUPS_PPDS=/etc/cups/ppd
+CUPS_CONF=/etc/cups/printers.conf
+CUPS_FILTER_DIR=/usr/libexec/cups/filter
+STATUS_FILE="$GP/install-status"
+BACKUP_ROOT=/Library/Printers/printer-driver-backup
+
+current_boot_time() {
+  sysctl -n kern.boottime 2>/dev/null | awk '{ for (i = 1; i <= NF; i++) if ($i == "sec" && $(i+1) == "=") { v = $(i+2); sub(/[^0-9].*/, "", v); print v; exit } }'
+}
+
+uri_display_name() {
+  perl -e '
+    my $u = shift // "";
+    if ($u =~ m#^usb://#i) {
+      $u =~ s#^usb://##i;
+      $u =~ s#\?.*##;
+      $u =~ s#/# #g;
+    } elsif ($u =~ m#^dnssd://#i) {
+      $u =~ s#^dnssd://##i;
+      $u =~ s#/?\?.*##;
+      $u =~ s#/$##;
+      $u =~ s/\._[a-z0-9-]+\._(?:tcp|udp)\.local\.?$//i;
+    } elsif ($u =~ m#^(?:ipps?|lpd|socket)://([^/?]+)#i) {
+      $u = $1;
+    }
+    $u =~ s/%([0-9A-Fa-f]{2})/chr(hex($1))/ge;
+    $u =~ s/\s+/ /g;
+    $u =~ s/^ | $//g;
+    print $u;
+  ' "$1"
+}
+
+transport_for_uri() {
+  case "$1" in
+    usb://*) echo "usb" ;;
+    dnssd://*) echo "bonjour" ;;
+    ipps://*|ipp://*) echo "ipp" ;;
+    lpd://*) echo "lpd" ;;
+    socket://*) echo "socket" ;;
+    *) echo "network" ;;
+  esac
+}
+
+sanitize_queue() {
+  printf '%s' "$1" | tr -c 'A-Za-z0-9_\n-' '_' | sed -E 's/_+/_/g; s/^[_-]+//; s/[_-]+$//' | cut -c1-120
+}
+
+valid_uri() {
+  case "$1" in
+    usb://*|dnssd://*|ipp://*|ipps://*|lpd://*|socket://*)
+      case "$1" in
+        *["$(printf '\n\r\t')"]*) return 1 ;;
+      esac
+      return 0 ;;
+    *) return 1 ;;
+  esac
+}
+
+valid_model_id() {
+  [ -n "$1" ] || return 1
+  case "$1" in
+    *[!A-Za-z0-9_-]*) return 1 ;;
+    *) return 0 ;;
+  esac
+}
+
+valid_queue_name() {
+  [ -n "$1" ] || return 1
+  case "$1" in
+    *[!A-Za-z0-9_.-]*|..*|/*) return 1 ;;
+    *) return 0 ;;
+  esac
+}
+
+lookup_model_name() {
+  _id="$1"
+  _catalog="$2"
+  [ -n "$_id" ] || return 0
+  awk -v id="$_id" '$1 == id { sub(/^[^ ]+ +/, ""); print; exit }' "$_catalog"
+}
+
+queue_uri() {
+  _q="$1"
+  _u=""
+  if [ -r "$CUPS_CONF" ]; then
+    _u=$(awk -v q="$_q" '
+      $1 ~ /^<(Default)?Printer$/ { sub(/>$/, "", $2); cur = $2 }
+      cur == q && $1 == "DeviceURI" { print $2; exit }
+    ' "$CUPS_CONF" 2>/dev/null)
+  fi
+  if [ -z "$_u" ]; then
+    _u=$(LC_ALL=C lpstat -v "$_q" 2>/dev/null | sed -n 's/^device for [^:]*: //p' | head -1)
+  fi
+  printf '%s' "$_u"
+}
+
+check_filter_binary() {
+  _bin="$1"
+  [ -n "$_bin" ] && [ "$_bin" != "-" ] || return 0
+  case "$_bin" in
+    /*) _path="$_bin" ;;
+    *) _path="$CUPS_FILTER_DIR/$_bin" ;;
+  esac
+  if [ ! -e "$_path" ]; then
+    printf 'missing\t%s\n' "$_path"
+    return 1
+  fi
+  if command -v lipo >/dev/null 2>&1; then
+    _archs=$(lipo -archs "$_path" 2>/dev/null || true)
+    if [ -n "$_archs" ]; then
+      case " $_archs " in
+        *" arm64 "*|*" arm64e "*) return 0 ;;
+        *" x86_64 "*|*" i386 "*)
+          printf 'x86_64_only\t%s\n' "$_path"
+          return 1 ;;
+      esac
+    fi
+  fi
+  if command -v file >/dev/null 2>&1; then
+    _info=$(file -b "$_path" 2>/dev/null || true)
+    case "$_info" in
+      *Mach-O*)
+        case "$_info" in
+          *arm64*) return 0 ;;
+          *x86_64*|*i386*)
+            printf 'x86_64_only\t%s\n' "$_path"
+            return 1 ;;
+        esac ;;
+    esac
+  fi
+  return 0
+}
+
+detect_vendor() {
+  _mfg="$1"
+  _text="$2"
+  _combined=$(printf '%s %s' "$_mfg" "$_text" | tr 'A-Z' 'a-z')
+  case "$_combined" in
+    *canon*|*bjprinter*|*raster2canon*) echo "Canon" ;;
+    *hewlett*|*"hp "*|hp-*|*/hp/*|*hplip*) echo "HP" ;;
+    *brother*|*brlaser*) echo "Brother" ;;
+    *epson*) echo "Epson" ;;
+    *samsung*|*splix*) echo "Samsung" ;;
+    *xerox*) echo "Xerox" ;;
+    *dell*) echo "Dell" ;;
+    *ricoh*) echo "Ricoh" ;;
+    *lexmark*) echo "Lexmark" ;;
+    *kyocera*) echo "Kyocera" ;;
+    *oki*) echo "OKI" ;;
+    *) [ -n "$_mfg" ] && printf '%s\n' "$_mfg" || echo "Other" ;;
+  esac
+}
+
+backup_ppd() {
+  _q="$1"
+  _ppd="$CUPS_PPDS/$_q.ppd"
+  [ -f "$_ppd" ] || return 0
+  if [ -L "$(dirname "$BACKUP_ROOT")" ] || [ -L "$BACKUP_ROOT" ] || { [ -e "$BACKUP_ROOT" ] && [ ! -d "$BACKUP_ROOT" ]; }; then
+    return 1
+  fi
+  if [ ! -d "$BACKUP_ROOT" ]; then
+    mkdir -p "$BACKUP_ROOT" && chmod 755 "$BACKUP_ROOT" || return 1
+  fi
+  _dir=$(mktemp -d "$BACKUP_ROOT/queue-backup-$(date +%Y%m%d-%H%M%S).XXXXXX") || return 1
+  chmod 755 "$_dir" || return 1
+  cp "$_ppd" "$_dir/$_q.ppd" 2>/dev/null || return 1
+  return 0
+}
+
+cmd_discover() {
+  _tmp=$(mktemp -d) || exit 1
+  trap 'rm -rf "$_tmp"' EXIT
+  "$GUTENPRINT_ADD" --list > "$_tmp/catalog" 2>/dev/null || : > "$_tmp/catalog"
+
+  lpinfo --include-schemes usb,dnssd,ipp,ipps,lpd,socket -v 2>/dev/null | while IFS= read -r line; do
+    _uri=$(printf '%s\n' "$line" | awk '{print $2}')
+    case "$_uri" in
+      usb://*|dnssd://*|ipp://*|ipps://*|lpd://*|socket://*) ;;
+      *) continue ;;
+    esac
+    _transport=$(transport_for_uri "$_uri")
+    _name=$(uri_display_name "$_uri")
+    [ -n "$_name" ] || _name="$_uri"
+    _id=$("$GUTENPRINT_ADD" --match-device "$_uri" "$_name" 2>/dev/null || true)
+    _mname=$(lookup_model_name "$_id" "$_tmp/catalog")
+    printf '%s\t%s\t%s\t%s\t%s\n' "$_transport" "$_name" "$_uri" "$_id" "$_mname"
+  done
+}
+
+cmd_audit() {
+  _tmp=$(mktemp -d) || exit 1
+  trap 'rm -rf "$_tmp"' EXIT
+  "$GUTENPRINT_ADD" --list > "$_tmp/catalog" 2>/dev/null || : > "$_tmp/catalog"
+
+  for _ppd in "$CUPS_PPDS"/*.ppd; do
+    [ -f "$_ppd" ] || continue
+    _q=$(basename "$_ppd" .ppd)
+    case "$_q" in *__Mac_) continue ;; esac
+
+    _issue=""
+    _bad_filter=""
+    if grep -qs 'Raster2CanonIJ' "$_ppd"; then
+      _issue="x86_64_only"
+      _bad_filter=$(awk -F'"' '/^\*cupsFilter2?:/ { n=split($2, a, /[[:space:]]+/); print a[n]; exit }' "$_ppd")
+    else
+      _filters=$(awk -F'"' '/^\*cupsFilter2?:/ { n=split($2, a, /[[:space:]]+/); if (n >= 3) print a[n] }' "$_ppd")
+      if [ -n "$_filters" ]; then
+        _res=$(printf '%s\n' "$_filters" | while IFS= read -r _f; do
+          [ -n "$_f" ] || continue
+          if ! _check=$(check_filter_binary "$_f"); then
+            printf '%s\n' "$_check"
+            break
+          fi
+        done)
+        if [ -n "$_res" ]; then
+          _issue=$(printf '%s' "$_res" | cut -f1)
+          _bad_filter=$(printf '%s' "$_res" | cut -f2)
+        fi
+      fi
+    fi
+
+    [ -n "$_issue" ] || continue
+
+    _mfg=$(sed -n 's/^\*Manufacturer:[[:space:]]*"\([^"]*\)".*/\1/p' "$_ppd" | head -1)
+    _model=$(sed -n 's/^\*ModelName:[[:space:]]*"\([^"]*\)".*/\1/p' "$_ppd" | head -1)
+    _nick=$(sed -n 's/^\*ShortNickName:[[:space:]]*"\([^"]*\)".*/\1/p' "$_ppd" | head -1)
+    _desc="${_nick:-${_model:-$_q}}"
+    _vendor=$(detect_vendor "$_mfg" "$_desc $_bad_filter")
+    _uri=$(queue_uri "$_q")
+
+    _id=""
+    for _cand in "$_model" "$_nick" "$_uri" "$(printf '%s' "$_q" | tr '_' ' ')"; do
+      [ -n "$_cand" ] || continue
+      _id=$("$GUTENPRINT_ADD" --match-device "$_cand" 2>/dev/null || true)
+      [ -n "$_id" ] && break
+    done
+    _mname=$(lookup_model_name "$_id" "$_tmp/catalog")
+    printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n' \
+      "$_q" "$_desc" "$_vendor" "$_uri" "$_issue" "$_bad_filter" "$_id" "$_mname"
+  done
+}
+
+cmd_status() {
+  _need_reboot=0
+  _boot_recorded=0
+  _created=""
+  _unmatched=""
+  _legacy=""
+  if [ -r "$STATUS_FILE" ]; then
+    while IFS='=' read -r _k _v; do
+      case "$_k" in
+        NEED_REBOOT) _need_reboot="$_v" ;;
+        BOOT_TIME) _boot_recorded="$_v" ;;
+        CREATED_QUEUES) _created="$_v" ;;
+        UNMATCHED_USB) _unmatched="$_v" ;;
+        LEGACY_QUEUES) _legacy="$_v" ;;
+      esac
+    done < "$STATUS_FILE"
+  fi
+  if [ "$_need_reboot" = "1" ]; then
+    _boot_now=$(current_boot_time)
+    if [ -n "$_boot_now" ] && [ -n "$_boot_recorded" ] && [ "$_boot_recorded" != "0" ] && [ "$_boot_now" -gt "$_boot_recorded" ] 2>/dev/null; then
+      _need_reboot=0
+    fi
+  fi
+  printf 'need_reboot=%s\n' "$_need_reboot"
+  printf 'created_queues=%s\n' "$_created"
+  printf 'unmatched_usb=%s\n' "$_unmatched"
+  printf 'legacy_queues=%s\n' "$_legacy"
+}
+
+cmd_add() {
+  _model="${1:-}"
+  _queue="${2:-}"
+  _uri="${3:-}"
+  valid_model_id "$_model" || { echo "invalid model id" >&2; exit 1; }
+  valid_uri "$_uri" || { echo "invalid device URI" >&2; exit 1; }
+  _queue=$(sanitize_queue "$_queue")
+  [ -n "$_queue" ] || _queue=$(sanitize_queue "$_model")
+  [ "$(id -u)" = 0 ] || { echo "run with sudo" >&2; exit 1; }
+  exec "$GUTENPRINT_ADD" "$_model" "$_queue" "$_uri"
+}
+
+cmd_replace() {
+  _queue="${1:-}"
+  _model="${2:-}"
+  _uri="${3:-}"
+  valid_queue_name "$_queue" || { echo "invalid queue name" >&2; exit 1; }
+  valid_model_id "$_model" || { echo "invalid model id" >&2; exit 1; }
+  [ "$(id -u)" = 0 ] || { echo "run with sudo" >&2; exit 1; }
+  if [ -z "$_uri" ]; then
+    _uri=$(queue_uri "$_queue")
+  fi
+  valid_uri "$_uri" || { echo "could not determine device URI for $_queue" >&2; exit 1; }
+  backup_ppd "$_queue" || true
+  exec "$GUTENPRINT_ADD" "$_model" "$_queue" "$_uri"
+}
+
+cmd_remove() {
+  _queue="${1:-}"
+  valid_queue_name "$_queue" || { echo "invalid queue name" >&2; exit 1; }
+  [ "$(id -u)" = 0 ] || { echo "run with sudo" >&2; exit 1; }
+  backup_ppd "$_queue" || true
+  lpadmin -x "$_queue"
+}
+
+cmd_test_page() {
+  _queue="${1:-}"
+  valid_queue_name "$_queue" || { echo "invalid queue name" >&2; exit 1; }
+  if [ -r /usr/share/cups/data/testprint ]; then
+    lp -d "$_queue" -t "Mac Printer Drivers Test Page" /usr/share/cups/data/testprint
+  else
+    printf 'Mac Printer Drivers — Test Page\nQueue: %s\nDate: %s\n' "$_queue" "$(date)" | \
+      lp -d "$_queue" -t "Mac Printer Drivers Test Page"
+  fi
+}
+
+cmd="${1:-}"
+[ $# -gt 0 ] && shift
+case "$cmd" in
+  discover) cmd_discover "$@" ;;
+  audit) cmd_audit "$@" ;;
+  status) cmd_status "$@" ;;
+  models) exec "$GUTENPRINT_ADD" --list "$@" ;;
+  add) cmd_add "$@" ;;
+  replace) cmd_replace "$@" ;;
+  remove) cmd_remove "$@" ;;
+  test-page) cmd_test_page "$@" ;;
+  *) echo "usage: printer-setup discover | audit | status | models [pattern] | add <model> <queue> <uri> | replace <queue> <model> [uri] | remove <queue> | test-page <queue>" >&2; exit 2 ;;
+esac

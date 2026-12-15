@@ -8,6 +8,9 @@ GP=/Library/Printers/Gutenprint
 B="/Library/Printers/printer-driver-backup"
 BACKUP_DIR=""
 NEED_REBOOT=0
+STATUS_DIR=$(mktemp -d 2>/dev/null || true)
+POSTINSTALL_CREATED_FILE="${STATUS_DIR:+$STATUS_DIR/created}"
+POSTINSTALL_UNMATCHED_FILE="${STATUS_DIR:+$STATUS_DIR/unmatched}"
 log() { echo "[printer-drivers] $*"; }
 
 dir_owner() {
@@ -168,15 +171,58 @@ printf '%s\n' "$USB_DEVICES" | awk '$2 ~ /^usb:\/\//{print $2}' | while read -r 
     QUEUE=$(printf '%s' "$DEV" | tr -c 'A-Za-z0-9\n' '_' | sed -E 's/_+/_/g; s/^_//; s/_$//')
     if "$GP/bin/gutenprint-add" "$ID" "$QUEUE" "$URI" >/dev/null 2>&1; then
       lpadmin -d "$QUEUE" 2>/dev/null || true
+      [ -n "${POSTINSTALL_CREATED_FILE:-}" ] && printf '%s\n' "$QUEUE" >> "$POSTINSTALL_CREATED_FILE"
       log "queue '$QUEUE' created for '$DEV' ($ID) and set as default"
     else
       log "could not create queue for '$DEV'"
     fi
   else
+    [ -n "${POSTINSTALL_UNMATCHED_FILE:-}" ] && printf '%s\n' "$DEV" >> "$POSTINSTALL_UNMATCHED_FILE"
     log "USB printer '$DEV' not matched automatically — run: gutenprint-add --list \"<model>\"  then: sudo gutenprint-add <id>"
   fi
 done
 [ "$(printf '%s\n' "$USB_DEVICES" | grep -c '^direct usb://')" = 0 ] && log "no USB printer connected — connect one and run: sudo gutenprint-add <id>  (find <id> with: gutenprint-add --list \"<model>\")"
 
 [ "$NEED_REBOOT" = 1 ] && log "REBOOT REQUIRED (vendor kernel extension removed) — then unplug/replug the printer once."
+
+# ---- 4) record post-install status for the companion app and offer safe interactive GUI handoff
+BOOT_TIME=$(sysctl -n kern.boottime 2>/dev/null | awk '{ for (i = 1; i <= NF; i++) if ($i == "sec" && $(i+1) == "=") { v = $(i+2); sub(/[^0-9].*/, "", v); print v; exit } }')
+[ -n "$BOOT_TIME" ] || BOOT_TIME=0
+CREATED_QUEUES=""
+if [ -n "${POSTINSTALL_CREATED_FILE:-}" ] && [ -s "$POSTINSTALL_CREATED_FILE" ]; then
+  CREATED_QUEUES=$(paste -sd ',' "$POSTINSTALL_CREATED_FILE" 2>/dev/null || tr '\n' ',' < "$POSTINSTALL_CREATED_FILE" | sed 's/,$//')
+fi
+UNMATCHED_USB=""
+if [ -n "${POSTINSTALL_UNMATCHED_FILE:-}" ] && [ -s "$POSTINSTALL_UNMATCHED_FILE" ]; then
+  UNMATCHED_USB=$(paste -sd ',' "$POSTINSTALL_UNMATCHED_FILE" 2>/dev/null || tr '\n' ',' < "$POSTINSTALL_UNMATCHED_FILE" | sed 's/,$//')
+fi
+LEGACY_QUEUES=""
+if [ -x "$GP/bin/printer-setup" ]; then
+  LEGACY_QUEUES=$("$GP/bin/printer-setup" audit 2>/dev/null | cut -f1 | paste -sd ',' - 2>/dev/null || true)
+fi
+if [ -d "$GP" ]; then
+  STATUS_TMP="$GP/install-status.tmp.$$"
+  {
+    printf 'NEED_REBOOT=%s\n' "$NEED_REBOOT"
+    printf 'BOOT_TIME=%s\n' "$BOOT_TIME"
+    printf 'CREATED_QUEUES=%s\n' "$CREATED_QUEUES"
+    printf 'UNMATCHED_USB=%s\n' "$UNMATCHED_USB"
+    printf 'LEGACY_QUEUES=%s\n' "$LEGACY_QUEUES"
+  } > "$STATUS_TMP" 2>/dev/null && chmod 644 "$STATUS_TMP" 2>/dev/null && chown root:wheel "$STATUS_TMP" 2>/dev/null && mv -f "$STATUS_TMP" "$GP/install-status" 2>/dev/null || rm -f "$STATUS_TMP" 2>/dev/null
+fi
+[ -n "${STATUS_DIR:-}" ] && rm -rf "$STATUS_DIR"
+
+# Launch the companion app to the Setup tab only during interactive GUI installs (never over SSH/MDM).
+if [ -z "${COMMAND_LINE_INSTALL:-}" ]; then
+  CONSOLE_USER=$(stat -f '%Su' /dev/console 2>/dev/null || true)
+  case "$CONSOLE_USER" in
+    ""|root|loginwindow|_windowserver) ;;
+    *)
+      APP="/Applications/Mac Printer Drivers AirPrint.app"
+      CONSOLE_UID=$(id -u "$CONSOLE_USER" 2>/dev/null || true)
+      if [ -d "$APP" ] && [ -n "$CONSOLE_UID" ]; then
+        launchctl asuser "$CONSOLE_UID" open -g "$APP" --args --setup >/dev/null 2>&1 || true
+      fi ;;
+  esac
+fi
 exit 0
