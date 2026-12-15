@@ -122,7 +122,7 @@ button.toggle.on{background:var(--btn-bg)}button.toggle.on::after{transform:tran
 table{border-collapse:collapse;width:100%;font-size:.93rem}td,th{text-align:left;padding:11px 14px;border-bottom:1px solid var(--line);vertical-align:top}
 th{font-size:.8rem;color:var(--muted);text-transform:uppercase;letter-spacing:.03em;background:var(--elevated)}
 tbody tr:first-child{background:var(--ok-soft);font-weight:600}tbody tr:last-child td{border-bottom:0}
-.langs{position:relative;font-size:.9rem;color:var(--muted)}.langs summary{list-style:none;cursor:pointer}.langs summary::after{content:" ▾"}.langs summary::-webkit-details-marker{display:none}
+.langs{position:relative;font-size:.9rem;color:var(--muted)}.langs summary{list-style:none;cursor:pointer}.langs summary::-webkit-details-marker{display:none}
 .langs div{position:absolute;right:0;z-index:60;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:6px 12px;display:grid;gap:4px;min-width:120px;box-shadow:var(--shadow)}
 .models{columns:3 220px;list-style:none;padding:0;margin:0}.models li{padding:3px 0;break-inside:avoid}
 main details:not(.langs){border-bottom:1px solid var(--line);padding:13px 0}main details:not(.langs) summary{cursor:pointer;font-weight:600}main details:not(.langs) p{margin:.6em 0 .2em;color:var(--muted)}
@@ -210,5 +210,7 @@ d.querySelectorAll('button.copy').forEach(function(b){b.onclick=async function()
 var trk=d.getElementById('reviews-track');
 if(trk){var prev=d.getElementById('rev-prev'),next=d.getElementById('rev-next');if(prev)prev.onclick=function(){trk.scrollBy({left:-350,behavior:'smooth'})};if(next)next.onclick=function(){trk.scrollBy({left:350,behavior:'smooth'})}}
 d.querySelectorAll('.js-ba').forEach(function(btn){btn.addEventListener('click',function(){d.querySelectorAll('.js-ba').forEach(function(b){b.classList.remove('active')});btn.classList.add('active');var after=btn.dataset.mode==='after',w=btn.closest('.mac-win');if(!w)return;w.querySelector('.js-ba-name').textContent=after?'Canon MP250 series - macprinterdrivers.com':'Canon MP250 series';w.querySelector('.js-ba-sub').textContent=after?w.dataset.subGood:w.dataset.subBad;var bn=w.querySelector('.js-ba-banner');bn.className='status-banner js-ba-banner '+(after?'good':'bad');bn.textContent=(after?'✓ ':'✕ ')+(after?w.dataset.msgGood:w.dataset.msgBad);w.querySelector('.js-ba-foot').textContent=after?w.dataset.footGood:w.dataset.footBad})});
+var lang=d.querySelector('.langs');
+if(lang){var lsum=lang.querySelector('summary');lang.addEventListener('keydown',function(e){if(e.key==='Escape'&&lang.open){e.preventDefault();lang.open=false;if(lsum)lsum.focus()}});d.addEventListener('click',function(e){if(lang.open&&!lang.contains(e.target))lang.open=false});lang.addEventListener('focusout',function(e){if(lang.open&&!lang.contains(e.relatedTarget))lang.open=false})}
 })();</script>
 </body></html>
