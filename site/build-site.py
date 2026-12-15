@@ -397,11 +397,17 @@ def model_page(m, b, siblings, is_indexed=False):
     extra_notes = tier1_extra_notes(m, b, mid, path, BASE) if is_indexed else ""
     sib = " · ".join(f'<a href="{BASE}/{model_path(s)}/">{html.escape(s["name"])}</a>' for s in siblings)
     title = fit(f"{name} Driver for Mac (macOS 27, Apple Silicon) – Free",
-                f"{name} Driver for Mac (macOS 27) – Free",
-                f"{name} Mac Driver (macOS 27) – Free",
-                f"{name} Driver for Mac (macOS 27)", f"{name} Mac Driver")
-    desc = (f"Free native Apple Silicon driver for the {name} on macOS 27, Tahoe & Sequoia. "
-            f"No Rosetta required—auto USB setup and quick Wi-Fi.")
+                f"{name} Driver for Mac (macOS 27, Apple Silicon)",
+                f"{name} Mac Driver (macOS 27, Apple Silicon)",
+                f"{name} Driver (macOS 27, Apple Silicon)",
+                f"{name} Driver for Mac (Apple Silicon)",
+                f"{name} Mac Driver (Apple Silicon)",
+                f"{name} Driver (Apple Silicon)",
+                f"{name} Mac Driver")
+    desc = fit(f"Free native Apple Silicon driver for the {name} on macOS 27. Fixes “The printer software is not compatible with this device” without Rosetta.",
+               f"Free native Apple Silicon driver for {name} on macOS 27. Fixes “The printer software is not compatible with this device” without Rosetta.",
+               f"Free Apple Silicon driver for {name} on macOS 27. Fixes “The printer software is not compatible with this device” without Rosetta.",
+               limit=DESC_LIMIT)
     qa = [
         (f"Does the {name} work on macOS 27 Golden Gate, macOS 26 Tahoe and Apple Silicon?",
          f"Yes. This free package adds a native arm64 {driver_name(mid)} driver for the {name}. It runs on every Apple Silicon Mac with macOS 12 or later, including macOS 27 Golden Gate, without Rosetta."),

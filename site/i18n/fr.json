@@ -27,7 +27,7 @@
  "promo_body": "Ajoute AirPrint à votre imprimante, même en USB. Gratuit, sans rien installer sur votre iPhone.",
  "promo_link": "Voir comment ça marche →",
  "home_title": "« Logiciel d’imprimante non compatible » sur Mac : solution",
- "home_desc": "Corrigez « logiciel d’imprimante non compatible » sous macOS 27 avec un pilote natif gratuit pour {n} imprimantes Canon, Epson, HP, Brother et Samsung.",
+ "home_desc": "Corrige « Le logiciel de l’imprimante n’est pas compatible avec cet appareil » sous macOS 27 : pilote gratuit ({n} imprimantes Canon, Epson, HP, Brother).",
  "home_keywords": "pilote imprimante mac, pilote imprimante macos, pilote imprimante macos 27, pilote imprimante macos tahoe, imprimante ne fonctionne plus après mise à jour mac, logiciel de l’imprimante n’est pas compatible avec cet appareil, pilote canon mp250 mac, pilote imprimante apple silicon, pilote imprimante m1, pilote imprimante rosetta, gutenprint mac",
  "home_h1": "Votre imprimante ne fonctionne plus sur Mac après la mise à jour de macOS ?",
  "home_lead": "Votre imprimante n’est pas en panne, et vous n’avez pas besoin d’en acheter une autre. Un pilote gratuit remet en marche {n} imprimantes Canon, Epson, HP, Brother et Samsung.",
@@ -185,9 +185,9 @@
    "Testé sous macOS 27 sur Apple Silicon. Il devrait fonctionner à partir de macOS 12 sur les Mac Apple Silicon."
   ]
  ],
- "brand_title": "Pilote d’imprimante {b} pour Mac (macOS 27) – Gratuit",
- "brand_title_short": "Pilote d’imprimante {b} pour Mac (macOS 27)",
- "brand_desc": "Pilote Apple Silicon natif gratuit pour {n} imprimantes {b} sous macOS 27, Tahoe et Sequoia. Corrige l’erreur d’incompatibilité sans Rosetta.",
+ "brand_title": "Pilote {b} pour Mac (macOS 27, Apple Silicon) – Gratuit",
+ "brand_title_short": "Pilote {b} pour Mac (macOS 27, Apple Silicon)",
+ "brand_desc": "Pilote Apple Silicon gratuit ({n} imprimantes {b}, macOS 27). Corrige «\u00a0Le logiciel de l’imprimante n’est pas compatible avec cet appareil\u00a0» sans Rosetta.",
  "brand_keywords": "pilote imprimante {b} mac, pilote {b} macos 27, pilote {b} mac tahoe, pilote {b} macos 26, {b} apple silicon, logiciel de l’imprimante n’est pas compatible avec cet appareil",
  "brand_h1": "Pilote d’imprimante {b} pour Mac (Apple Silicon, macOS 27)",
  "brand_lead": "{n} imprimantes {b} refonctionnent sur les Mac Apple Silicon avec {macos}. Un seul installateur gratuit pour toutes, sans Rosetta.",

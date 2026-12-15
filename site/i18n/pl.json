@@ -27,7 +27,7 @@
  "promo_body": "Dodaje AirPrint do twojej drukarki, także przez USB. Za darmo, na iPhonie nic nie instalujesz.",
  "promo_link": "Zobacz, jak to działa →",
  "home_title": "Drukarka nie działa po aktualizacji macOS? Darmowa poprawka",
- "home_desc": "Napraw błąd „oprogramowanie drukarki niezgodne” w macOS 27 darmowym natywnym sterownikiem do {n} drukarek Canon, Epson, HP, Brother i Samsung.",
+ "home_desc": "Napraw „Oprogramowanie drukarki nie jest zgodne z tym urządzeniem” w macOS 27 darmowym sterownikiem do {n} drukarek Canon, Epson, HP, Brother i Samsung.",
  "home_keywords": "sterowniki drukarek mac, sterownik drukarki macos, sterownik drukarki macos 27, sterownik drukarki macos tahoe, drukarka nie działa po aktualizacji maca, oprogramowanie drukarki nie jest zgodne z tym urządzeniem, canon mp250 sterownik mac, sterownik drukarki apple silicon, sterownik drukarki m1, rosetta sterownik drukarki, gutenprint mac arm64",
  "home_h1": "Drukarka nie działa na Macu po aktualizacji macOS?",
  "home_lead": "Twoja drukarka nie jest zepsuta i nie musisz kupować nowej. Darmowy sterownik przywraca działanie {n} drukarek Canon, Epson, HP, Brother i Samsung.",
@@ -185,9 +185,9 @@
    "Przetestowane na macOS 27 na Apple Silicon. Powinno działać na macOS 12 i nowszych na komputerach Mac z Apple Silicon."
   ]
  ],
- "brand_title": "Sterownik drukarki {b} dla Maca (macOS 27) – Za darmo",
- "brand_title_short": "Sterownik drukarki {b} dla Maca (macOS 27)",
- "brand_desc": "Darmowy natywny sterownik Apple Silicon do {n} drukarek {b} w macOS 27, Tahoe i Sequoia. Naprawia błąd niezgodności oprogramowania bez Rosetta.",
+ "brand_title": "Sterownik {b} dla Maca (macOS 27, Apple Silicon) – Za darmo",
+ "brand_title_short": "Sterownik {b} dla Maca (macOS 27, Apple Silicon)",
+ "brand_desc": "Darmowy sterownik Apple Silicon do {n} drukarek {b} w macOS 27. Naprawia „Oprogramowanie drukarki nie jest zgodne z tym urządzeniem” bez Rosetta.",
  "brand_keywords": "sterownik drukarki {b} mac, sterownik {b} macos 27, sterownik {b} mac tahoe, sterownik {b} macos 26, {b} apple silicon, oprogramowanie drukarki nie jest zgodne z tym urządzeniem",
  "brand_h1": "Sterownik drukarki {b} dla Maca (Apple Silicon, macOS 27)",
  "brand_lead": "{n} drukarek {b} znowu działa na komputerach Mac z Apple Silicon i systemem {macos}. Jeden darmowy instalator dla wszystkich, bez Rosetta.",

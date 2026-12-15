@@ -27,7 +27,7 @@
  "promo_body": "Añade AirPrint a tu impresora, incluso por USB. Gratis y sin instalar nada en el iPhone.",
  "promo_link": "Mira cómo funciona →",
  "home_title": "“Software de impresora no compatible” en Mac: solución",
- "home_desc": "Soluciona “software de la impresora no compatible” en macOS 27 con un driver nativo gratis para {n} impresoras Canon, Epson, HP, Brother y Samsung.",
+ "home_desc": "Soluciona “El software de la impresora no es compatible con este dispositivo” en macOS 27: driver gratis para {n} impresoras Canon, Epson, HP y Brother.",
  "home_keywords": "drivers de impresora para mac, driver de impresora macos, driver de impresora macos 27, driver de impresora macos tahoe, la impresora no funciona después de actualizar el mac, el software de la impresora no es compatible con este dispositivo, driver canon mp250 mac, driver de impresora apple silicon, driver de impresora m1, impresora macos 27, driver de impresora rosetta, gutenprint mac arm64",
  "home_h1": "¿Tu impresora no funciona en el Mac después de actualizar macOS?",
  "home_lead": "Tu impresora no está rota y no necesitas comprar otra. Un driver gratis hace que {n} impresoras Canon, Epson, HP, Brother y Samsung vuelvan a funcionar.",
@@ -185,9 +185,9 @@
    "Probado en macOS 27 con Apple Silicon. Debería funcionar en macOS 12 y posteriores en Mac con Apple Silicon."
   ]
  ],
- "brand_title": "Driver de impresora {b} para Mac (macOS 27) – Gratis",
- "brand_title_short": "Driver de impresora {b} para Mac (macOS 27)",
- "brand_desc": "Driver nativo gratis de Apple Silicon para {n} impresoras {b} en macOS 27, Tahoe y Sequoia. Soluciona el error de incompatibilidad sin Rosetta.",
+ "brand_title": "Driver {b} para Mac (macOS 27, Apple Silicon) – Gratis",
+ "brand_title_short": "Driver {b} para Mac (macOS 27, Apple Silicon)",
+ "brand_desc": "Driver Apple Silicon gratis para {n} impresoras {b} en macOS 27. Soluciona “El software de la impresora no es compatible con este dispositivo” sin Rosetta.",
  "brand_keywords": "driver impresora {b} mac, driver {b} macos 27, driver {b} mac tahoe, driver {b} macos 26, {b} apple silicon, el software de la impresora no es compatible con este dispositivo",
  "brand_h1": "Driver de impresora {b} para Mac (Apple Silicon, macOS 27)",
  "brand_lead": "{n} impresoras {b} vuelven a funcionar en Mac con Apple Silicon y {macos}. Un solo instalador gratis para todas, sin Rosetta.",

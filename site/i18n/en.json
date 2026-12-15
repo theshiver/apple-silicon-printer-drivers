@@ -185,9 +185,9 @@
    "Tested on macOS 27 Golden Gate on Apple Silicon, and works on macOS 12 or later (including macOS 26 Tahoe and macOS 15 Sequoia). Because every driver is compiled natively for arm64 with no Rosetta dependency, it is built to keep working when Apple ends general Rosetta 2 support in macOS 28."
   ]
  ],
- "brand_title": "{b} Printer Driver for Mac (macOS 27) – Free",
- "brand_title_short": "{b} Printer Driver for Mac (macOS 27)",
- "brand_desc": "Free native Apple Silicon driver for {n} {b} printers on macOS 27, Tahoe & Sequoia. Fixes “printer software is not compatible” with no Rosetta.",
+ "brand_title": "{b} Printer Driver for Mac (macOS 27, Apple Silicon)",
+ "brand_title_short": "{b} Mac Driver (macOS 27, Apple Silicon)",
+ "brand_desc": "Free native Apple Silicon driver for {n} {b} printers on macOS 27. Fixes “The printer software is not compatible with this device” without Rosetta.",
  "brand_keywords": "{b} printer driver mac, {b} driver macos 27, {b} driver mac tahoe, {b} driver macos 26, {b} apple silicon, printer software not compatible with this device",
  "brand_h1": "{b} printer driver for Mac (Apple Silicon, macOS 27)",
  "brand_lead": "{n} {b} printers work again on Apple Silicon Macs with {macos}. One free installer for all of them, no Rosetta.",
@@ -225,7 +225,7 @@
  "brands_h1": "Supported brands",
  "brands_lead": "{n} models. Click a brand for the full model list.",
  "help_title": "Mac Printer Still Not Working? Troubleshooting & Fixes",
- "help_desc": "Printer still “not compatible”, missing, on Wi-Fi, or printing blank pages on macOS 27, Tahoe, or Sequoia? Step-by-step troubleshooting fixes.",
+ "help_desc": "Printer still “not compatible”, missing from the list, on Wi-Fi, or printing blank pages after installing on macOS 27, Tahoe or Sequoia? Step-by-step fixes.",
  "help_keywords": "printer software is not compatible with this device after install, printer not showing up mac, software for this printer isn't available from apple, no airprint printers found, mac printer wifi driver, macos 27 golden gate printer troubleshooting, filter failed mac",
  "help_h1": "Printer still not working after installing?",
  "help_lead": "Fixes for the problems people hit after installing the driver package, in the order they usually happen.",

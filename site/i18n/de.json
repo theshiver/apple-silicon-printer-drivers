@@ -27,7 +27,7 @@
  "promo_body": "Fügt deinem Drucker AirPrint hinzu, auch über USB. Kostenlos, ohne etwas auf dem iPhone zu installieren.",
  "promo_link": "So funktioniert es →",
  "home_title": "„Druckersoftware nicht kompatibel“ am Mac beheben",
- "home_desc": "Behebe „Druckersoftware nicht kompatibel“ unter macOS 27: kostenloser Apple-Silicon-Treiber für {n} Canon-, Epson-, HP-, Brother- & Samsung-Drucker.",
+ "home_desc": "Behebe „Die Druckersoftware ist nicht mit diesem Gerät kompatibel“ auf macOS 27: gratis Treiber für {n} Canon-, Epson-, HP-, Brother- & Samsung-Drucker.",
  "home_keywords": "Mac Druckertreiber, macOS Druckertreiber, macOS 27 Druckertreiber, macOS Tahoe Druckertreiber, Drucker funktioniert nicht nach Mac Update, Druckersoftware ist nicht mit diesem Gerät kompatibel, Canon MP250 Treiber Mac, Apple Silicon Druckertreiber, M1 Druckertreiber, Rosetta Druckertreiber, Gutenprint Mac",
  "home_h1": "Drucker funktioniert nach dem macOS-Update nicht mehr?",
  "home_lead": "Dein Drucker ist nicht kaputt, und du brauchst keinen neuen. Ein kostenloser Treiber bringt {n} Canon-, Epson-, HP-, Brother- und Samsung-Drucker wieder zum Laufen.",
@@ -185,9 +185,9 @@
    "Getestet unter macOS 27 auf Apple Silicon. Auf Apple-Silicon-Macs sollte er ab macOS 12 funktionieren."
   ]
  ],
- "brand_title": "{b} Druckertreiber für Mac (macOS 27) – Kostenlos",
- "brand_title_short": "{b} Druckertreiber für Mac (macOS 27)",
- "brand_desc": "Kostenloser nativer Apple-Silicon-Treiber für {n} {b}-Drucker unter macOS 27, Tahoe & Sequoia. Behebt „Druckersoftware nicht kompatibel“ ohne Rosetta.",
+ "brand_title": "{b} Druckertreiber Mac (macOS 27, Apple Silicon) – Kostenlos",
+ "brand_title_short": "{b} Druckertreiber Mac (macOS 27, Apple Silicon)",
+ "brand_desc": "Kostenloser Apple-Silicon-Treiber für {n} {b}-Drucker unter macOS 27. Behebt „Die Druckersoftware ist nicht mit diesem Gerät kompatibel“ ohne Rosetta.",
  "brand_keywords": "{b} Druckertreiber Mac, {b} Treiber macOS 27, {b} Treiber Mac Tahoe, {b} Treiber macOS 26, {b} Apple Silicon, Druckersoftware ist nicht mit diesem Gerät kompatibel",
  "brand_h1": "{b} Druckertreiber für Mac (Apple Silicon, macOS 27)",
  "brand_lead": "{n} {b}-Drucker laufen wieder auf Apple-Silicon-Macs mit {macos}. Ein kostenloses Installationsprogramm für alle, ohne Rosetta.",
