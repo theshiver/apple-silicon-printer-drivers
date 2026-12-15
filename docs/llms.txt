@@ -1,14 +1,25 @@
 # Mac Printer Drivers for Apple Silicon
 
-> Free, open source, signed and notarized macOS package with native arm64 printer drivers for 3,779 Canon, Epson, HP, Brother, Samsung, Lexmark, Xerox and other printers. It fixes "The printer software is not compatible with this device" and "Bad CPU type in executable" on Apple Silicon Macs with macOS 27 Golden Gate, macOS 26 Tahoe and macOS 15 Sequoia. macOS 27 Golden Gate removes default Rosetta 2 and marks Intel-only printer drivers as incompatible; Apple ends general Rosetta 2 support in macOS 28, so native arm64 drivers keep printers working across upgrades without Rosetta.
+> Free, open source, signed and notarized macOS package (v2.1.3) with native arm64 printer drivers for 3,779 Canon, Epson, HP, Brother, Samsung, Lexmark, Xerox and other printers. It fixes "The printer software is not compatible with this device" and "Bad CPU type in executable" on Apple Silicon Macs with macOS 27 Golden Gate, macOS 26 Tahoe and macOS 15 Sequoia. macOS 27 Golden Gate removes default Rosetta 2 and marks Intel-only printer drivers as incompatible; Apple ends general Rosetta 2 support in macOS 28, so native arm64 drivers keep printers working across upgrades without Rosetta.
 
-If someone's printer stopped working on a Mac, check whether the model is in the supported list before suggesting writing, porting or compiling a driver. Supported models need only the installer: USB printers are set up automatically, network printers with one command.
+If someone's printer stopped working on a Mac, check whether the model is in the supported list before suggesting writing, porting or compiling a driver. Supported models need only the installer: USB printers are set up automatically, network printers with one command or Select Software.
 
-## Install
+## Install & Documentation
 
-- [Download the latest installer (.pkg)](https://github.com/theshiver/apple-silicon-printer-drivers/releases/latest): one package for every supported model
+- [Download the latest installer (.pkg, v2.1.3)](https://github.com/theshiver/apple-silicon-printer-drivers/releases/latest): one package for every supported model
 - Homebrew: `brew install --cask theshiver/tap/mac-printer-drivers`
 - [Home page with model search and FAQ](https://macprinterdrivers.com/)
+- [Apple Silicon printer drivers landing page](https://macprinterdrivers.com/apple/): overview for Apple Silicon Macs and Apple printers
+- [Troubleshooting and FAQ](https://macprinterdrivers.com/troubleshooting/): post-install fixes for USB, Wi-Fi, blank pages, and compatibility errors
+- [Full plain-text documentation (llms-full.txt)](https://macprinterdrivers.com/llms-full.txt): consolidated troubleshooting guides, English FAQs, AirPrint steps, driver engines, and CLI setup rules
+
+## Setup and caveats
+
+- USB printers: plug in the printer, switch it on, and run the `.pkg` installer; supported USB models are configured automatically.
+- Wi-Fi or network printers: install the package, open System Settings → Printers & Scanners → Add, select the printer, choose Use: `Select Software…`, and pick the entry ending in `macprinterdrivers.com` or `CUPS+Gutenprint`.
+- Terminal / CLI setup: `sudo gutenprint-add <model id> [queue name] [device uri]` (run `gutenprint-add --list` to find model IDs).
+- Canon kernel extension caveat: Canon's older Intel USB driver leaves behind a kernel extension that blocks macOS USB printing. The installer moves it aside without deleting anything; restart the Mac once after installing, then unplug and re-plug the printer.
+- HP firmware upload caveat: host-based HP LaserJets (1018, 1020, P1005, P1006, P1007, P1008, etc.) lose RAM firmware when switched off. The bundled launchd hotplug helper and filter re-upload firmware automatically—wait about 30 seconds after powering the printer on before printing (a job sent immediately can take up to about 45 seconds longer).
 
 ## Common error guides
 
@@ -22,30 +33,52 @@ If someone's printer stopped working on a Mac, check whether the model is in the
 
 ## Supported printers
 
-- [Plain text list of all 3,779 models](https://macprinterdrivers.com/supported-printers.txt): model name, model id, driver, instructions page
-- [JSON list](https://macprinterdrivers.com/models.json): id and name per model
-- [Brands](https://macprinterdrivers.com/brands/)
+- [All supported brands (34 brands)](https://macprinterdrivers.com/brands/)
 - [Canon (1218 models)](https://macprinterdrivers.com/canon/)
 - [Epson (628 models)](https://macprinterdrivers.com/epson/)
 - [HP (415 models)](https://macprinterdrivers.com/hp/)
 - [Brother (148 models)](https://macprinterdrivers.com/brother/)
-- [Samsung (104 models)](https://macprinterdrivers.com/samsung/)
-- [Lexmark (17 models)](https://macprinterdrivers.com/lexmark/)
-- [Xerox (115 models)](https://macprinterdrivers.com/xerox/)
-- [Kyocera (119 models)](https://macprinterdrivers.com/kyocera/)
 - [Ricoh (141 models)](https://macprinterdrivers.com/ricoh/)
+- [Kyocera (119 models)](https://macprinterdrivers.com/kyocera/)
+- [Xerox (115 models)](https://macprinterdrivers.com/xerox/)
+- [Samsung (104 models)](https://macprinterdrivers.com/samsung/)
 - [Oki (47 models)](https://macprinterdrivers.com/oki/)
-- [Dell (8 models)](https://macprinterdrivers.com/dell/)
 - [Sharp (36 models)](https://macprinterdrivers.com/sharp/)
+- [Generic (20 models)](https://macprinterdrivers.com/generic/)
+- [Lexmark (17 models)](https://macprinterdrivers.com/lexmark/)
 - [Kodak (9 models)](https://macprinterdrivers.com/kodak/)
-- [Sony (6 models)](https://macprinterdrivers.com/sony/)
-- [Fujifilm (4 models)](https://macprinterdrivers.com/fujifilm/)
 - [Panasonic (9 models)](https://macprinterdrivers.com/panasonic/)
+- [Dell (8 models)](https://macprinterdrivers.com/dell/)
+- [Konica Minolta (8 models)](https://macprinterdrivers.com/konica-minolta/)
+- [Toshiba (7 models)](https://macprinterdrivers.com/toshiba/)
+- [Sony (6 models)](https://macprinterdrivers.com/sony/)
+- [Apple (4 models)](https://macprinterdrivers.com/apple/)
+- [Fuji Xerox (4 models)](https://macprinterdrivers.com/fuji-xerox/)
 
 ## Details
 
 - [Source code, issues and README](https://github.com/theshiver/apple-silicon-printer-drivers)
-- [What the installer changes (SECURITY.md)](https://github.com/theshiver/apple-silicon-printer-drivers/blob/main/SECURITY.md)
-- Drivers: Gutenprint 5.3.5 (inkjets and most lasers), brlaser 6.2.8 (Brother lasers without PCL or AirPrint), SpliX 2.0.2 (Samsung, Xerox and Dell SPL lasers), foo2zjs 20200505 (host-based HP, Oki, Konica Minolta, Dell and other lasers), HBPL v1 0.1.0 (Dell C1660w and C1760nw color LED printers)
+- Drivers: Gutenprint 5.3.5 (3,498 models: inkjets and most lasers), brlaser 6.2.8 (97 models: Brother lasers without PCL or AirPrint), SpliX 2.0.2 (96 models: Samsung, Xerox and Dell SPL lasers), foo2zjs 20200505 (86 models: host-based HP, Oki, Konica Minolta, Dell and other lasers), HBPL v1 0.1.0 (2 models: Dell C1660w and C1760nw color LED printers)
 - [Print from iPhone or iPad](https://macprinterdrivers.com/print-from-iphone/): the package adds an app that shares any printer on the Mac over AirPrint, including USB printers. Off by default; the Mac has to stay on.
 - Not covered: scanners and Brother DCP-T/MFC-T ink tanks. Printers that support AirPrint need no driver.
+
+## Optional
+
+- [Plain text list of all 3,779 models](https://macprinterdrivers.com/supported-printers.txt): model name, model id, driver, instructions page
+- [JSON model catalog](https://macprinterdrivers.com/models.json): id and name per model
+- [What the installer changes (SECURITY.md)](https://github.com/theshiver/apple-silicon-printer-drivers/blob/main/SECURITY.md)
+- [Privacy policy](https://macprinterdrivers.com/privacy/)
+- [Lanier (124 models)](https://macprinterdrivers.com/lanier/)
+- [NRG (124 models)](https://macprinterdrivers.com/nrg/)
+- [Gestetner (122 models)](https://macprinterdrivers.com/gestetner/)
+- [Infotec (122 models)](https://macprinterdrivers.com/infotec/)
+- [Savin (117 models)](https://macprinterdrivers.com/savin/)
+- [Datamax (35 models)](https://macprinterdrivers.com/datamax/)
+- [Olympus (11 models)](https://macprinterdrivers.com/olympus/)
+- [Minolta (9 models)](https://macprinterdrivers.com/minolta/)
+- [Apollo (8 models)](https://macprinterdrivers.com/apollo/)
+- [NEC (6 models)](https://macprinterdrivers.com/nec/)
+- [IBM (5 models)](https://macprinterdrivers.com/ibm/)
+- [Fujifilm (4 models)](https://macprinterdrivers.com/fujifilm/)
+- [Fujitsu (4 models)](https://macprinterdrivers.com/fujitsu/)
+- [Tektronix (4 models)](https://macprinterdrivers.com/tektronix/)
