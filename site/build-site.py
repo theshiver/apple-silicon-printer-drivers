@@ -182,7 +182,7 @@ a.btn:hover{filter:brightness(1.08)}a.btn:focus-visible,summary:focus-visible,bu
 .mac-body{padding:18px}
 .printer-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px;border-radius:12px;border:1px solid var(--line);background:var(--bg)}
 .printer-meta{display:flex;align-items:center;gap:12px}.printer-badge{width:40px;height:40px;border-radius:10px;background:var(--elevated);display:grid;place-items:center;color:var(--muted);flex:none}
-.printer-row h4{margin:0;font-size:15px}.printer-row small{color:var(--muted);font-size:12.5px}
+.printer-row .ba-name{margin:0;font-size:15px;font-weight:700}.printer-row small{color:var(--muted);font-size:12.5px}
 .status-banner{margin-top:12px;padding:11px 14px;border-radius:10px;font-size:13.5px;font-weight:600}
 .status-banner.bad{background:var(--bad-soft);color:var(--bad);border:1px solid color-mix(in srgb,var(--bad) 25%,transparent)}
 .status-banner.good{background:var(--ok-soft);color:var(--ok);border:1px solid color-mix(in srgb,var(--ok) 25%,transparent)}
@@ -193,7 +193,7 @@ input[type=search]{width:100%;font-size:1.05rem;padding:13px 15px;border:1.5px s
 #results li span{font-size:.8rem;color:var(--muted);font-weight:600}
 #results li:hover,#results li.sel{border-color:var(--accent);background:var(--accent-soft)}
 .search-result{background:var(--ok-soft);border:1px solid color-mix(in srgb,var(--ok) 35%,transparent);border-radius:12px;padding:14px 16px;margin-top:10px;font-size:.95rem}
-.search-result h3{margin:0 0 6px;color:var(--ok)}
+.search-result h2{font-size:1.05rem;line-height:1.6;letter-spacing:normal;margin:0 0 6px;color:var(--ok)}
 .dl{background:var(--band);border:1px solid var(--line);border-radius:16px;padding:20px 22px;margin:20px 0}.hero .dl{background:none;border:0;padding:0;margin:0}
 .dl .ok{font-size:1.05rem;font-weight:600;margin:0 0 12px;color:var(--ok)}.dl .trust{color:var(--muted);font-size:.9rem;margin:10px 0 12px}
 .rev-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:12px;margin-bottom:18px}
@@ -485,7 +485,7 @@ def mac_window(t):
 <div class="mac-titlebar"><div class="dots"><i></i><i></i><i></i></div><div class="mac-title">{html.escape(t["ba_title"])}</div>
 <div class="seg"><button type="button" class="active js-ba" data-mode="before">{html.escape(t["ba_before"])}</button><button type="button" class="js-ba" data-mode="after">{html.escape(t["ba_after"])}</button></div></div>
 <div class="mac-body">
-<div class="printer-row"><div class="printer-meta"><div class="printer-badge">{PRINTER_SVG}</div><div><h4 class="js-ba-name">Canon MP250 series</h4><small class="js-ba-sub">{html.escape(t["ba_sub_bad"])}</small></div></div><span class="mpill">USB</span></div>
+<div class="printer-row"><div class="printer-meta"><div class="printer-badge">{PRINTER_SVG}</div><div><p class="ba-name js-ba-name">Canon MP250 series</p><small class="js-ba-sub">{html.escape(t["ba_sub_bad"])}</small></div></div><span class="mpill">USB</span></div>
 <div class="status-banner bad js-ba-banner">✕ {html.escape(t["mock_bad"])}</div>
 <div class="mac-foot"><span class="js-ba-foot">{html.escape(t["ba_foot_bad"])}</span><span>{html.escape(t["ba_hint"])}</span></div>
 </div></div>"""
@@ -552,7 +552,7 @@ async function search(){{await load();const terms=norm(q.value).split(' ').filte
  if(!hits.length){{res.innerHTML='<li style="cursor:default">'+{json.dumps(html.escape(t['search_nomatch']))}+'</li>';return}}
  for(const [,m] of hits){{const li=document.createElement('li');li.innerHTML=`<strong>${{m.name}}</strong><span>${{engineOf(m.id)}}</span>`;li.onclick=()=>show(m);res.appendChild(li)}}}}
 function show(m){{res.innerHTML='';q.value=m.name; ans.classList.remove('hidden');window.track&&track('printer_select',{{printer_model:m.name}});
- ans.innerHTML=`<h3>✅ {fill(t['search_ok'], name='${m.name}')} · Native arm64 ${{engineOf(m.id)}}</h3>
+ ans.innerHTML=`<h2>✅ {fill(t['search_ok'], name='${m.name}')} · Native arm64 ${{engineOf(m.id)}}</h2>
  <p><a class="btn" href="{PKG_URL}" data-loc="search">⬇ {t['dl_btn']}</a></p>
  <p>{t['search_usb']} <a href="${{BASE}}/${{modelPath(m)}}/">{fill(t['search_more'], name='${m.name}')}</a></p>`;
  history.replaceState(null,'','#'+encodeURIComponent(m.id));ans.scrollIntoView({{behavior:'smooth',block:'center'}})}}
