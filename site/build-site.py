@@ -61,8 +61,11 @@ def fill(text, **kw):
 SEP = {"en": ",", "de": ".", "es": ".", "it": ".", "tr": ".", "fr": "\u00a0", "pl": "\u00a0", "ru": "\u00a0"}
 num = lambda n, l: f"{n:,}".replace(",", SEP[l])
 # Bing flags titles over 70 chars and Google cuts around 60: take the first candidate that fits
-def fit(*titles, limit=65):
+TITLE_LIMIT = 60
+DESC_LIMIT = 160
+def fit(*titles, limit=TITLE_LIMIT):
     return next((t for t in titles if len(t) <= limit), titles[-1])
+INDEXED_META = []
 VERSION = re.search(r"-(\d+(?:\.\d+)+)\.pkg$", PKG).group(1)
 PKG_URL = f"{REPO}/releases/download/v{VERSION}/{PKG}"  # the file itself, not the GitHub release page
 BREW_CMD = "brew install --cask theshiver/tap/mac-printer-drivers"
@@ -293,8 +296,10 @@ def trust_box(lang="en"):
     t = T[lang]
     return f'<div class="card"><strong>{t["trust_title"]}</strong><br>{fill(t["trust_body"], repo=REPO)}</div>'
 
-def page(title, desc, canonical, body, jsonld=None, keywords="", robots="", googlebot="", lang="en", alts=None, switch_alts=None, track=None, wide=False):
+def page(title, desc, canonical, body, jsonld=None, robots="", googlebot="", lang="en", alts=None, switch_alts=None, track=None, wide=False):
     """alts: {lang: url} for hreflang; switch_alts: {lang: url} for UI language switcher."""
+    if not robots and not googlebot:
+        INDEXED_META.append((canonical, title, desc))
     t = T[lang]; pre = f"{BASE}/{P(lang)}"
     data = html.escape(json.dumps({"page_type": "other", **(track or {})}), quote=True)
     hreflang = "".join(f'<link rel="alternate" hreflang="{l}" href="{u}">' for l, u in (alts or {}).items())
@@ -318,7 +323,6 @@ def page(title, desc, canonical, body, jsonld=None, keywords="", robots="", goog
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{html.escape(title)}</title>
 <meta name="description" content="{html.escape(desc)}">
-{f'<meta name="keywords" content="{html.escape(keywords)}">' if keywords else ''}
 {f'<meta name="robots" content="{robots}">' if robots else ''}
 {f'<meta name="googlebot" content="{googlebot}">' if googlebot else ''}
 <link rel="canonical" href="{canonical}">{hreflang}
@@ -392,10 +396,12 @@ def model_page(m, b, siblings, is_indexed=False):
         notes.append(f"<p>The {esc} loses its firmware when switched off. The driver sends it again when the printer is switched on or plugged in. Wait about half a minute before printing; a job sent right away can take up to about 45 seconds longer.</p>")
     extra_notes = tier1_extra_notes(m, b, mid, path, BASE) if is_indexed else ""
     sib = " · ".join(f'<a href="{BASE}/{model_path(s)}/">{html.escape(s["name"])}</a>' for s in siblings)
-    title = fit(f"{name} Driver for Mac (macOS 27, Apple Silicon) – Free", f"{name} Driver for Mac (macOS 27, Apple Silicon)",
+    title = fit(f"{name} Driver for Mac (macOS 27, Apple Silicon) – Free",
+                f"{name} Driver for Mac (macOS 27) – Free",
+                f"{name} Mac Driver (macOS 27) – Free",
                 f"{name} Driver for Mac (macOS 27)", f"{name} Mac Driver")
-    desc = (f"Free native driver for the {name} on Apple Silicon Macs. Fixes “The printer software is not compatible "
-            f"with this device” on {MACOS} without Rosetta. USB sets up automatically; Wi-Fi in a few clicks.")
+    desc = (f"Free native Apple Silicon driver for the {name} on macOS 27, Tahoe & Sequoia. "
+            f"No Rosetta required—auto USB setup and quick Wi-Fi.")
     qa = [
         (f"Does the {name} work on macOS 27 Golden Gate, macOS 26 Tahoe and Apple Silicon?",
          f"Yes. This free package adds a native arm64 {driver_name(mid)} driver for the {name}. It runs on every Apple Silicon Mac with macOS 12 or later, including macOS 27 Golden Gate, without Rosetta."),
@@ -441,7 +447,6 @@ def model_page(m, b, siblings, is_indexed=False):
             [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in qa]},
     ]
     return page(title, desc, url, body, ld,
-                keywords=f"{name} driver mac, {name} mac driver, {name} macos 27, {name} macos 27 golden gate, {name} mac tahoe, {name} apple silicon, {name} m1, {b} printer driver mac",
                 googlebot="" if is_indexed else "noindex, follow",
                 track={"page_type": "model", "printer_brand": b, "printer_model": name})
 
@@ -662,7 +667,7 @@ def home_page(l):
     indexed = l in INDEXED_LANGS
     alts = alts_for("", INDEXED_LANGS) if indexed else None
     return page(t["home_title"], desc, pre, body, ld, lang=l, alts=alts, switch_alts=alts_for(""),
-                googlebot="" if indexed else "noindex, follow", track={"page_type": "home"}, keywords=t["home_keywords"], wide=True)
+                googlebot="" if indexed else "noindex, follow", track={"page_type": "home"}, wide=True)
 
 def brand_page(b, l):
     t = T[l]; pre = f"{BASE}/{P(l)}"; ms = sorted(by_brand[b], key=lambda m: m["name"].lower()); n = num(len(ms), l); e = html.escape(b)
@@ -703,7 +708,7 @@ def brand_page(b, l):
           faq_ld(qa), crumbs_ld([(t["crumb_home"], pre), (t["crumb_brands"], f"{pre}brands/"), (b, f"{pre}{slug(b)}/")])]
     return page(title, fill(t["brand_desc"], b=b, n=n, macos=t["macos"]), f"{pre}{slug(b)}/", body, ld, lang=l, alts=alts,
                 switch_alts=switch_alts, googlebot="" if indexed else "noindex, follow",
-                track={"page_type": "brand", "printer_brand": b}, keywords=fill(t["brand_keywords"], b=b))
+                track={"page_type": "brand", "printer_brand": b})
 
 def apple_page(l):
     """/apple/ ranks for "apple silicon printer driver", not for Apple-made printers: a home-style landing page,
@@ -762,7 +767,7 @@ def apple_page(l):
 {search_script(t)}
 """
     return page(t["apple_title"], fill(t["apple_desc"], n=n), f"{pre}apple/", body, lang=l, alts=None, switch_alts=alts_for("apple/"),
-                googlebot="" if l == "en" else "noindex, follow", track={"page_type": "landing"}, keywords=t["home_keywords"], wide=True)
+                googlebot="" if l == "en" else "noindex, follow", track={"page_type": "landing"}, wide=True)
 
 def brands_index(l):
     t = T[l]; pre = f"{BASE}/{P(l)}"; n = num(len(models), l)
@@ -780,7 +785,7 @@ def help_page(l):
             f"{guides}{faq_list(trouble_qa[:-1])}"
             f"<h2>{t['more_trouble_h2']}</h2>{faq_list(extra_faq + [trouble_qa[-1]])}{coffee_card(l)}")
     return page(t["help_title"], t["help_desc"], f"{pre}troubleshooting/", body, [faq_ld(trouble_qa + extra_faq), crumbs_ld([(t["crumb_home"], pre), (t["crumb_help"], f"{pre}troubleshooting/")])],
-                lang=l, alts=None, switch_alts=alts_for("troubleshooting/"), googlebot="" if l == "en" else "noindex, follow", keywords=t["help_keywords"])
+                lang=l, alts=None, switch_alts=alts_for("troubleshooting/"), googlebot="" if l == "en" else "noindex, follow")
 
 def iphone_page(l):
     t = T[l]; pre = f"{BASE}/{P(l)}"
@@ -796,7 +801,7 @@ def iphone_page(l):
     ld = [faq_ld(t["iphone_faq"]), {"@context": "https://schema.org", "@type": "HowTo", "name": t["iphone_how"], "step": [{"@type": "HowToStep", "text": x} for x in t["iphone_steps"]]},
           crumbs_ld([(t["crumb_home"], pre), (t["iphone_crumb"], f"{pre}print-from-iphone/")])]
     return page(t["iphone_title"], t["iphone_desc"], f"{pre}print-from-iphone/", body, ld, lang=l, alts=None, switch_alts=alts_for("print-from-iphone/"),
-                googlebot="" if l == "en" else "noindex, follow", track={"page_type": "iphone"}, keywords=t["iphone_keywords"])
+                googlebot="" if l == "en" else "noindex, follow", track={"page_type": "iphone"})
 
 def privacy_page(l):
     t = T[l]; pre = f"{BASE}/{P(l)}"
@@ -853,7 +858,7 @@ def fix_page(g):
         faq_ld(g["faq"]),
         crumbs_ld([("Home", f"{BASE}/"), ("Troubleshooting", f"{BASE}/troubleshooting/"), (g["h1"], url)]),
     ]
-    return page(fit(g["title"], limit=70), g["desc"], url, body, ld, keywords=g["keywords"], track={"page_type": "fix_guide"})
+    return page(fit(g["title"], limit=TITLE_LIMIT), g["desc"], url, body, ld, track={"page_type": "fix_guide"})
 
 urls = []
 for l in LANGS:
@@ -874,6 +879,28 @@ for g in FIX_GUIDES:
     url = f"{BASE}/fix/{g['slug']}/"
     write_page(DOCS / "fix" / g["slug"], fix_page(g), url)
     urls.append(url)
+
+def validate_indexed_metadata(meta_entries):
+    errors = []
+    seen_titles = {}
+    seen_descs = {}
+    for url, title, desc in meta_entries:
+        if len(title) > TITLE_LIMIT:
+            errors.append(f"  {url}: title exceeds {TITLE_LIMIT} chars ({len(title)} chars): {title!r}")
+        if len(desc) > DESC_LIMIT:
+            errors.append(f"  {url}: description exceeds {DESC_LIMIT} chars ({len(desc)} chars): {desc!r}")
+        if title in seen_titles:
+            errors.append(f"  {url}: duplicate title with {seen_titles[title]}: {title!r}")
+        else:
+            seen_titles[title] = url
+        if desc in seen_descs:
+            errors.append(f"  {url}: duplicate description with {seen_descs[desc]}: {desc!r}")
+        else:
+            seen_descs[desc] = url
+    if errors:
+        raise ValueError("Indexed page metadata validation failed:\n" + "\n".join(errors))
+
+validate_indexed_metadata(INDEXED_META)
 
 # ---- sitemap / robots / 404
 # sitemap.xml is an index: home + brand pages and model pages get separate coverage numbers in Search Console
