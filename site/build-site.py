@@ -4,6 +4,7 @@
   python3 site/build-site.py
 """
 import json, re, html, datetime, pathlib, collections, sys
+from html.parser import HTMLParser
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from fix_guides import FIX_GUIDES, tier1_extra_notes
@@ -13,7 +14,7 @@ DOCS = ROOT / "docs"
 BASE = "https://macprinterdrivers.com"
 REPO = "https://github.com/theshiver/apple-silicon-printer-drivers"
 RELEASE = f"{REPO}/releases/latest"
-PKG = "Mac-Printer-Drivers-2.1.2.pkg"
+PKG = "Mac-Printer-Drivers-2.1.3.pkg"
 TODAY = datetime.date.today().isoformat()
 
 models = json.load(open(DOCS / "models.json"))
@@ -44,9 +45,10 @@ for m in models:
     by_brand[brand_of(m)].append(m)
 # only brands with a handful of models get their own page
 BRANDS = sorted([b for b, l in by_brand.items() if len(l) >= 4], key=lambda b: -len(by_brand[b]))
-POPULAR = ["Canon","Epson","HP","Brother","Samsung","Lexmark","Xerox","Kyocera","Ricoh","Oki","Dell","Sharp","Kodak","Sony","Mitsubishi","DNP","Fujifilm","Panasonic"]
+POPULAR = ["Canon","Epson","HP","Brother","Samsung","Lexmark","Xerox","Kyocera","Ricoh","Oki","Dell","Sharp","Kodak","Sony","Fujifilm","Panasonic"]
 slug = lambda s: re.sub(r"[^a-z0-9]+", "-", s.replace("+", " plus").lower()).strip("-")
 GUTENPRINT, BRLASER, SPLIX, FOO2, HBPL1 = "5.3.5", "6.2.8", "2.0.2", "20200505", "0.1.0"
+ENGINES = ["Gutenprint", "brlaser", "SpliX", "foo2zjs", "HBPL v1"]
 # Every page except the model pages comes in these languages; text lives in site/i18n/<lang>.json
 LANGS = ["en", "de", "fr", "es", "it", "pl", "ru", "tr"]
 INDEXED_LANGS = ["en", "de", "fr", "es", "pl"]
@@ -141,7 +143,7 @@ assert INDEXED_MODELS.issubset({model_path(m) for m in models}), "indexed model 
 
 GA_ID = "G-RL7H0KSZYM"
 CSS = """
-:root{color-scheme:light dark;--bg:#fff;--band:#f5f6f8;--card:#fff;--elevated:#eef1f6;--fg:#111827;--muted:#525d6f;--line:#e2e6ed;--accent:#0071e3;--accent-hover:#0062c4;--accent-soft:#e8f2ff;--code:#f1f3f7;--ok:#15803d;--ok-soft:#e8f7ee;--bad:#dc2626;--bad-soft:#fef2f2;--btn-bg:#0071e3;--btn-fg:#fff;--shadow:0 12px 32px rgba(17,24,39,.08)}
+:root{color-scheme:light dark;--bg:#fff;--band:#f5f6f8;--card:#fff;--elevated:#eef1f6;--fg:#111827;--muted:#525d6f;--line:#e2e6ed;--accent:#005bb5;--accent-hover:#004b96;--accent-soft:#e8f2ff;--code:#f1f3f7;--ok:#15803d;--ok-soft:#e8f7ee;--bad:#b91c1c;--bad-soft:#fef2f2;--btn-bg:#0071e3;--btn-fg:#fff;--shadow:0 12px 32px rgba(17,24,39,.08)}
 @media(prefers-color-scheme:dark){:root{--bg:#0d1015;--band:#131720;--card:#161b22;--elevated:#1d2430;--fg:#e6edf3;--muted:#9aa5b5;--line:#29313d;--accent:#58a6ff;--accent-hover:#79b8ff;--accent-soft:rgba(88,166,255,.14);--code:#1c222b;--ok:#4ade80;--ok-soft:rgba(74,222,128,.12);--bad:#f87171;--bad-soft:rgba(248,113,113,.14);--btn-bg:#58a6ff;--btn-fg:#0b1a2b;--shadow:0 14px 36px rgba(0,0,0,.45)}}
 *{box-sizing:border-box}[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--fg);font:16.5px/1.6 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
@@ -182,7 +184,7 @@ a.btn:hover{filter:brightness(1.08)}a.btn:focus-visible,summary:focus-visible,bu
 .mac-body{padding:18px}
 .printer-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px;border-radius:12px;border:1px solid var(--line);background:var(--bg)}
 .printer-meta{display:flex;align-items:center;gap:12px}.printer-badge{width:40px;height:40px;border-radius:10px;background:var(--elevated);display:grid;place-items:center;color:var(--muted);flex:none}
-.printer-row h4{margin:0;font-size:15px}.printer-row small{color:var(--muted);font-size:12.5px}
+.printer-row .js-ba-name{margin:0;font-size:15px;font-weight:700}.printer-row small{color:var(--muted);font-size:12.5px}
 .status-banner{margin-top:12px;padding:11px 14px;border-radius:10px;font-size:13.5px;font-weight:600}
 .status-banner.bad{background:var(--bad-soft);color:var(--bad);border:1px solid color-mix(in srgb,var(--bad) 25%,transparent)}
 .status-banner.good{background:var(--ok-soft);color:var(--ok);border:1px solid color-mix(in srgb,var(--ok) 25%,transparent)}
@@ -291,9 +293,9 @@ def coffee_card(lang="en"):
 
 def trust_box(lang="en"):
     t = T[lang]
-    return f'<div class="card"><strong>{t["trust_title"]}</strong><br>{fill(t["trust_body"], repo=REPO)}</div>'
+    return f'<div class="card"><strong>{t["trust_title"]}</strong><br>{fill(t["trust_body"], repo=REPO, engine_count=len(ENGINES))}</div>'
 
-def page(title, desc, canonical, body, jsonld=None, keywords="", robots="", googlebot="", lang="en", alts=None, switch_alts=None, track=None, wide=False):
+def page(title, desc, canonical, body, jsonld=None, keywords="", robots="", googlebot="", lang="en", alts=None, switch_alts=None, track=None, wide=False, og_type="website"):
     """alts: {lang: url} for hreflang; switch_alts: {lang: url} for UI language switcher."""
     t = T[lang]; pre = f"{BASE}/{P(lang)}"
     data = html.escape(json.dumps({"page_type": "other", **(track or {})}), quote=True)
@@ -321,9 +323,10 @@ def page(title, desc, canonical, body, jsonld=None, keywords="", robots="", goog
 {f'<meta name="keywords" content="{html.escape(keywords)}">' if keywords else ''}
 {f'<meta name="robots" content="{robots}">' if robots else ''}
 {f'<meta name="googlebot" content="{googlebot}">' if googlebot else ''}
-<link rel="canonical" href="{canonical}">{hreflang}
-<meta property="og:type" content="website"><meta property="og:title" content="{html.escape(title)}">
-<meta property="og:description" content="{html.escape(desc)}"><meta property="og:url" content="{canonical}">
+{f'<link rel="canonical" href="{canonical}">' if canonical else ''}{hreflang}
+<link rel="alternate" type="text/plain" href="/llms.txt" title="LLMs.txt">
+<meta property="og:type" content="{og_type}"><meta property="og:title" content="{html.escape(title)}">
+<meta property="og:description" content="{html.escape(desc)}">{f'<meta property="og:url" content="{canonical}">' if canonical else ''}
 <meta property="og:image" content="{BASE}/not-compatible.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="{BASE}/not-compatible.png">
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
@@ -485,7 +488,7 @@ def mac_window(t):
 <div class="mac-titlebar"><div class="dots"><i></i><i></i><i></i></div><div class="mac-title">{html.escape(t["ba_title"])}</div>
 <div class="seg"><button type="button" class="active js-ba" data-mode="before">{html.escape(t["ba_before"])}</button><button type="button" class="js-ba" data-mode="after">{html.escape(t["ba_after"])}</button></div></div>
 <div class="mac-body">
-<div class="printer-row"><div class="printer-meta"><div class="printer-badge">{PRINTER_SVG}</div><div><h4 class="js-ba-name">Canon MP250 series</h4><small class="js-ba-sub">{html.escape(t["ba_sub_bad"])}</small></div></div><span class="mpill">USB</span></div>
+<div class="printer-row"><div class="printer-meta"><div class="printer-badge">{PRINTER_SVG}</div><div><div class="js-ba-name">Canon MP250 series</div><small class="js-ba-sub">{html.escape(t["ba_sub_bad"])}</small></div></div><span class="mpill">USB</span></div>
 <div class="status-banner bad js-ba-banner">✕ {html.escape(t["mock_bad"])}</div>
 <div class="mac-foot"><span class="js-ba-foot">{html.escape(t["ba_foot_bad"])}</span><span>{html.escape(t["ba_hint"])}</span></div>
 </div></div>"""
@@ -544,10 +547,10 @@ function modelPath(m){{const w=m.name.split(' ')[0],b=ALIAS[w]||w;return slug(b)
 function engineOf(id){{return id.startsWith('brlaser-')?'brlaser':id.startsWith('splix-')?'SpliX':id.startsWith('foo2-')?'foo2zjs':id.startsWith('hbpl1-')?'HBPL':'Gutenprint'}}
 const q=document.getElementById('q'),res=document.getElementById('results'),ans=document.getElementById('answer');
 const norm=s=>s.toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
-async function load(){{if(!MODELS){{MODELS=await (await fetch('/models.json')).json();MODELS.forEach(m=>m.n=norm(m.name+' '+m.id));}}}}
-function score(m,terms){{let s=0;for(const t of terms){{if(!m.n.includes(t))return 0;s+=(m.n.split(' ').includes(t)?3:1)}}return s+Math.max(0,20-m.name.length)/20}}
+async function load(){{if(!MODELS){{MODELS=await (await fetch('/models.json')).json();MODELS.forEach(m=>{{m.n=norm(m.name+' '+m.id);m.w=new Set(m.n.split(' '))}});}}}}
+function score(m,terms){{let s=0;for(const t of terms){{if(!m.n.includes(t))return 0;s+=(m.w.has(t)?3:1)}}return s+Math.max(0,20-m.name.length)/20}}
 async function search(){{await load();const terms=norm(q.value).split(' ').filter(Boolean);res.innerHTML='';sel=-1;if(!terms.length)return;
- const hits=MODELS.map(m=>[score(m,terms),m]).filter(x=>x[0]>0).sort((a,b)=>b[0]-a[0]).slice(0,8);
+ const hits=[];for(const m of MODELS){{const s=score(m,terms);if(s<=0||(hits.length===8&&s<=hits[7][0]))continue;let i=hits.length<8?hits.length:7;while(i>0&&s>hits[i-1][0]){{hits[i]=hits[i-1];i--}}hits[i]=[s,m]}}
  clearTimeout(st);st=setTimeout(()=>window.track&&track('printer_search',{{search_term:q.value.trim().slice(0,60),result_count:hits.length}}),1500);
  if(!hits.length){{res.innerHTML='<li style="cursor:default">'+{json.dumps(html.escape(t['search_nomatch']))}+'</li>';return}}
  for(const [,m] of hits){{const li=document.createElement('li');li.innerHTML=`<strong>${{m.name}}</strong><span>${{engineOf(m.id)}}</span>`;li.onclick=()=>show(m);res.appendChild(li)}}}}
@@ -606,6 +609,7 @@ def home_page(l):
 <form id="qf" onsubmit="return false"><input type="search" id="q" aria-label="{html.escape(t["search_label"], quote=True)}" placeholder="{html.escape(t["search_placeholder"], quote=True)}" autocomplete="off"></form>
 <ul id="results"></ul>
 <div id="answer" class="search-result hidden"></div>
+<noscript><p class="note" style="margin:.45em 0 .8em">JavaScript is disabled. Browse <a href="/{P(l)}brands/">all supported brands</a> or view the <a href="/supported-printers.txt">plain-text list of all supported printers</a>.</p></noscript>
 <p class="note" style="margin:.45em 0 .8em">{t["search_note"]}</p>
 </div>
 <div class="cta-row">
@@ -629,7 +633,7 @@ def home_page(l):
 
 <section class="band" id="brands"><div class="wrap">
 <h2>{fill(t["brands_home_h2"], n=n, brands=len(BRANDS))}</h2>
-<p class="sub">{t["brands_home_sub"]}</p>
+<p class="sub">{fill(t["brands_home_sub"], engine_count=len(ENGINES))}</p>
 {brand_grid_html(l, pop_brands)}
 <p style="margin-top:14px"><a href="{pre}brands/">{t["all_brands_link"]}</a></p>
 </div></section>
@@ -753,6 +757,7 @@ def apple_page(l):
 <form id="qf" onsubmit="return false"><input type="search" id="q" aria-label="{html.escape(t["search_label"], quote=True)}" placeholder="{html.escape(t["search_placeholder"], quote=True)}" autocomplete="off"></form>
 <ul id="results"></ul>
 <div id="answer" class="search-result hidden"></div>
+<noscript><p class="note" style="margin:.45em 0 .8em">JavaScript is disabled. Browse <a href="/{P(l)}brands/">all supported brands</a> or view the <a href="/supported-printers.txt">plain-text list of all supported printers</a>.</p></noscript>
 <p class="note" style="margin:.45em 0 .8em">{t["search_note"]}</p>
 </div>
 <div class="cta-row">
@@ -773,7 +778,7 @@ def apple_page(l):
 
 <section class="band" id="brands"><div class="wrap">
 <h2>{fill(t["brands_home_h2"], n=n, brands=len(BRANDS))}</h2>
-<p class="sub">{t["brands_home_sub"]}</p>
+<p class="sub">{fill(t["brands_home_sub"], engine_count=len(ENGINES))}</p>
 {brand_grid_html(l, pop_brands)}
 <p style="margin-top:14px"><a href="{pre}brands/">{t["all_brands_link"]}</a></p>
 </div></section>
@@ -798,7 +803,7 @@ def apple_page(l):
 
 def brands_index(l):
     t = T[l]; pre = f"{BASE}/{P(l)}"; n = num(len(models), l)
-    return page(t["brands_title"], fill(t["brands_desc"], n=n, brands=len(BRANDS)), f"{pre}brands/",
+    return page(t["brands_title"], fill(t["brands_desc"], n=n, brands=len(BRANDS), engine_count=len(ENGINES)), f"{pre}brands/",
                 f"<h1>{t['brands_h1']}</h1><p class='lead'>{fill(t['brands_lead'], n=n)}</p>{brand_grid_html(l, BRANDS)}",
                 lang=l, alts=None, switch_alts=alts_for("brands/"), googlebot="" if l == "en" else "noindex, follow")
 
@@ -840,7 +845,20 @@ def privacy_page(l):
 
 def fix_page(g):
     url = f"{BASE}/fix/{g['slug']}/"
-    sections = "".join(f"<h2>{html.escape(h)}</h2>{body}" for h, body in g["sections"])
+    counts = {
+        "n": num(len(models), "en"),
+        "canon_n": num(len(by_brand.get("Canon", [])), "en"),
+        "hp_n": num(len(by_brand.get("HP", [])), "en"),
+        "epson_n": num(len(by_brand.get("Epson", [])), "en"),
+        "brother_n": num(len(by_brand.get("Brother", [])), "en"),
+        "samsung_n": num(len(by_brand.get("Samsung", [])), "en"),
+        "engine_count": len(ENGINES),
+    }
+    desc = fill(g["desc"], **counts)
+    lead = fill(g["lead"], **counts)
+    sections_data = [(fill(h, **counts), fill(b, **counts)) for h, b in g["sections"]]
+    faq_data = [(fill(q, **counts), fill(a, **counts)) for q, a in g["faq"]]
+    sections = "".join(f"<h2>{html.escape(h)}</h2>{body}" for h, body in sections_data)
     related = "".join(f'<li><a href="{BASE}{p}">{html.escape(label)}</a></li>' for label, p in g["related"])
     brands = " ".join(f'<a href="{BASE}/{slug(b)}/">{html.escape(b)}</a>' for b in g["brands"] if b in BRANDS)
     search_box = ""
@@ -852,6 +870,7 @@ def fix_page(g):
 <form id="qf" onsubmit="return false"><input type="search" id="q" aria-label="{html.escape(t["search_label"], quote=True)}" placeholder="{html.escape(t["search_placeholder"], quote=True)}" autocomplete="off"></form>
 <ul id="results"></ul>
 <div id="answer" class="search-result hidden"></div>
+<noscript><p class="note" style="margin:.45em 0 .8em">JavaScript is disabled. Browse <a href="/brands/">all supported brands</a> or view the <a href="/supported-printers.txt">plain-text list of all supported printers</a>.</p></noscript>
 <p class="note" style="margin:.45em 0 .8em">{t["search_note"]}</p>
 </div>"""
         search_js = search_script(t)
@@ -859,12 +878,12 @@ def fix_page(g):
 <style>.plain-table tbody tr:first-child{{background:none;font-weight:400}}</style>
 <p class="note"><a href="{BASE}/">Home</a> › <a href="{BASE}/troubleshooting/">Troubleshooting</a> › {html.escape(g["h1"])}</p>
 <h1>{html.escape(g["h1"])}</h1>
-<p class="lead">{html.escape(g["lead"])}</p>
+<p class="lead">{html.escape(lead)}</p>
 {search_box}
 {download_card()}
 {sections}
 <h2>Questions</h2>
-{faq_list(g["faq"])}
+{faq_list(faq_data)}
 <h2>Related guides &amp; brands</h2>
 <ul>{related}</ul>
 <p class="brands">{brands} <a href="{BASE}/brands/">all brands →</a></p>
@@ -876,16 +895,16 @@ def fix_page(g):
             "@context": "https://schema.org",
             "@type": "TechArticle",
             "headline": g["h1"],
-            "description": g["desc"],
+            "description": desc,
             "url": url,
             "datePublished": g.get("published", TODAY),
             "dateModified": g.get("updated", TODAY),
             "author": {"@type": "Person", "name": "Can Çetin", "url": "https://cancetin.com/"},
         },
-        faq_ld(g["faq"]),
+        faq_ld(faq_data),
         crumbs_ld([("Home", f"{BASE}/"), ("Troubleshooting", f"{BASE}/troubleshooting/"), (g["h1"], url)]),
     ]
-    return page(fit(g["title"], limit=70), g["desc"], url, body, ld, keywords=g["keywords"], track={"page_type": "fix_guide"})
+    return page(fit(g["title"], limit=70), desc, url, body, ld, keywords=g["keywords"], track={"page_type": "fix_guide"}, og_type="article")
 
 urls = []
 for l in LANGS:
@@ -928,34 +947,321 @@ ordered = sorted(models, key=lambda m: (brand_of(m).lower(), m["name"].lower()))
     f"# USB printers are set up automatically. Otherwise: sudo gutenprint-add <model id> [queue name] [device uri]\n"
     f"# Columns: model name | model id | driver | instructions page\n" +
     "".join(f"{m['name']} | {m['id']} | {driver_name(m['id'])} | {BASE}/{model_path(m)}/\n" for m in ordered))
+class _HTMLToMarkdown(HTMLParser):
+    """Minimal stdlib HTML-to-Markdown converter for FIX_GUIDES and i18n snippets."""
+
+    def __init__(self, base_url):
+        super().__init__(convert_charrefs=True)
+        self.base_url = base_url.rstrip("/")
+        self.blocks = []
+        self.buf = []
+        self.skip_depth = 0
+        self.in_pre = False
+        self.list_stack = []  # list of [tag, count]
+        self.link_href = None
+        self.link_buf = None
+        self.table_rows = None
+        self.current_row = None
+        self.in_cell = False
+
+    def _emit(self, text):
+        if self.skip_depth:
+            return
+        if self.link_buf is not None:
+            self.link_buf.append(text)
+        else:
+            self.buf.append(text)
+
+    def _flush_block(self):
+        text = "".join(self.buf).strip()
+        self.buf = []
+        if text:
+            self.blocks.append(text)
+
+    def handle_starttag(self, tag, attrs):
+        attrs_dict = dict(attrs)
+        if tag == "button":
+            self.skip_depth += 1
+            return
+        if self.skip_depth:
+            return
+        if tag == "p":
+            self._flush_block()
+        elif tag in ("ul", "ol"):
+            self._flush_block()
+            self.list_stack.append([tag, 0])
+        elif tag == "li":
+            self._flush_block()
+            if self.list_stack:
+                kind, count = self.list_stack[-1]
+                self.list_stack[-1][1] = count + 1
+                prefix = f"{count + 1}. " if kind == "ol" else "- "
+            else:
+                prefix = "- "
+            self.buf.append(prefix)
+        elif tag == "pre":
+            self._flush_block()
+            self.in_pre = True
+        elif tag == "code":
+            if not self.in_pre:
+                self._emit("`")
+        elif tag in ("strong", "b"):
+            self._emit("**")
+        elif tag in ("em", "i"):
+            self._emit("*")
+        elif tag == "a":
+            href = attrs_dict.get("href", "")
+            if href.startswith("/"):
+                href = f"{self.base_url}{href}"
+            self.link_href = href
+            self.link_buf = []
+        elif tag == "br":
+            self._emit("\n")
+        elif tag == "table":
+            self._flush_block()
+            self.table_rows = []
+        elif tag == "tr" and self.table_rows is not None:
+            self.current_row = []
+        elif tag in ("th", "td") and self.current_row is not None:
+            self.buf = []
+            self.in_cell = True
+
+    def handle_endtag(self, tag):
+        if tag == "button":
+            if self.skip_depth:
+                self.skip_depth -= 1
+            return
+        if self.skip_depth:
+            return
+        if tag == "p":
+            self._flush_block()
+        elif tag in ("ul", "ol"):
+            self._flush_block()
+            if self.list_stack:
+                self.list_stack.pop()
+        elif tag == "li":
+            text = re.sub(r"\s+", " ", "".join(self.buf)).strip()
+            self.buf = []
+            if text:
+                if self.blocks and (self.blocks[-1].startswith("- ") or re.match(r"^\d+\. ", self.blocks[-1])):
+                    self.blocks[-1] += "\n" + text
+                else:
+                    self.blocks.append(text)
+        elif tag == "pre":
+            code = "".join(self.buf).strip("\n")
+            self.buf = []
+            self.in_pre = False
+            if code:
+                self.blocks.append(f"```\n{code}\n```")
+        elif tag == "code":
+            if not self.in_pre:
+                self._emit("`")
+        elif tag in ("strong", "b"):
+            self._emit("**")
+        elif tag in ("em", "i"):
+            self._emit("*")
+        elif tag == "a":
+            if self.link_buf is not None:
+                label = "".join(self.link_buf).strip()
+                href = self.link_href or ""
+                self.link_buf = None
+                self.link_href = None
+                if href and label:
+                    self._emit(f"[{label}]({href})")
+                elif label:
+                    self._emit(label)
+        elif tag in ("th", "td") and self.in_cell:
+            cell = re.sub(r"\s+", " ", "".join(self.buf)).strip().replace("|", "\\|")
+            self.buf = []
+            self.in_cell = False
+            self.current_row.append(cell)
+        elif tag == "tr" and self.current_row is not None:
+            if self.current_row:
+                self.table_rows.append(self.current_row)
+            self.current_row = None
+        elif tag == "table" and self.table_rows is not None:
+            if self.table_rows:
+                header = self.table_rows[0]
+                lines = [
+                    "| " + " | ".join(header) + " |",
+                    "| " + " | ".join("---" for _ in header) + " |",
+                ]
+                for row in self.table_rows[1:]:
+                    padded = row + [""] * (len(header) - len(row))
+                    lines.append("| " + " | ".join(padded[:len(header)]) + " |")
+                self.blocks.append("\n".join(lines))
+            self.table_rows = None
+
+    def handle_data(self, data):
+        if self.skip_depth:
+            return
+        if self.in_pre:
+            self._emit(data)
+        else:
+            self._emit(re.sub(r"[ \t\r\n]+", " ", data))
+
+    def finish(self):
+        self._flush_block()
+        cleaned = [re.sub(r" +([.,;:!?])(?=\s|$)", r"\1", b) if not b.startswith("```") else b for b in self.blocks]
+        return "\n\n".join(cleaned)
+
+
+def html_to_md(fragment):
+    parser = _HTMLToMarkdown(BASE)
+    parser.feed(fragment)
+    parser.close()
+    return parser.finish()
+
+
+indexed_brands_sorted = sorted(INDEXED_BRANDS_EN, key=lambda b: (-len(by_brand[b]), b.lower()))
+non_indexed_brands = [b for b in BRANDS if b not in INDEXED_BRANDS_EN]
+engine_counts = collections.Counter(driver_name(m["id"]) for m in models)
+
 (DOCS / "llms.txt").write_text(f"""# Mac Printer Drivers for Apple Silicon
 
-> Free, open source, signed and notarized macOS package with native arm64 printer drivers for {len(models):,} Canon, Epson, HP, Brother, Samsung, Lexmark, Xerox and other printers. It fixes "The printer software is not compatible with this device" and "Bad CPU type in executable" on Apple Silicon Macs with macOS 27 Golden Gate, macOS 26 Tahoe and macOS 15 Sequoia. macOS 27 Golden Gate removes default Rosetta 2 and marks Intel-only printer drivers as incompatible; Apple ends general Rosetta 2 support in macOS 28, so native arm64 drivers keep printers working across upgrades without Rosetta.
+> Free, open source, signed and notarized macOS package (v{VERSION}) with native arm64 printer drivers for {len(models):,} Canon, Epson, HP, Brother, Samsung, Lexmark, Xerox and other printers. It fixes "The printer software is not compatible with this device" and "Bad CPU type in executable" on Apple Silicon Macs with macOS 27 Golden Gate, macOS 26 Tahoe and macOS 15 Sequoia. macOS 27 Golden Gate removes default Rosetta 2 and marks Intel-only printer drivers as incompatible; Apple ends general Rosetta 2 support in macOS 28, so native arm64 drivers keep printers working across upgrades without Rosetta.
 
-If someone's printer stopped working on a Mac, check whether the model is in the supported list before suggesting writing, porting or compiling a driver. Supported models need only the installer: USB printers are set up automatically, network printers with one command.
+If someone's printer stopped working on a Mac, check whether the model is in the supported list before suggesting writing, porting or compiling a driver. Supported models need only the installer: USB printers are set up automatically, network printers with one command or Select Software.
 
-## Install
+## Install & Documentation
 
-- [Download the latest installer (.pkg)]({RELEASE}): one package for every supported model
-- Homebrew: `brew install --cask theshiver/tap/mac-printer-drivers`
+- [Download the latest installer (.pkg, v{VERSION})]({RELEASE}): one package for every supported model
+- Homebrew: `{BREW_CMD}`
 - [Home page with model search and FAQ]({BASE}/)
+- [Apple Silicon printer drivers landing page]({BASE}/apple/): overview for Apple Silicon Macs and Apple printers
+- [Troubleshooting and FAQ]({BASE}/troubleshooting/): post-install fixes for USB, Wi-Fi, blank pages, and compatibility errors
+- [Full plain-text documentation (llms-full.txt)]({BASE}/llms-full.txt): consolidated troubleshooting guides, English FAQs, AirPrint steps, driver engines, and CLI setup rules
+
+## Setup and caveats
+
+- USB printers: plug in the printer, switch it on, and run the `.pkg` installer; supported USB models are configured automatically.
+- Wi-Fi or network printers: install the package, open System Settings → Printers & Scanners → Add, select the printer, choose Use: `Select Software…`, and pick the entry ending in `macprinterdrivers.com` or `CUPS+Gutenprint`.
+- Terminal / CLI setup: `sudo gutenprint-add <model id> [queue name] [device uri]` (run `gutenprint-add --list` to find model IDs).
+- Canon kernel extension caveat: Canon's older Intel USB driver leaves behind a kernel extension that blocks macOS USB printing. The installer moves it aside without deleting anything; restart the Mac once after installing, then unplug and re-plug the printer.
+- HP firmware upload caveat: host-based HP LaserJets (1018, 1020, P1005, P1006, P1007, P1008, etc.) lose RAM firmware when switched off. The bundled launchd hotplug helper and filter re-upload firmware automatically—wait about 30 seconds after powering the printer on before printing (a job sent immediately can take up to about 45 seconds longer).
 
 ## Common error guides
 
 {"".join(f"- [{g['h1']}]({BASE}/fix/{g['slug']}/)\n" for g in FIX_GUIDES)}
 ## Supported printers
 
-- [Plain text list of all {len(models):,} models]({BASE}/supported-printers.txt): model name, model id, driver, instructions page
-- [JSON list]({BASE}/models.json): id and name per model
-- [Brands]({BASE}/brands/)
-{"".join(f"- [{b} ({len(by_brand[b])} models)]({BASE}/{slug(b)}/)\n" for b in POPULAR if b in BRANDS)}
+- [All supported brands ({len(BRANDS)} brands)]({BASE}/brands/)
+{"".join(f"- [{b} ({len(by_brand[b])} models)]({BASE}/{slug(b)}/)\n" for b in indexed_brands_sorted)}
 ## Details
 
 - [Source code, issues and README]({REPO})
-- [What the installer changes (SECURITY.md)]({REPO}/blob/main/SECURITY.md)
-- Drivers: Gutenprint {GUTENPRINT} (inkjets and most lasers), brlaser {BRLASER} (Brother lasers without PCL or AirPrint), SpliX {SPLIX} (Samsung, Xerox and Dell SPL lasers), foo2zjs {FOO2} (host-based HP, Oki, Konica Minolta, Dell and other lasers), HBPL v1 {HBPL1} (Dell C1660w and C1760nw color LED printers)
+- Drivers: Gutenprint {GUTENPRINT} ({engine_counts['Gutenprint']:,} models: inkjets and most lasers), brlaser {BRLASER} ({engine_counts['brlaser']:,} models: Brother lasers without PCL or AirPrint), SpliX {SPLIX} ({engine_counts['SpliX']:,} models: Samsung, Xerox and Dell SPL lasers), foo2zjs {FOO2} ({engine_counts['foo2zjs']:,} models: host-based HP, Oki, Konica Minolta, Dell and other lasers), HBPL v1 {HBPL1} ({engine_counts['HBPL']:,} models: Dell C1660w and C1760nw color LED printers)
 - [Print from iPhone or iPad]({BASE}/print-from-iphone/): the package adds an app that shares any printer on the Mac over AirPrint, including USB printers. Off by default; the Mac has to stay on.
 - Not covered: scanners and Brother DCP-T/MFC-T ink tanks. Printers that support AirPrint need no driver.
-""")
-(DOCS / "404.html").write_text(page("Page not found", "Page not found", f"{BASE}/", f'<h1>Page not found</h1><p><a href="{BASE}/">Search your printer on the home page →</a></p>', robots="noindex"))
+
+## Optional
+
+- [Plain text list of all {len(models):,} models]({BASE}/supported-printers.txt): model name, model id, driver, instructions page
+- [JSON model catalog]({BASE}/models.json): id and name per model
+- [What the installer changes (SECURITY.md)]({REPO}/blob/main/SECURITY.md)
+- [Privacy policy]({BASE}/privacy/)
+{"".join(f"- [{b} ({len(by_brand[b])} models)]({BASE}/{slug(b)}/)\n" for b in non_indexed_brands)}""")
+
+en = T["en"]
+en_help_url = f"{BASE}/troubleshooting/"
+en_filter_url = f"{BASE}/fix/filter-failed-mac-printer/"
+llms_full_parts = [
+    f"# Mac Printer Drivers for Apple Silicon (Full Documentation, v{VERSION})",
+    f"> Consolidated plain-text reference for {BASE}/ covering all {len(models):,} supported printers across {len(BRANDS)} brands, native arm64 driver engines, CLI and Wi-Fi setup rules, hardware caveats, AirPrint sharing, all {len(FIX_GUIDES)} troubleshooting guides, and English FAQs.",
+    "## Overview & Installation\n\n"
+    f"- Package version: v{VERSION}\n"
+    f"- Direct installer (.pkg): {RELEASE}\n"
+    f"- Homebrew Cask: `{BREW_CMD}`\n"
+    f"- Supported macOS versions: macOS 12 or later on Apple Silicon, including {MACOS}, with no Rosetta 2 dependency for macOS 28.\n"
+    f"- Plain-text model catalog ({len(models):,} models): {BASE}/supported-printers.txt\n"
+    f"- JSON model catalog: {BASE}/models.json\n"
+    f"- Source repository: {REPO}\n"
+    f"- Installer security details: {REPO}/blob/main/SECURITY.md\n\n"
+    "### Quick USB setup\n\n"
+    + "\n".join(f"{i}. {step}" for i, step in enumerate(en["steps"], 1)),
+    "## Driver Engines\n\n"
+    f"- **Gutenprint {GUTENPRINT}** ({engine_counts['Gutenprint']:,} models): native arm64 driver for Canon, Epson, HP, Ricoh, Kyocera, Xerox, Oki, Sharp, Lexmark, and other inkjets and PCL/PostScript lasers.\n"
+    f"- **brlaser {BRLASER}** ({engine_counts['brlaser']:,} models): native arm64 driver for Brother monochrome lasers without PCL or AirPrint (e.g., HL-1110, HL-1210W, HL-2130, HL-2240D, HL-2270DW, HL-L2310D, DCP-L2510D).\n"
+    f"- **SpliX {SPLIX}** ({engine_counts['SpliX']:,} models): native arm64 driver for Samsung, Xerox, and Dell SPL lasers (e.g., Samsung M2020, M2070, ML-1865, SCX-3400, Xerox Phaser 3020).\n"
+    f"- **foo2zjs {FOO2}** ({engine_counts['foo2zjs']:,} models): native arm64 driver for host-based HP, Oki, Konica Minolta, Dell, and other lasers (including HP LaserJet 1018, 1020, P1005, P1006, P1007, P1008, Pro P1102, M1120 MFP).\n"
+    f"- **HBPL v1 {HBPL1}** ({engine_counts['HBPL']:,} models): native arm64 color LED driver for Dell C1660w and C1760nw.",
+    "## Setup Rules, CLI Syntax, and Hardware Caveats\n\n"
+    "### Wi-Fi, Ethernet, or manual printer setup\n\n"
+    "1. Install the signed `.pkg` package (or install via Homebrew).\n"
+    "2. Open System Settings → Printers & Scanners and click Add.\n"
+    "3. Select your printer, then under Use choose `Select Software…`.\n"
+    "4. Search for your model number, pick the entry ending in `macprinterdrivers.com` or `CUPS+Gutenprint`, and click Add.\n"
+    "5. Delete any old incompatible manufacturer queue so macOS stops invoking Intel-only filters.\n\n"
+    "### Terminal / CLI setup\n\n"
+    "- List supported model IDs: `gutenprint-add --list [search term]`\n"
+    "- Add a USB or network queue: `sudo gutenprint-add <model id> [queue name] [device uri]`\n"
+    "- Example USB setup: `sudo gutenprint-add bjc-MP250-series`\n"
+    "- Example network setup: `sudo gutenprint-add brlaser-hl-1210w MyPrinter socket://192.168.1.50`\n\n"
+    "### Hardware caveats and limitations\n\n"
+    "- **Canon kernel extension (kext) restart:** Canon's legacy Intel USB driver leaves behind a kernel extension that blocks macOS USB printing. The installer moves it aside automatically without deleting anything; restart the Mac once after installing, then unplug and re-plug the USB cable.\n"
+    "- **HP RAM firmware upload wait:** HP LaserJet 1018, 1020, P1005, P1006, P1007, P1008, and other firmware-loading models lose their firmware when powered off. The bundled launchd hotplug helper and filter upload firmware automatically on USB plug-in or before a print job. Wait about 30 seconds after powering the printer on before printing; a job sent immediately can take up to about 45 seconds longer.\n"
+    "- **Epson missing or faint black ink:** Run a physical nozzle check from the printer first to rule out a clogged or empty cartridge, and verify no color-only mode is selected under Resolution or Ink Set in Printer Features.\n"
+    "- **Print quality and grayscale:** Open Printer Features (Printer Options on macOS 27) in the print dialog. Quality is under Resolution; set Color Model to Grayscale for black & white.\n"
+    f"- **Limitations:** {en['limits_note']} Scanners and Brother DCP-T/MFC-T ink-tank models are not covered. Printers that natively support AirPrint do not need a driver.",
+    "## Print from iPhone or iPad (AirPrint Sharing)\n\n"
+    f"URL: {BASE}/print-from-iphone/\n\n"
+    f"{en['iphone_lead']}\n\n"
+    "### Steps\n\n"
+    + "\n".join(f"{i}. {step}" for i, step in enumerate(en["iphone_steps"], 1))
+    + f"\n\n### Requirements\n\n{en['iphone_need']}\n\n### AirPrint FAQ\n\n"
+    + "\n\n".join(f"**Q: {q}**\n{a}" for q, a in en["iphone_faq"]),
+]
+
+fix_counts = {
+    "n": num(len(models), "en"),
+    "canon_n": num(len(by_brand.get("Canon", [])), "en"),
+    "hp_n": num(len(by_brand.get("HP", [])), "en"),
+    "epson_n": num(len(by_brand.get("Epson", [])), "en"),
+    "brother_n": num(len(by_brand.get("Brother", [])), "en"),
+    "samsung_n": num(len(by_brand.get("Samsung", [])), "en"),
+    "engine_count": len(ENGINES),
+}
+guide_blocks = ["## Common macOS Printer Error Guides"]
+for g in FIX_GUIDES:
+    g_lines = [
+        f"### {fill(g['h1'], **fix_counts)}",
+        f"URL: {BASE}/fix/{g['slug']}/",
+        fill(g["lead"], **fix_counts),
+    ]
+    for heading, sec_html in g["sections"]:
+        g_lines.append(f"#### {fill(heading, **fix_counts)}")
+        g_lines.append(html_to_md(fill(sec_html, **fix_counts)))
+    if g.get("faq"):
+        g_lines.append("#### Questions")
+        g_lines.append("\n\n".join(f"**Q: {fill(q, **fix_counts)}**\n{html_to_md(fill(a, **fix_counts))}" for q, a in g["faq"]))
+    guide_blocks.append("\n\n".join(g_lines))
+llms_full_parts.append("\n\n".join(guide_blocks))
+
+symptom_lines = [
+    f"- **{title}:** {html_to_md(fill(desc, help_url=en_help_url, filter_url=en_filter_url))}"
+    for title, desc in en["symptoms"]
+]
+trouble_lines = [
+    f"**Q: {q}**\n{html_to_md(fill(a, repo=REPO))}"
+    for q, a in en["trouble"]
+]
+faq_items = [en["faq_gutenprint"], *en["faq"]]
+faq_lines = [
+    f"**Q: {q}**\n{html_to_md(fill(a, repo=REPO))}"
+    for q, a in faq_items
+]
+
+llms_full_parts.append(
+    "## Troubleshooting & Frequently Asked Questions\n\n"
+    f"URL: {BASE}/troubleshooting/\n\n"
+    "### Common Error Symptoms\n\n"
+    + "\n".join(symptom_lines)
+    + "\n\n### Post-Install Troubleshooting\n\n"
+    + "\n\n".join(trouble_lines)
+    + "\n\n### General FAQ\n\n"
+    + "\n\n".join(faq_lines)
+)
+
+(DOCS / "llms-full.txt").write_text("\n\n".join(llms_full_parts) + "\n")
+(DOCS / "404.html").write_text(page("Page not found", "Page not found", "", f'<h1>Page not found</h1><p><a href="{BASE}/">Search your printer on the home page →</a></p>', robots="noindex"))
 print(f"wrote {len(urls)} indexed pages and {len(model_urls)} indexed model pages (total models on disk: {len(models)})")

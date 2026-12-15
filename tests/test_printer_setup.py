@@ -52,7 +52,7 @@ elif [ "$1" = -Z ] && [ "$2" = -p ] && [ $# = 3 ]; then
     printf '*PPD-Adobe: "4.3"\n*NickName: "%s - CUPS+Gutenprint v5.3.5"\n*cupsFilter: "application/vnd.cups-raster 100 rastertogutenprint.5.3"\n*cupsFilter: "application/vnd.cups-command 33 commandtocanon"\n*CustomStpX True: "pop"\n*ParamCustomStpX Value/Value: 1 points -15 15\n' "$id" > "$3/stp-$id.5.3.ppd"
   done
 elif [ "$3" = bjc-MP250-series ]; then
-  printf '*PPD-Adobe: "4.3"\n*ShortNickName: "Canon MP250 series"\n*cupsFilter: "application/vnd.cups-raster 100 rastertogutenprint.5.3"\n*OpenUI *StpCDXAdjustment/CD Adjustment: PickOne\n*StpCDXAdjustment 0/0 mm: ""\n*CloseUI: *StpCDXAdjustment\n*CustomStpCDXAdjustment True: "pop"\n*ParamCustomStpCDXAdjustment Value/Value: 1 points -15 15\n' > "$2/stp.ppd"
+  printf '*PPD-Adobe: "4.3"\n*Manufacturer: "Canon"\n*ShortNickName: "Canon MP250 series"\n*cupsFilter: "application/vnd.cups-raster 100 rastertogutenprint.5.3"\n*OpenUI *StpCDXAdjustment/CD Adjustment: PickOne\n*StpCDXAdjustment 0/0 mm: ""\n*CloseUI: *StpCDXAdjustment\n*CustomStpCDXAdjustment True: "pop"\n*ParamCustomStpCDXAdjustment Value/Value: 1 points -15 15\n' > "$2/stp.ppd"
   # like the real genppd, a comma-decimal locale changes the number format
   if [ "${LC_ALL:-}" = C ]; then n=612.000; else n=612,000; fi
   printf '*StpDriverName: "bjc-MP250-series"\n*PageSize Letter/Letter: "<</PageSize[%s 792.000]>>setpagedevice"\n' "$n" >> "$2/stp.ppd"
@@ -64,12 +64,13 @@ fi
         self.script(self.gp / "libexec/rastertoqpdl", "exit 0")
         self.script(self.gp / "libexec/rastertohbpl1", "exit 0")
         self.script(self.bin / "id", "echo 0")
-        self.script(self.bin / "lpinfo", 'printf "%s\\n" "$TEST_DEVICES"')
+        self.script(self.bin / "lpinfo", 'printf "%s\\n" "$*" >> "$TEST_LPINFO_LOG"\nprintf "%s\\n" "$TEST_DEVICES"')
         self.script(self.bin / "lpadmin", 'printf "%s\\n" "$@" > "$TEST_LOG"; exit "${TEST_FAIL:-0}"')
         self.script(self.bin / "cupsenable", "exit 0")
         self.script(self.bin / "cupsaccept", "exit 0")
         self.env = dict(os.environ, PATH=f"{self.bin}:/usr/bin:/bin:/usr/sbin:/sbin",
-                        TEST_DEVICES="", TEST_LOG=str(self.root / "lpadmin.log"))
+                        TEST_DEVICES="", TEST_LOG=str(self.root / "lpadmin.log"),
+                        TEST_LPINFO_LOG=str(self.root / "lpinfo.log"))
 
     def script(self, path, body):
         path.write_text("#!/bin/sh\n" + body + "\n")
@@ -91,6 +92,59 @@ fi
         # ids of 20+ characters run into the name in cups-genppd -M -v
         self.assertIn("bjc-Pro9000mk2-series Canon Pro9000 Mk.II series", result)
         self.assertEqual(self.run_helper("--list", "1210w").strip(), f"{MODEL} Brother HL-1210W series")
+
+    def test_list_includes_all_bundled_ppds(self):
+        expected = []
+        for family, key in (
+            ("brlaser", "ShortNickName"),
+            ("splix", "ShortNickName"),
+            ("foo2zjs", "ModelName"),
+            ("hbpl1", "ModelName"),
+        ):
+            ppds = sorted((self.gp / "share" / family / "ppd").glob("*.ppd"))
+            self.assertTrue(ppds, family)
+            for ppd in ppds:
+                m = re.search(rf'^\*{key}: "(.*)"$', ppd.read_text(), re.M)
+                self.assertIsNotNone(m, ppd.name)
+                expected.append(f"{ppd.stem} {m.group(1)}")
+        lines = self.run_helper("--list").splitlines()
+        # Fake cups-genppd outputs 10 models, minus 1 dye-sub filtered by NOBACKEND
+        self.assertEqual(lines[9:], expected)
+
+    def test_list_handles_empty_or_missing_ppd_dirs(self):
+        shutil.rmtree(self.gp / "share/foo2zjs/ppd")
+        for ppd in (self.gp / "share/splix/ppd").glob("*.ppd"):
+            ppd.unlink()
+        result = self.run_helper("--list")
+        self.assertIn(f"{MODEL} Brother HL-1210W series", result)
+        self.assertIn("hbpl1-dell-c1660w Dell C1660w Color Printer", result)
+        self.assertIn("brother-hl-5040 Brother HL-5040", result)
+        self.assertNotIn("splix-", result)
+        self.assertNotIn("foo2-", result)
+        self.assertNotIn("*.ppd", result)
+
+        shutil.rmtree(self.gp / "share/brlaser/ppd")
+        shutil.rmtree(self.gp / "share/hbpl1/ppd")
+        result_none = self.run_helper("--list")
+        self.assertIn("brother-hl-5040 Brother HL-5040", result_none)
+        self.assertNotIn("brlaser-", result_none)
+        self.assertNotIn("hbpl1-", result_none)
+        self.assertNotIn("*.ppd", result_none)
+
+    def test_list_does_not_spawn_per_file_basename_or_sed(self):
+        counts = {}
+        for cmd in ("basename", "sed"):
+            real = shutil.which(cmd, path="/usr/bin:/bin")
+            self.assertIsNotNone(real, cmd)
+            log = self.root / f"{cmd}.calls"
+            counts[cmd] = log
+            self.script(self.bin / cmd, f'echo x >> "{log}"\nexec "{real}" "$@"')
+        result = self.run_helper("--list")
+        self.assertIn(f"{MODEL} Brother HL-1210W series", result)
+        self.assertIn("foo2-hp-laserjet-p1006 HP LaserJet P1006", result)
+        for cmd, log in counts.items():
+            calls = len(log.read_text().splitlines()) if log.exists() else 0
+            self.assertEqual(calls, 0, f"expected 0 {cmd} calls during --list, got {calls}")
 
     def test_usb_names_and_existing_models(self):
         for uri, model in [
@@ -143,6 +197,14 @@ fi
         self.env["TEST_DEVICES"] = f"direct usb://Brother/HL-5040?serial=other\ndirect {uri}"
         self.run_helper(MODEL)
         self.assertIn(uri, (self.root / "lpadmin.log").read_text().splitlines())
+        self.assertEqual((self.root / "lpinfo.log").read_text().splitlines(), ["--include-schemes usb -v"])
+
+    def test_gutenprint_usb_automatch_scopes_lpinfo(self):
+        uri = "usb://Canon/MP250%20series?serial=canon1"
+        self.env["TEST_DEVICES"] = f"direct usb://Brother/HL-5040?serial=other\ndirect {uri}"
+        self.run_helper("bjc-MP250-series")
+        self.assertIn(uri, (self.root / "lpadmin.log").read_text().splitlines())
+        self.assertEqual((self.root / "lpinfo.log").read_text().splitlines(), ["--include-schemes usb -v"])
 
     def test_other_brother_does_not_get_hl1210w_driver(self):
         self.env["TEST_DEVICES"] = "direct usb://Brother/HL-5040?serial=other"
@@ -215,6 +277,135 @@ fi
         args = (self.root / "lpadmin.log").read_text().splitlines()
         self.assertEqual(args[args.index("-p") + 1], "Bad")  # Good is left alone
 
+    def run_relocated_postinstall(self, fs, *, owner="0", mode="755"):
+        (fs / "Library/Printers/Gutenprint/bin").mkdir(parents=True, exist_ok=True)
+        (fs / "Library/Printers/Gutenprint/libexec").mkdir(parents=True, exist_ok=True)
+        self.script(fs / "Library/Printers/Gutenprint/bin/gutenprint-add", "exit 0")
+        self.script(fs / "Library/Printers/Gutenprint/libexec/cups-genppd.5.3", "exit 0")
+        (fs / "Library/Extensions/BJUSBLoad.kext/Contents").mkdir(parents=True, exist_ok=True)
+        (fs / "Library/Extensions/BJUSBLoad.kext/Contents/Info.plist").write_text("kext")
+        (fs / "Library/Printers/Canon/BJPrinter").mkdir(parents=True, exist_ok=True)
+        (fs / "Library/Printers/Canon/BJPrinter/driver").write_text("canon")
+        (fs / "Library/Printers/PPDs/Contents/Resources").mkdir(parents=True, exist_ok=True)
+        (fs / "Library/Printers/PPDs/Contents/Resources/CanonIJTest.ppd.gz").write_text("ppd")
+        (fs / "Users/Shared").mkdir(parents=True, exist_ok=True)
+        (fs / "etc/cups/ppd").mkdir(parents=True, exist_ok=True)
+        (fs / "usr/local/bin").mkdir(parents=True, exist_ok=True)
+
+        src = (ROOT / "scripts/postinstall").read_text()
+        for prefix in ("/Library/", "/Users/", "/usr/local/bin", "/Applications/", "/etc/cups"):
+            src = src.replace(prefix, f"{fs}{prefix}")
+        patched = fs / "postinstall"
+        patched.write_text(src)
+        patched.chmod(0o755)
+
+        stub_bin = fs / "stub-bin"
+        stub_bin.mkdir(exist_ok=True)
+        for cmd in ("chown", "chmod", "kmutil", "launchctl", "pkgutil", "lpinfo", "lpadmin"):
+            self.script(stub_bin / cmd, "exit 0")
+        self.script(stub_bin / "install", 'for arg in "$@"; do last="$arg"; done\nmkdir -p "$last"')
+        self.script(stub_bin / "stat", '''
+case "$2" in
+  %u) printf '%s\\n' "$TEST_STAT_OWNER" ;;
+  %Lp|%a) printf '%s\\n' "$TEST_STAT_MODE" ;;
+  *) exit 1 ;;
+esac
+''')
+        env = dict(os.environ,
+                   PATH=f"{stub_bin}:/usr/bin:/bin:/usr/sbin:/sbin",
+                   TEST_STAT_OWNER=owner,
+                   TEST_STAT_MODE=mode)
+        return subprocess.run(["/bin/sh", str(patched)], env=env, capture_output=True, text=True)
+
+    def test_postinstall_ignores_shared_backup_symlink(self):
+        fs = self.root / "fs-shared-symlink"
+        canary = self.root / "canary-shared"
+        canary.mkdir()
+        (fs / "Users/Shared").mkdir(parents=True)
+        (fs / "Users/Shared/printer-driver-backup").symlink_to(canary)
+
+        result = self.run_relocated_postinstall(fs)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        for name in ("BJUSBLoad.kext", "Canon", "CanonIJTest.ppd.gz"):
+            self.assertFalse((canary / name).exists(), f"{name} leaked into symlink target")
+
+        backup_root = fs / "Library/Printers/printer-driver-backup"
+        self.assertTrue(backup_root.is_dir())
+        subdirs = [p for p in backup_root.iterdir() if p.is_dir()]
+        self.assertEqual(len(subdirs), 1)
+        for name in ("BJUSBLoad.kext", "Canon", "CanonIJTest.ppd.gz"):
+            self.assertTrue((subdirs[0] / name).exists(), f"{name} missing from backup subdir")
+
+    def test_postinstall_refuses_symlink_at_backup_path(self):
+        fs = self.root / "fs-backup-symlink"
+        canary = self.root / "canary-backup"
+        canary.mkdir()
+        (fs / "Library/Printers").mkdir(parents=True)
+        (fs / "Library/Printers/printer-driver-backup").symlink_to(canary)
+
+        result = self.run_relocated_postinstall(fs)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertEqual(list(canary.iterdir()), [])
+        self.assertTrue((fs / "Library/Extensions/BJUSBLoad.kext").exists())
+        self.assertTrue((fs / "Library/Printers/Canon/BJPrinter").exists())
+        self.assertTrue((fs / "Library/Printers/PPDs/Contents/Resources/CanonIJTest.ppd.gz").exists())
+
+    def test_postinstall_refuses_non_root_or_world_writable_backup_dir(self):
+        for label, owner, mode in (("non-root", "501", "755"), ("world-writable", "0", "777")):
+            with self.subTest(case=label):
+                fs = self.root / f"fs-{label}"
+                backup_root = fs / "Library/Printers/printer-driver-backup"
+                backup_root.mkdir(parents=True)
+
+                result = self.run_relocated_postinstall(fs, owner=owner, mode=mode)
+                self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+                self.assertEqual(list(backup_root.iterdir()), [])
+                self.assertTrue((fs / "Library/Extensions/BJUSBLoad.kext").exists())
+                self.assertTrue((fs / "Library/Printers/Canon/BJPrinter").exists())
+                self.assertTrue((fs / "Library/Printers/PPDs/Contents/Resources/CanonIJTest.ppd.gz").exists())
+
+    def test_postinstall_preserves_existing_backups_on_upgrade(self):
+        fs = self.root / "fs-upgrade"
+        backup_root = fs / "Library/Printers/printer-driver-backup"
+        prior = backup_root / "Canon/prior.txt"
+        prior.parent.mkdir(parents=True)
+        prior.write_text("previous backup")
+
+        result = self.run_relocated_postinstall(fs)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertEqual(prior.read_text(), "previous backup")
+        subdirs = [p for p in backup_root.iterdir() if p.is_dir() and p.name != "Canon"]
+        self.assertEqual(len(subdirs), 1)
+        for name in ("BJUSBLoad.kext", "Canon", "CanonIJTest.ppd.gz"):
+            self.assertTrue((subdirs[0] / name).exists(), f"{name} missing from upgrade backup subdir")
+
+    def test_postinstall_step3_scopes_and_caches_lpinfo(self):
+        src = (ROOT / "scripts/postinstall").read_text()
+        step3 = src[src.index("# ---- 3)"):src.index('[ "$NEED_REBOOT"')]
+        lpinfo_log = self.root / "lpinfo.log"
+
+        self.env["TEST_DEVICES"] = (
+            "direct usb://Brother/HL-1210W%20series?serial=one\n"
+            "direct usb://Canon/MP250%20series?serial=two"
+        )
+        res = subprocess.run(
+            ["/bin/sh", "-c", f'set -u; GP="{self.gp}"; log() {{ echo "$*"; }}\n{step3}\nexit 0'],
+            env=self.env, check=True, capture_output=True, text=True,
+        )
+        self.assertEqual(lpinfo_log.read_text().splitlines(), ["--include-schemes usb -v"])
+        self.assertIn("queue 'Brother_HL_1210W_series' created", res.stdout)
+        self.assertIn("queue 'Canon_MP250_series' created", res.stdout)
+        self.assertNotIn("no USB printer connected", res.stdout)
+
+        lpinfo_log.unlink()
+        self.env["TEST_DEVICES"] = ""
+        res = subprocess.run(
+            ["/bin/sh", "-c", f'set -u; GP="{self.gp}"; log() {{ echo "$*"; }}\n{step3}\nexit 0'],
+            env=self.env, check=True, capture_output=True, text=True,
+        )
+        self.assertEqual(lpinfo_log.read_text().splitlines(), ["--include-schemes usb -v"])
+        self.assertIn("no USB printer connected", res.stdout)
+
     def install_all(self):
         ppds = self.root / "ppds"
         ppds.mkdir(exist_ok=True)
@@ -241,6 +432,86 @@ fi
         self.assertIn('"bjc-MP250-series - CUPS+Gutenprint v5.3.5"', ppd)  # the filter checks this name
         brl = gzip.decompress((ppds / f"Gutenprint-{MODEL}.ppd.gz").read_bytes()).decode()
         self.assertEqual(brl, (self.gp / f"share/brlaser/ppd/{MODEL}.ppd").read_text())
+
+    def test_install_all_ppds_scopes_fix_to_gutenprint_only(self):
+        bundled = self.gp / f"share/brlaser/ppd/{MODEL}.ppd"
+        sentinel = '*CustomStpSentinel True: "pop"\n'
+        bundled.write_text(bundled.read_text() + sentinel)
+        ppds, _ = self.install_all()
+        gp_ppd = gzip.decompress((ppds / "Gutenprint-bjc-MP250-series.ppd.gz").read_bytes()).decode()
+        self.assertNotIn("CustomStp", gp_ppd)
+        brl_ppd = gzip.decompress((ppds / f"Gutenprint-{MODEL}.ppd.gz").read_bytes()).decode()
+        self.assertIn(sentinel, brl_ppd)
+
+    def test_install_all_ppds_uses_parallel_xargs_and_fallback_jobs(self):
+        real_xargs = shutil.which("xargs")
+        xargs_log = self.root / "xargs.log"
+        self.script(self.bin / "xargs", f'printf "%s\\n" "$*" >> "{xargs_log}"\nexec "{real_xargs}" "$@"')
+        for label, sysctl_body, nproc_body, expected_p in [
+            ("sysctl", "echo 8", "exit 1", "8"),
+            ("nproc", "exit 1", "echo 6", "6"),
+            ("both-fail", "exit 1", "exit 1", "4"),
+            ("invalid-zero", "echo 0", "echo 6", "4"),
+            ("invalid-text", "echo nope", "echo 6", "4"),
+            ("empty", "printf ''", "echo 6", "4"),
+        ]:
+            with self.subTest(case=label):
+                xargs_log.unlink(missing_ok=True)
+                self.script(self.bin / "sysctl", sysctl_body)
+                self.script(self.bin / "nproc", nproc_body)
+                self.install_all()
+                lines = xargs_log.read_text().splitlines()
+                gzip_calls = [line for line in lines if "gzip -n" in line]
+                self.assertEqual(gzip_calls, [f"-0 -P {expected_p} -n 32 gzip -n"])
+
+    def test_install_all_ppds_sets_0644_and_deterministic_gzip_headers(self):
+        ppds, _ = self.install_all()
+        installed = list(ppds.glob("Gutenprint-*.ppd.gz"))
+        self.assertGreater(len(installed), 0)
+        for p in installed:
+            self.assertEqual(p.stat().st_mode & 0o777, 0o644, p.name)
+            raw = p.read_bytes()
+            self.assertEqual(raw[:2], b"\x1f\x8b", p.name)
+            self.assertEqual(raw[3] & 0x08, 0, f"{p.name} should omit FNAME header")
+            self.assertEqual(raw[4:8], b"\x00\x00\x00\x00", f"{p.name} should zero MTIME header")
+
+    def test_install_all_ppds_preserves_existing_ppds_on_failure(self):
+        ppds = self.root / "ppds"
+        ppds.mkdir()
+        existing = ppds / "Gutenprint-existing.ppd.gz"
+        existing.write_bytes(b"keep-me")
+
+        with self.subTest(failure="gzip"):
+            self.script(self.bin / "gzip", "exit 1")
+            output = self.run_helper("--install-all-ppds", success=False)
+            self.assertIn("PPD preparation failed", output)
+            self.assertEqual(existing.read_bytes(), b"keep-me")
+            (self.bin / "gzip").unlink()
+
+        with self.subTest(failure="perl-fix"):
+            self.script(self.bin / "perl", "exit 1")
+            output = self.run_helper("--install-all-ppds", success=False)
+            self.assertIn("PPD preparation failed", output)
+            self.assertEqual(existing.read_bytes(), b"keep-me")
+            (self.bin / "perl").unlink()
+
+        with self.subTest(failure="empty-staging"):
+            self.script(self.gp / "libexec/cups-genppd.5.3", "exit 0")
+            for d in ("brlaser", "splix", "foo2zjs", "hbpl1"):
+                for p in (self.gp / "share" / d / "ppd").glob("*.ppd"):
+                    p.unlink()
+            output = self.run_helper("--install-all-ppds", success=False)
+            self.assertIn("no PPDs generated", output)
+            self.assertEqual(existing.read_bytes(), b"keep-me")
+
+    def test_install_all_ppds_handles_spaces_in_paths(self):
+        spaced_tmp = self.root / "tmp with spaces"
+        spaced_tmp.mkdir()
+        self.env["TMPDIR"] = str(spaced_tmp)
+        ppds, output = self.install_all()
+        self.assertTrue((ppds / "Gutenprint-bjc-MP250-series.ppd.gz").exists())
+        self.assertTrue((ppds / f"Gutenprint-{MODEL}.ppd.gz").exists())
+        self.assertIn("PPDs installed", output)
 
     def test_single_install_replaces_the_bulk_copy(self):
         ppds, _ = self.install_all()
