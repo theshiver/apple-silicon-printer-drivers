@@ -536,30 +536,69 @@ def faq_ld(qa):
     return {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in qa]}
 def crumbs_ld(items):
     return {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": i + 1, "name": n, "item": u} for i, (n, u) in enumerate(items)]}
+SEARCH_CSS = (
+    "<style>.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}"
+    ".search-nomatch{padding:10px 14px;border:1px solid var(--line);border-radius:10px;background:var(--card);font-size:.95rem;margin:8px 0 0}</style>"
+)
+def search_widget(t, heading="", style=""):
+    attr = f' style="{style}"' if style else ""
+    h2 = f"<h2>{html.escape(heading)}</h2>\n" if heading else ""
+    return f"""{SEARCH_CSS}<div id="search"{attr}>
+{h2}<form id="qf" onsubmit="return false"><input type="search" id="q" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="results" aria-label="{html.escape(t["search_label"], quote=True)}" placeholder="{html.escape(t["search_placeholder"], quote=True)}" autocomplete="off"></form>
+<div id="search-status" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
+<ul id="results" role="listbox" aria-label="{html.escape(t["search_results_label"], quote=True)}" hidden></ul>
+<p id="search-nomatch" class="search-nomatch hidden"></p>
+<div id="answer" class="search-result hidden" role="region" aria-label="{html.escape(t["search_answer_label"], quote=True)}"></div>
+<p class="note" style="margin:.45em 0 .8em">{t["search_note"]}</p>
+</div>"""
 def search_script(t):
+    strs = {
+        "nomatch": t["search_nomatch"],
+        "countOne": t["search_count_one"],
+        "countMany": t["search_count_many"],
+        "ok": t["search_ok"],
+        "dl": t["dl_btn"],
+        "usb": t["search_usb"],
+        "more": t["search_more"],
+    }
     return f"""<script>
-const BASE={json.dumps(BASE)},ALIAS={json.dumps(ALIAS)};let MODELS=null,sel=-1,st;
+const BASE={json.dumps(BASE)},ALIAS={json.dumps(ALIAS)},PKG_URL={json.dumps(PKG_URL)},STR={json.dumps(strs)};let MODELS=null,sel=-1,st;
 const slug=s=>s.replace(/\\+/g,' plus').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'');
+const esc=s=>s.replace(/[&<>"]/g,c=>({{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}}[c]));
 function modelPath(m){{const w=m.name.split(' ')[0],b=ALIAS[w]||w;return slug(b)+'/'+(slug(m.name.slice((m.name.startsWith(b+' ')?b:w).length))||slug(m.name))}}
 function engineOf(id){{return id.startsWith('brlaser-')?'brlaser':id.startsWith('splix-')?'SpliX':id.startsWith('foo2-')?'foo2zjs':id.startsWith('hbpl1-')?'HBPL':'Gutenprint'}}
-const q=document.getElementById('q'),res=document.getElementById('results'),ans=document.getElementById('answer');
+const box=document.getElementById('search'),q=document.getElementById('q'),res=document.getElementById('results'),ans=document.getElementById('answer'),statusEl=document.getElementById('search-status'),emptyEl=document.getElementById('search-nomatch');
 const norm=s=>s.toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+function announce(msg){{if(!statusEl)return;if(statusEl.textContent===msg){{statusEl.textContent='';requestAnimationFrame(()=>{{statusEl.textContent=msg}})}}else{{statusEl.textContent=msg}}}}
+function closeList(){{q.removeAttribute('aria-activedescendant');res.innerHTML='';res.hidden=true;q.setAttribute('aria-expanded','false');sel=-1}}
+function setActive(idx){{const items=[...res.children];sel=idx;items.forEach((li,i)=>{{const active=i===sel;li.classList.toggle('sel',active);li.setAttribute('aria-selected',active?'true':'false')}});if(items[sel])q.setAttribute('aria-activedescendant',items[sel].id);else q.removeAttribute('aria-activedescendant')}}
 async function load(){{if(!MODELS){{MODELS=await (await fetch('/models.json')).json();MODELS.forEach(m=>m.n=norm(m.name+' '+m.id));}}}}
 function score(m,terms){{let s=0;for(const t of terms){{if(!m.n.includes(t))return 0;s+=(m.n.split(' ').includes(t)?3:1)}}return s+Math.max(0,20-m.name.length)/20}}
-async function search(){{await load();const terms=norm(q.value).split(' ').filter(Boolean);res.innerHTML='';sel=-1;if(!terms.length)return;
+async function search(){{await load();const terms=norm(q.value).split(' ').filter(Boolean);closeList();if(!terms.length){{emptyEl.classList.add('hidden');emptyEl.textContent='';announce('');return}}
  const hits=MODELS.map(m=>[score(m,terms),m]).filter(x=>x[0]>0).sort((a,b)=>b[0]-a[0]).slice(0,8);
  clearTimeout(st);st=setTimeout(()=>window.track&&track('printer_search',{{search_term:q.value.trim().slice(0,60),result_count:hits.length}}),1500);
- if(!hits.length){{res.innerHTML='<li style="cursor:default">'+{json.dumps(html.escape(t['search_nomatch']))}+'</li>';return}}
- for(const [,m] of hits){{const li=document.createElement('li');li.innerHTML=`<strong>${{m.name}}</strong><span>${{engineOf(m.id)}}</span>`;li.onclick=()=>show(m);res.appendChild(li)}}}}
-function show(m){{res.innerHTML='';q.value=m.name; ans.classList.remove('hidden');window.track&&track('printer_select',{{printer_model:m.name}});
- ans.innerHTML=`<h3>✅ {fill(t['search_ok'], name='${m.name}')} · Native arm64 ${{engineOf(m.id)}}</h3>
- <p><a class="btn" href="{PKG_URL}" data-loc="search">⬇ {t['dl_btn']}</a></p>
- <p>{t['search_usb']} <a href="${{BASE}}/${{modelPath(m)}}/">{fill(t['search_more'], name='${m.name}')}</a></p>`;
+ if(!hits.length){{emptyEl.textContent=STR.nomatch;emptyEl.classList.remove('hidden');announce(STR.nomatch);return}}
+ emptyEl.classList.add('hidden');emptyEl.textContent='';
+ hits.forEach(([,m],i)=>{{const li=document.createElement('li');li.id='res-opt-'+i;li.setAttribute('role','option');li.setAttribute('aria-selected','false');li._m=m;const strong=document.createElement('strong');strong.textContent=m.name;const sp=document.createElement('span');sp.textContent=engineOf(m.id);li.append(strong,sp);li.addEventListener('click',()=>show(m));res.appendChild(li)}});
+ res.hidden=false;q.setAttribute('aria-expanded','true');
+ announce(hits.length===1?STR.countOne:STR.countMany.replace('{{n}}',String(hits.length)))}}
+function show(m){{closeList();emptyEl.classList.add('hidden');emptyEl.textContent='';q.value=m.name;ans.classList.remove('hidden');window.track&&track('printer_select',{{printer_model:m.name}});
+ const eng=engineOf(m.id),okLine=STR.ok.replace('{{name}}',m.name)+' · Native arm64 '+eng;
+ ans.innerHTML=`<h3>✅ ${{esc(okLine)}}</h3>
+ <p><a class="btn" href="${{PKG_URL}}" data-loc="search">⬇ ${{esc(STR.dl)}}</a></p>
+ <p>${{esc(STR.usb)}} <a href="${{BASE}}/${{modelPath(m)}}/">${{esc(STR.more.replace('{{name}}',m.name))}}</a></p>`;
+ announce(okLine);
  history.replaceState(null,'','#'+encodeURIComponent(m.id));ans.scrollIntoView({{behavior:'smooth',block:'center'}})}}
-q.addEventListener('input',search);q.addEventListener('keydown',e=>{{const items=[...res.children];if(e.key==='ArrowDown'){{sel=Math.min(sel+1,items.length-1)}}else if(e.key==='ArrowUp'){{sel=Math.max(sel-1,0)}}else if(e.key==='Enter'){{if(items[sel]||items[0])(items[sel]||items[0]).click();return}}else return;items.forEach((li,i)=>li.classList.toggle('sel',i===sel));e.preventDefault()}});
-function pick(){{const items=[...res.children];const it=items[sel]||items[0];if(it&&it.onclick)it.click()}}
-document.getElementById('qf').addEventListener('submit',e=>{{e.preventDefault();pick()}});
-q.addEventListener('search',pick);q.addEventListener('keyup',e=>{{if(e.key==='Enter')pick()}});
+function pick(){{const items=[...res.children];const it=items[sel]||items[0];if(it&&it._m)show(it._m)}}
+q.addEventListener('input',search);
+q.addEventListener('keydown',e=>{{const items=[...res.children],open=q.getAttribute('aria-expanded')==='true'&&items.length>0;
+ if(e.key==='ArrowDown'&&open){{e.preventDefault();setActive(Math.min(sel+1,items.length-1))}}
+ else if(e.key==='ArrowUp'&&open){{e.preventDefault();setActive(Math.max(sel-1,0))}}
+ else if(e.key==='Enter'&&open){{e.preventDefault();pick()}}
+ else if(e.key==='Escape'&&open){{e.preventDefault();closeList()}}
+ else if(e.key==='Tab'&&open){{closeList()}}}});
+document.getElementById('qf').addEventListener('submit',e=>{{e.preventDefault()}});
+document.addEventListener('click',e=>{{if(box&&!box.contains(e.target))closeList()}});
 (async()=>{{const h=decodeURIComponent(location.hash.slice(1));if(h){{await load();const m=MODELS.find(x=>x.id===h);if(m)show(m)}}}})();
 </script>"""
 
@@ -602,12 +641,7 @@ def home_page(l):
 <span class="eyebrow">{t["macos"]}</span>
 <h1>{t["home_h1"]}</h1>
 <p class="lead">{fill(t["home_lead"], n=n)}</p>
-<div id="search">
-<form id="qf" onsubmit="return false"><input type="search" id="q" aria-label="{html.escape(t["search_label"], quote=True)}" placeholder="{html.escape(t["search_placeholder"], quote=True)}" autocomplete="off"></form>
-<ul id="results"></ul>
-<div id="answer" class="search-result hidden"></div>
-<p class="note" style="margin:.45em 0 .8em">{t["search_note"]}</p>
-</div>
+{search_widget(t)}
 <div class="cta-row">
 <a class="btn" href="{PKG_URL}" data-loc="card">⬇ {t["dl_btn"]}</a>
 <span class="brew-chip"><code>{BREW_CMD}</code><button type="button" class="js-copy" data-copy="{BREW_CMD}" data-done="{html.escape(t["brew_copied"], quote=True)}">{html.escape(t["brew_label"])}</button></span>
@@ -717,12 +751,7 @@ def apple_page(l):
 <span class="eyebrow">{t["macos"]}</span>
 <h1>{t["apple_h1"]}</h1>
 <p class="lead">{fill(t["apple_lead"], n=n)}</p>
-<div id="search">
-<form id="qf" onsubmit="return false"><input type="search" id="q" aria-label="{html.escape(t["search_label"], quote=True)}" placeholder="{html.escape(t["search_placeholder"], quote=True)}" autocomplete="off"></form>
-<ul id="results"></ul>
-<div id="answer" class="search-result hidden"></div>
-<p class="note" style="margin:.45em 0 .8em">{t["search_note"]}</p>
-</div>
+{search_widget(t)}
 <div class="cta-row">
 <a class="btn" href="{PKG_URL}" data-loc="card">⬇ {t["dl_btn"]}</a>
 <span class="brew-chip"><code>{BREW_CMD}</code><button type="button" class="js-copy" data-copy="{BREW_CMD}" data-done="{html.escape(t["brew_copied"], quote=True)}">{html.escape(t["brew_label"])}</button></span>
@@ -815,13 +844,7 @@ def fix_page(g):
     search_js = ""
     if g.get("show_search"):
         t = T["en"]
-        search_box = f"""<div id="search" style="margin:18px 0">
-<h2>Check if your printer is supported</h2>
-<form id="qf" onsubmit="return false"><input type="search" id="q" aria-label="{html.escape(t["search_label"], quote=True)}" placeholder="{html.escape(t["search_placeholder"], quote=True)}" autocomplete="off"></form>
-<ul id="results"></ul>
-<div id="answer" class="search-result hidden"></div>
-<p class="note" style="margin:.45em 0 .8em">{t["search_note"]}</p>
-</div>"""
+        search_box = search_widget(t, heading="Check if your printer is supported", style="margin:18px 0")
         search_js = search_script(t)
     body = f"""
 <style>.plain-table tbody tr:first-child{{background:none;font-weight:400}}</style>

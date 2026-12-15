@@ -146,11 +146,13 @@ footer{color:var(--muted);font-size:.88rem;margin-top:36px;border-top:1px solid 
 <p class="note"><a href="https://macprinterdrivers.com/">Home</a> › <a href="https://macprinterdrivers.com/troubleshooting/">Troubleshooting</a> › macOS 27 &amp; 28 printer stopped working? How to fix it</p>
 <h1>macOS 27 &amp; 28 printer stopped working? How to fix it</h1>
 <p class="lead">Nothing is wrong with your printer hardware. macOS 27 Golden Gate removed default Rosetta 2 translation (breaking Intel-only printer drivers) and macOS 28 ends general Rosetta 2 support completely. Follow this diagnostic order to get printing again in under two minutes.</p>
-<div id="search" style="margin:18px 0">
+<style>.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}.search-nomatch{padding:10px 14px;border:1px solid var(--line);border-radius:10px;background:var(--card);font-size:.95rem;margin:8px 0 0}</style><div id="search" style="margin:18px 0">
 <h2>Check if your printer is supported</h2>
-<form id="qf" onsubmit="return false"><input type="search" id="q" aria-label="Printer model" placeholder="Type your printer model, e.g. Canon MP250" autocomplete="off"></form>
-<ul id="results"></ul>
-<div id="answer" class="search-result hidden"></div>
+<form id="qf" onsubmit="return false"><input type="search" id="q" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="results" aria-label="Printer model" placeholder="Type your printer model, e.g. Canon MP250" autocomplete="off"></form>
+<div id="search-status" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
+<ul id="results" role="listbox" aria-label="Matching printer models" hidden></ul>
+<p id="search-nomatch" class="search-nomatch hidden"></p>
+<div id="answer" class="search-result hidden" role="region" aria-label="Selected printer"></div>
 <p class="note" style="margin:.45em 0 .8em">Not listed? Try just the model number. If it still isn't there, this driver doesn't support that printer. And if macOS already sets your printer up by itself (AirPrint), you don't need any of this.</p>
 </div>
 <div class="dl"><a class="btn" href="https://github.com/theshiver/apple-silicon-printer-drivers/releases/download/v2.1.2/Mac-Printer-Drivers-2.1.2.pkg" data-loc="card">⬇ Download the free driver</a><p class="trust">Free · Signed and notarized by Apple · Any Apple Silicon Mac, macOS 12 or later</p><ol class="quick"><li>Plug the printer in with USB and switch it on</li><li>Open the downloaded file and click through</li><li>Print. The printer is set up for you</li></ol></div>
@@ -167,28 +169,43 @@ footer{color:var(--muted);font-size:.88rem;margin-top:36px;border-top:1px solid 
 <p class="brands"><a href="https://macprinterdrivers.com/brother/">Brother</a> <a href="https://macprinterdrivers.com/canon/">Canon</a> <a href="https://macprinterdrivers.com/hp/">HP</a> <a href="https://macprinterdrivers.com/epson/">Epson</a> <a href="https://macprinterdrivers.com/samsung/">Samsung</a> <a href="https://macprinterdrivers.com/xerox/">Xerox</a> <a href="https://macprinterdrivers.com/brands/">all brands →</a></p>
 <div class="card"><strong>☕ Printing again?</strong><br>This driver is free and always will be. If it saved you a new printer, you can say thanks with a coffee. <a href="https://buymeacoffee.com/cancetin" data-loc="card">Buy me a coffee →</a></div>
 <script>
-const BASE="https://macprinterdrivers.com",ALIAS={"Dai": "DNP", "PIXMA": "Canon", "imageRunner": "Canon", "Phaser": "Xerox", "e-Studio": "Toshiba", "MP": "Ricoh", "Datamax-ONeil": "Datamax", "TASKalfa": "Kyocera", "Konica": "Konica Minolta", "Fuji": "Fuji Xerox"};let MODELS=null,sel=-1,st;
+const BASE="https://macprinterdrivers.com",ALIAS={"Dai": "DNP", "PIXMA": "Canon", "imageRunner": "Canon", "Phaser": "Xerox", "e-Studio": "Toshiba", "MP": "Ricoh", "Datamax-ONeil": "Datamax", "TASKalfa": "Kyocera", "Konica": "Konica Minolta", "Fuji": "Fuji Xerox"},PKG_URL="https://github.com/theshiver/apple-silicon-printer-drivers/releases/download/v2.1.2/Mac-Printer-Drivers-2.1.2.pkg",STR={"nomatch": "No match. Try only the model number (e.g. \u201cMP250\u201d).", "countOne": "1 matching printer. Use arrow keys to select.", "countMany": "{n} matching printers. Use arrow keys to select.", "ok": "{name} is supported", "dl": "Download the free driver", "usb": "Plugged in with USB? The installer sets it up by itself.", "more": "Wi-Fi and more help for the {name} \u2192"};let MODELS=null,sel=-1,st;
 const slug=s=>s.replace(/\+/g,' plus').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'');
+const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function modelPath(m){const w=m.name.split(' ')[0],b=ALIAS[w]||w;return slug(b)+'/'+(slug(m.name.slice((m.name.startsWith(b+' ')?b:w).length))||slug(m.name))}
 function engineOf(id){return id.startsWith('brlaser-')?'brlaser':id.startsWith('splix-')?'SpliX':id.startsWith('foo2-')?'foo2zjs':id.startsWith('hbpl1-')?'HBPL':'Gutenprint'}
-const q=document.getElementById('q'),res=document.getElementById('results'),ans=document.getElementById('answer');
+const box=document.getElementById('search'),q=document.getElementById('q'),res=document.getElementById('results'),ans=document.getElementById('answer'),statusEl=document.getElementById('search-status'),emptyEl=document.getElementById('search-nomatch');
 const norm=s=>s.toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+function announce(msg){if(!statusEl)return;if(statusEl.textContent===msg){statusEl.textContent='';requestAnimationFrame(()=>{statusEl.textContent=msg})}else{statusEl.textContent=msg}}
+function closeList(){q.removeAttribute('aria-activedescendant');res.innerHTML='';res.hidden=true;q.setAttribute('aria-expanded','false');sel=-1}
+function setActive(idx){const items=[...res.children];sel=idx;items.forEach((li,i)=>{const active=i===sel;li.classList.toggle('sel',active);li.setAttribute('aria-selected',active?'true':'false')});if(items[sel])q.setAttribute('aria-activedescendant',items[sel].id);else q.removeAttribute('aria-activedescendant')}
 async function load(){if(!MODELS){MODELS=await (await fetch('/models.json')).json();MODELS.forEach(m=>m.n=norm(m.name+' '+m.id));}}
 function score(m,terms){let s=0;for(const t of terms){if(!m.n.includes(t))return 0;s+=(m.n.split(' ').includes(t)?3:1)}return s+Math.max(0,20-m.name.length)/20}
-async function search(){await load();const terms=norm(q.value).split(' ').filter(Boolean);res.innerHTML='';sel=-1;if(!terms.length)return;
+async function search(){await load();const terms=norm(q.value).split(' ').filter(Boolean);closeList();if(!terms.length){emptyEl.classList.add('hidden');emptyEl.textContent='';announce('');return}
  const hits=MODELS.map(m=>[score(m,terms),m]).filter(x=>x[0]>0).sort((a,b)=>b[0]-a[0]).slice(0,8);
  clearTimeout(st);st=setTimeout(()=>window.track&&track('printer_search',{search_term:q.value.trim().slice(0,60),result_count:hits.length}),1500);
- if(!hits.length){res.innerHTML='<li style="cursor:default">'+"No match. Try only the model number (e.g. \u201cMP250\u201d)."+'</li>';return}
- for(const [,m] of hits){const li=document.createElement('li');li.innerHTML=`<strong>${m.name}</strong><span>${engineOf(m.id)}</span>`;li.onclick=()=>show(m);res.appendChild(li)}}
-function show(m){res.innerHTML='';q.value=m.name; ans.classList.remove('hidden');window.track&&track('printer_select',{printer_model:m.name});
- ans.innerHTML=`<h3>✅ ${m.name} is supported · Native arm64 ${engineOf(m.id)}</h3>
- <p><a class="btn" href="https://github.com/theshiver/apple-silicon-printer-drivers/releases/download/v2.1.2/Mac-Printer-Drivers-2.1.2.pkg" data-loc="search">⬇ Download the free driver</a></p>
- <p>Plugged in with USB? The installer sets it up by itself. <a href="${BASE}/${modelPath(m)}/">Wi-Fi and more help for the ${m.name} →</a></p>`;
+ if(!hits.length){emptyEl.textContent=STR.nomatch;emptyEl.classList.remove('hidden');announce(STR.nomatch);return}
+ emptyEl.classList.add('hidden');emptyEl.textContent='';
+ hits.forEach(([,m],i)=>{const li=document.createElement('li');li.id='res-opt-'+i;li.setAttribute('role','option');li.setAttribute('aria-selected','false');li._m=m;const strong=document.createElement('strong');strong.textContent=m.name;const sp=document.createElement('span');sp.textContent=engineOf(m.id);li.append(strong,sp);li.addEventListener('click',()=>show(m));res.appendChild(li)});
+ res.hidden=false;q.setAttribute('aria-expanded','true');
+ announce(hits.length===1?STR.countOne:STR.countMany.replace('{n}',String(hits.length)))}
+function show(m){closeList();emptyEl.classList.add('hidden');emptyEl.textContent='';q.value=m.name;ans.classList.remove('hidden');window.track&&track('printer_select',{printer_model:m.name});
+ const eng=engineOf(m.id),okLine=STR.ok.replace('{name}',m.name)+' · Native arm64 '+eng;
+ ans.innerHTML=`<h3>✅ ${esc(okLine)}</h3>
+ <p><a class="btn" href="${PKG_URL}" data-loc="search">⬇ ${esc(STR.dl)}</a></p>
+ <p>${esc(STR.usb)} <a href="${BASE}/${modelPath(m)}/">${esc(STR.more.replace('{name}',m.name))}</a></p>`;
+ announce(okLine);
  history.replaceState(null,'','#'+encodeURIComponent(m.id));ans.scrollIntoView({behavior:'smooth',block:'center'})}
-q.addEventListener('input',search);q.addEventListener('keydown',e=>{const items=[...res.children];if(e.key==='ArrowDown'){sel=Math.min(sel+1,items.length-1)}else if(e.key==='ArrowUp'){sel=Math.max(sel-1,0)}else if(e.key==='Enter'){if(items[sel]||items[0])(items[sel]||items[0]).click();return}else return;items.forEach((li,i)=>li.classList.toggle('sel',i===sel));e.preventDefault()});
-function pick(){const items=[...res.children];const it=items[sel]||items[0];if(it&&it.onclick)it.click()}
-document.getElementById('qf').addEventListener('submit',e=>{e.preventDefault();pick()});
-q.addEventListener('search',pick);q.addEventListener('keyup',e=>{if(e.key==='Enter')pick()});
+function pick(){const items=[...res.children];const it=items[sel]||items[0];if(it&&it._m)show(it._m)}
+q.addEventListener('input',search);
+q.addEventListener('keydown',e=>{const items=[...res.children],open=q.getAttribute('aria-expanded')==='true'&&items.length>0;
+ if(e.key==='ArrowDown'&&open){e.preventDefault();setActive(Math.min(sel+1,items.length-1))}
+ else if(e.key==='ArrowUp'&&open){e.preventDefault();setActive(Math.max(sel-1,0))}
+ else if(e.key==='Enter'&&open){e.preventDefault();pick()}
+ else if(e.key==='Escape'&&open){e.preventDefault();closeList()}
+ else if(e.key==='Tab'&&open){closeList()}});
+document.getElementById('qf').addEventListener('submit',e=>{e.preventDefault()});
+document.addEventListener('click',e=>{if(box&&!box.contains(e.target))closeList()});
 (async()=>{const h=decodeURIComponent(location.hash.slice(1));if(h){await load();const m=MODELS.find(x=>x.id===h);if(m)show(m)}})();
 </script>
 </div>

@@ -146,17 +146,19 @@ footer{color:var(--muted);font-size:.88rem;margin-top:36px;border-top:1px solid 
 <span class="eyebrow">macOS 27 Golden Gate, macOS 26 Tahoe и macOS 15 Sequoia</span>
 <h1>Драйверы принтеров для Mac с Apple Silicon</h1>
 <p class="lead">Принтер перестал работать после обновления macOS? Бесплатный нативный драйвер снова запускает 3 779 принтеров Canon, Epson, HP, Brother и Samsung на Apple Silicon.</p>
-<div id="search">
-<form id="qf" onsubmit="return false"><input type="search" id="q" aria-label="Модель принтера" placeholder="Введите модель принтера, например Canon MP250" autocomplete="off"></form>
-<ul id="results"></ul>
-<div id="answer" class="search-result hidden"></div>
+<style>.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}.search-nomatch{padding:10px 14px;border:1px solid var(--line);border-radius:10px;background:var(--card);font-size:.95rem;margin:8px 0 0}</style><div id="search">
+<form id="qf" onsubmit="return false"><input type="search" id="q" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="results" aria-label="Модель принтера" placeholder="Введите модель принтера, например Canon MP250" autocomplete="off"></form>
+<div id="search-status" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
+<ul id="results" role="listbox" aria-label="Подходящие модели принтеров" hidden></ul>
+<p id="search-nomatch" class="search-nomatch hidden"></p>
+<div id="answer" class="search-result hidden" role="region" aria-label="Выбранный принтер"></div>
 <p class="note" style="margin:.45em 0 .8em">Не нашли? Введите только номер модели. Если его всё равно нет, этот драйвер такой принтер не поддерживает. А если macOS сама настраивает ваш принтер (AirPrint), всё это вам не нужно.</p>
 </div>
 <div class="cta-row">
 <a class="btn" href="https://github.com/theshiver/apple-silicon-printer-drivers/releases/download/v2.1.2/Mac-Printer-Drivers-2.1.2.pkg" data-loc="card">⬇ Скачать бесплатный драйвер</a>
 <span class="brew-chip"><code>brew install --cask theshiver/tap/mac-printer-drivers</code><button type="button" class="js-copy" data-copy="brew install --cask theshiver/tap/mac-printer-drivers" data-done="Скопировано">Копировать</button></span>
 </div>
-<div class="trust-strip"><span>Бесплатно · Подписан и проверен Apple · Любой Mac с Apple Silicon, macOS 12 или новее</span><span>· Более 14 900 скачиваний · 114 звёзд на <a href="https://github.com/theshiver/apple-silicon-printer-drivers">GitHub</a> · Без регистрации</span></div>
+<div class="trust-strip"><span>Бесплатно · Подписан и проверен Apple · Любой Mac с Apple Silicon, macOS 12 или новее</span><span>· Более 15 200 скачиваний · 115 звёзд на <a href="https://github.com/theshiver/apple-silicon-printer-drivers">GitHub</a> · Без регистрации</span></div>
 
 </div><div class="mac-win" data-sub-bad="Ожидание · Intel-драйвер производителя" data-sub-good="Ожидание · Нативный arm64 Gutenprint 5.3.5" data-msg-bad="ПО несовместимо" data-msg-good="Готов к печати" data-foot-bad="Заблокирован в macOS 27 без нативного ARM64-драйвера" data-foot-good="Настроен по USB автоматически · Готов к AirPrint">
 <div class="mac-titlebar"><div class="dots"><i></i><i></i><i></i></div><div class="mac-title">Принтеры и сканеры</div>
@@ -168,7 +170,7 @@ footer{color:var(--muted);font-size:.88rem;margin-top:36px;border-top:1px solid 
 </div></div></section>
 
 <section class="band" id="reviews"><div class="wrap">
-<div class="rev-head"><div><h2>Более 14 900 установок пользователями Mac</h2><p class="sub">Реальные отзывы с r/MacOS от людей, которые вернули к жизни старые домашние и офисные принтеры.</p></div>
+<div class="rev-head"><div><h2>Более 15 200 установок пользователями Mac</h2><p class="sub">Реальные отзывы с r/MacOS от людей, которые вернули к жизни старые домашние и офисные принтеры.</p></div>
 <div class="rev-nav"><button type="button" id="rev-prev" aria-label="Предыдущие отзывы">←</button><button type="button" id="rev-next" aria-label="Следующие отзывы">→</button></div></div>
 <div class="spotlight-quote"><div><blockquote lang="en">“Apple breaks the printer, random guy fixes 3670 of them. Classic”</blockquote><div class="qmeta">u/SoulfulDeer · 42 upvotes on r/MacOS</div></div>
 <a class="mpill" href="https://www.reddit.com/r/MacOS/comments/1xpa11l/update_on_the_free_fix_for_software_is_not/" rel="noopener">Открыть ветку r/MacOS (225 голосов) →</a></div>
@@ -209,28 +211,43 @@ footer{color:var(--muted);font-size:.88rem;margin-top:36px;border-top:1px solid 
 <div class="footer-cards"><div class="card"><strong>Поддерживается независимым Mac-разработчиком</strong><br>Собрано из оригинальных open-source драйверов (Gutenprint, brlaser, SpliX, foo2zjs), подписано и нотаризовано Apple Developer ID от <a href="https://cancetin.com/">Can Çetin</a>. Все изменения описаны в <a href="https://github.com/theshiver/apple-silicon-printer-drivers/blob/main/SECURITY.md">SECURITY.md</a> на <a href="https://github.com/theshiver/apple-silicon-printer-drivers">GitHub</a>.</div><div class="card"><strong>☕ Снова печатаете?</strong><br>Этот драйвер бесплатный и всегда таким будет. Если он избавил вас от покупки нового принтера, можно сказать спасибо чашкой кофе. <a href="https://buymeacoffee.com/cancetin" data-loc="card">Угостить кофе →</a></div></div>
 </div></section>
 <script>
-const BASE="https://macprinterdrivers.com",ALIAS={"Dai": "DNP", "PIXMA": "Canon", "imageRunner": "Canon", "Phaser": "Xerox", "e-Studio": "Toshiba", "MP": "Ricoh", "Datamax-ONeil": "Datamax", "TASKalfa": "Kyocera", "Konica": "Konica Minolta", "Fuji": "Fuji Xerox"};let MODELS=null,sel=-1,st;
+const BASE="https://macprinterdrivers.com",ALIAS={"Dai": "DNP", "PIXMA": "Canon", "imageRunner": "Canon", "Phaser": "Xerox", "e-Studio": "Toshiba", "MP": "Ricoh", "Datamax-ONeil": "Datamax", "TASKalfa": "Kyocera", "Konica": "Konica Minolta", "Fuji": "Fuji Xerox"},PKG_URL="https://github.com/theshiver/apple-silicon-printer-drivers/releases/download/v2.1.2/Mac-Printer-Drivers-2.1.2.pkg",STR={"nomatch": "\u041d\u0438\u0447\u0435\u0433\u043e \u043d\u0435 \u043d\u0430\u0439\u0434\u0435\u043d\u043e. \u0412\u0432\u0435\u0434\u0438\u0442\u0435 \u0442\u043e\u043b\u044c\u043a\u043e \u043d\u043e\u043c\u0435\u0440 \u043c\u043e\u0434\u0435\u043b\u0438 (\u043d\u0430\u043f\u0440\u0438\u043c\u0435\u0440, \u00abMP250\u00bb).", "countOne": "\u041d\u0430\u0439\u0434\u0435\u043d 1 \u043f\u043e\u0434\u0445\u043e\u0434\u044f\u0449\u0438\u0439 \u043f\u0440\u0438\u043d\u0442\u0435\u0440. \u0418\u0441\u043f\u043e\u043b\u044c\u0437\u0443\u0439\u0442\u0435 \u0441\u0442\u0440\u0435\u043b\u043a\u0438 \u0434\u043b\u044f \u0432\u044b\u0431\u043e\u0440\u0430.", "countMany": "\u041d\u0430\u0439\u0434\u0435\u043d\u043e \u043f\u043e\u0434\u0445\u043e\u0434\u044f\u0449\u0438\u0445 \u043f\u0440\u0438\u043d\u0442\u0435\u0440\u043e\u0432: {n}. \u0418\u0441\u043f\u043e\u043b\u044c\u0437\u0443\u0439\u0442\u0435 \u0441\u0442\u0440\u0435\u043b\u043a\u0438 \u0434\u043b\u044f \u0432\u044b\u0431\u043e\u0440\u0430.", "ok": "{name} \u043f\u043e\u0434\u0434\u0435\u0440\u0436\u0438\u0432\u0430\u0435\u0442\u0441\u044f", "dl": "\u0421\u043a\u0430\u0447\u0430\u0442\u044c \u0431\u0435\u0441\u043f\u043b\u0430\u0442\u043d\u044b\u0439 \u0434\u0440\u0430\u0439\u0432\u0435\u0440", "usb": "\u041f\u043e\u0434\u043a\u043b\u044e\u0447\u0451\u043d \u043f\u043e USB? \u0423\u0441\u0442\u0430\u043d\u043e\u0432\u0449\u0438\u043a \u043d\u0430\u0441\u0442\u0440\u043e\u0438\u0442 \u0435\u0433\u043e \u0441\u0430\u043c.", "more": "Wi-Fi \u0438 \u0434\u0440\u0443\u0433\u0430\u044f \u043f\u043e\u043c\u043e\u0449\u044c \u0434\u043b\u044f {name} \u2192"};let MODELS=null,sel=-1,st;
 const slug=s=>s.replace(/\+/g,' plus').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'');
+const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function modelPath(m){const w=m.name.split(' ')[0],b=ALIAS[w]||w;return slug(b)+'/'+(slug(m.name.slice((m.name.startsWith(b+' ')?b:w).length))||slug(m.name))}
 function engineOf(id){return id.startsWith('brlaser-')?'brlaser':id.startsWith('splix-')?'SpliX':id.startsWith('foo2-')?'foo2zjs':id.startsWith('hbpl1-')?'HBPL':'Gutenprint'}
-const q=document.getElementById('q'),res=document.getElementById('results'),ans=document.getElementById('answer');
+const box=document.getElementById('search'),q=document.getElementById('q'),res=document.getElementById('results'),ans=document.getElementById('answer'),statusEl=document.getElementById('search-status'),emptyEl=document.getElementById('search-nomatch');
 const norm=s=>s.toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+function announce(msg){if(!statusEl)return;if(statusEl.textContent===msg){statusEl.textContent='';requestAnimationFrame(()=>{statusEl.textContent=msg})}else{statusEl.textContent=msg}}
+function closeList(){q.removeAttribute('aria-activedescendant');res.innerHTML='';res.hidden=true;q.setAttribute('aria-expanded','false');sel=-1}
+function setActive(idx){const items=[...res.children];sel=idx;items.forEach((li,i)=>{const active=i===sel;li.classList.toggle('sel',active);li.setAttribute('aria-selected',active?'true':'false')});if(items[sel])q.setAttribute('aria-activedescendant',items[sel].id);else q.removeAttribute('aria-activedescendant')}
 async function load(){if(!MODELS){MODELS=await (await fetch('/models.json')).json();MODELS.forEach(m=>m.n=norm(m.name+' '+m.id));}}
 function score(m,terms){let s=0;for(const t of terms){if(!m.n.includes(t))return 0;s+=(m.n.split(' ').includes(t)?3:1)}return s+Math.max(0,20-m.name.length)/20}
-async function search(){await load();const terms=norm(q.value).split(' ').filter(Boolean);res.innerHTML='';sel=-1;if(!terms.length)return;
+async function search(){await load();const terms=norm(q.value).split(' ').filter(Boolean);closeList();if(!terms.length){emptyEl.classList.add('hidden');emptyEl.textContent='';announce('');return}
  const hits=MODELS.map(m=>[score(m,terms),m]).filter(x=>x[0]>0).sort((a,b)=>b[0]-a[0]).slice(0,8);
  clearTimeout(st);st=setTimeout(()=>window.track&&track('printer_search',{search_term:q.value.trim().slice(0,60),result_count:hits.length}),1500);
- if(!hits.length){res.innerHTML='<li style="cursor:default">'+"\u041d\u0438\u0447\u0435\u0433\u043e \u043d\u0435 \u043d\u0430\u0439\u0434\u0435\u043d\u043e. \u0412\u0432\u0435\u0434\u0438\u0442\u0435 \u0442\u043e\u043b\u044c\u043a\u043e \u043d\u043e\u043c\u0435\u0440 \u043c\u043e\u0434\u0435\u043b\u0438 (\u043d\u0430\u043f\u0440\u0438\u043c\u0435\u0440, \u00abMP250\u00bb)."+'</li>';return}
- for(const [,m] of hits){const li=document.createElement('li');li.innerHTML=`<strong>${m.name}</strong><span>${engineOf(m.id)}</span>`;li.onclick=()=>show(m);res.appendChild(li)}}
-function show(m){res.innerHTML='';q.value=m.name; ans.classList.remove('hidden');window.track&&track('printer_select',{printer_model:m.name});
- ans.innerHTML=`<h3>✅ ${m.name} поддерживается · Native arm64 ${engineOf(m.id)}</h3>
- <p><a class="btn" href="https://github.com/theshiver/apple-silicon-printer-drivers/releases/download/v2.1.2/Mac-Printer-Drivers-2.1.2.pkg" data-loc="search">⬇ Скачать бесплатный драйвер</a></p>
- <p>Подключён по USB? Установщик настроит его сам. <a href="${BASE}/${modelPath(m)}/">Wi-Fi и другая помощь для ${m.name} →</a></p>`;
+ if(!hits.length){emptyEl.textContent=STR.nomatch;emptyEl.classList.remove('hidden');announce(STR.nomatch);return}
+ emptyEl.classList.add('hidden');emptyEl.textContent='';
+ hits.forEach(([,m],i)=>{const li=document.createElement('li');li.id='res-opt-'+i;li.setAttribute('role','option');li.setAttribute('aria-selected','false');li._m=m;const strong=document.createElement('strong');strong.textContent=m.name;const sp=document.createElement('span');sp.textContent=engineOf(m.id);li.append(strong,sp);li.addEventListener('click',()=>show(m));res.appendChild(li)});
+ res.hidden=false;q.setAttribute('aria-expanded','true');
+ announce(hits.length===1?STR.countOne:STR.countMany.replace('{n}',String(hits.length)))}
+function show(m){closeList();emptyEl.classList.add('hidden');emptyEl.textContent='';q.value=m.name;ans.classList.remove('hidden');window.track&&track('printer_select',{printer_model:m.name});
+ const eng=engineOf(m.id),okLine=STR.ok.replace('{name}',m.name)+' · Native arm64 '+eng;
+ ans.innerHTML=`<h3>✅ ${esc(okLine)}</h3>
+ <p><a class="btn" href="${PKG_URL}" data-loc="search">⬇ ${esc(STR.dl)}</a></p>
+ <p>${esc(STR.usb)} <a href="${BASE}/${modelPath(m)}/">${esc(STR.more.replace('{name}',m.name))}</a></p>`;
+ announce(okLine);
  history.replaceState(null,'','#'+encodeURIComponent(m.id));ans.scrollIntoView({behavior:'smooth',block:'center'})}
-q.addEventListener('input',search);q.addEventListener('keydown',e=>{const items=[...res.children];if(e.key==='ArrowDown'){sel=Math.min(sel+1,items.length-1)}else if(e.key==='ArrowUp'){sel=Math.max(sel-1,0)}else if(e.key==='Enter'){if(items[sel]||items[0])(items[sel]||items[0]).click();return}else return;items.forEach((li,i)=>li.classList.toggle('sel',i===sel));e.preventDefault()});
-function pick(){const items=[...res.children];const it=items[sel]||items[0];if(it&&it.onclick)it.click()}
-document.getElementById('qf').addEventListener('submit',e=>{e.preventDefault();pick()});
-q.addEventListener('search',pick);q.addEventListener('keyup',e=>{if(e.key==='Enter')pick()});
+function pick(){const items=[...res.children];const it=items[sel]||items[0];if(it&&it._m)show(it._m)}
+q.addEventListener('input',search);
+q.addEventListener('keydown',e=>{const items=[...res.children],open=q.getAttribute('aria-expanded')==='true'&&items.length>0;
+ if(e.key==='ArrowDown'&&open){e.preventDefault();setActive(Math.min(sel+1,items.length-1))}
+ else if(e.key==='ArrowUp'&&open){e.preventDefault();setActive(Math.max(sel-1,0))}
+ else if(e.key==='Enter'&&open){e.preventDefault();pick()}
+ else if(e.key==='Escape'&&open){e.preventDefault();closeList()}
+ else if(e.key==='Tab'&&open){closeList()}});
+document.getElementById('qf').addEventListener('submit',e=>{e.preventDefault()});
+document.addEventListener('click',e=>{if(box&&!box.contains(e.target))closeList()});
 (async()=>{const h=decodeURIComponent(location.hash.slice(1));if(h){await load();const m=MODELS.find(x=>x.id===h);if(m)show(m)}})();
 </script>
 
