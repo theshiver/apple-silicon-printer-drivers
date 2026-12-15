@@ -77,7 +77,7 @@ typedef struct {
 } bitw;
 
 /* Append the low n bits of v (n <= 24), most significant first. */
-static void bw_put(bitw *w, uint32_t v, int n)
+static inline void bw_put(bitw *w, uint32_t v, int n)
 {
     if (n <= 0)
         return;
@@ -85,8 +85,16 @@ static void bw_put(bitw *w, uint32_t v, int n)
     w->nacc += n;
     while (w->nacc >= 8) {
         w->nacc -= 8;
-        if (buf_byte(&w->buf, (uint8_t)(w->acc >> w->nacc)) < 0)
-            w->err = 1;
+        uint8_t byte = (uint8_t)(w->acc >> w->nacc);
+        if (!w->err) {
+            if (w->buf.len < w->buf.cap) {
+                w->buf.data[w->buf.len++] = byte;
+            } else if (buf_reserve(&w->buf, 1) == 0) {
+                w->buf.data[w->buf.len++] = byte;
+            } else {
+                w->err = 1;
+            }
+        }
     }
     w->acc &= (1u << w->nacc) - 1u;
 }
@@ -142,36 +150,46 @@ static void put_run_length(bitw *w, uint32_t n)
     }
 }
 
-/* Difference d in -128..127 (section 7.3). */
-static void put_diff(bitw *w, int d)
+/* Difference codes indexed by (uint8_t)d for d in -128..127 (section 7.3). */
+static const struct { uint16_t bits; uint8_t len; } diff_code[256] = {
+    {0x000,  3}, {0x001,  3}, {0x00C,  5}, {0x00D,  5}, {0x020,  6}, {0x021,  6}, {0x022,  6}, {0x023,  6},
+    {0x050,  7}, {0x051,  7}, {0x052,  7}, {0x053,  7}, {0x054,  7}, {0x055,  7}, {0x056,  7}, {0x057,  7},
+    {0x180,  9}, {0x181,  9}, {0x182,  9}, {0x183,  9}, {0x184,  9}, {0x185,  9}, {0x186,  9}, {0x187,  9},
+    {0x188,  9}, {0x189,  9}, {0x18A,  9}, {0x18B,  9}, {0x18C,  9}, {0x18D,  9}, {0x18E,  9}, {0x18F,  9},
+    {0x190,  9}, {0x191,  9}, {0x192,  9}, {0x193,  9}, {0x194,  9}, {0x195,  9}, {0x196,  9}, {0x197,  9},
+    {0x198,  9}, {0x199,  9}, {0x19A,  9}, {0x19B,  9}, {0x19C,  9}, {0x19D,  9}, {0x19E,  9}, {0x19F,  9},
+    {0x380, 10}, {0x381, 10}, {0x382, 10}, {0x383, 10}, {0x384, 10}, {0x385, 10}, {0x386, 10}, {0x387, 10},
+    {0x388, 10}, {0x389, 10}, {0x38A, 10}, {0x38B, 10}, {0x38C, 10}, {0x38D, 10}, {0x38E, 10}, {0x38F, 10},
+    {0x390, 10}, {0x391, 10}, {0x392, 10}, {0x393, 10}, {0x394, 10}, {0x395, 10}, {0x396, 10}, {0x397, 10},
+    {0x398, 10}, {0x399, 10}, {0x39A, 10}, {0x39B, 10}, {0x39C, 10}, {0x39D, 10}, {0x39E, 10}, {0x39F, 10},
+    {0x780, 11}, {0x781, 11}, {0x782, 11}, {0x783, 11}, {0x784, 11}, {0x785, 11}, {0x786, 11}, {0x787, 11},
+    {0x788, 11}, {0x789, 11}, {0x78A, 11}, {0x78B, 11}, {0x78C, 11}, {0x78D, 11}, {0x78E, 11}, {0x78F, 11},
+    {0x790, 11}, {0x791, 11}, {0x792, 11}, {0x793, 11}, {0x794, 11}, {0x795, 11}, {0x796, 11}, {0x797, 11},
+    {0x798, 11}, {0x799, 11}, {0x79A, 11}, {0x79B, 11}, {0x79C, 11}, {0x79D, 11}, {0x79E, 11}, {0x79F, 11},
+    {0x7A0, 11}, {0x7A1, 11}, {0x7A2, 11}, {0x7A3, 11}, {0x7A4, 11}, {0x7A5, 11}, {0x7A6, 11}, {0x7A7, 11},
+    {0x7A8, 11}, {0x7A9, 11}, {0x7AA, 11}, {0x7AB, 11}, {0x7AC, 11}, {0x7AD, 11}, {0x7AE, 11}, {0x7AF, 11},
+    {0x7F0, 11}, {0x7EF, 11}, {0x7EE, 11}, {0x7ED, 11}, {0x7EC, 11}, {0x7EB, 11}, {0x7EA, 11}, {0x7E9, 11},
+    {0x7E8, 11}, {0x7E7, 11}, {0x7E6, 11}, {0x7E5, 11}, {0x7E4, 11}, {0x7E3, 11}, {0x7E2, 11}, {0x7E1, 11},
+    {0x7E0, 11}, {0x7DF, 11}, {0x7DE, 11}, {0x7DD, 11}, {0x7DC, 11}, {0x7DB, 11}, {0x7DA, 11}, {0x7D9, 11},
+    {0x7D8, 11}, {0x7D7, 11}, {0x7D6, 11}, {0x7D5, 11}, {0x7D4, 11}, {0x7D3, 11}, {0x7D2, 11}, {0x7D1, 11},
+    {0x7D0, 11}, {0x7CF, 11}, {0x7CE, 11}, {0x7CD, 11}, {0x7CC, 11}, {0x7CB, 11}, {0x7CA, 11}, {0x7C9, 11},
+    {0x7C8, 11}, {0x7C7, 11}, {0x7C6, 11}, {0x7C5, 11}, {0x7C4, 11}, {0x7C3, 11}, {0x7C2, 11}, {0x7C1, 11},
+    {0x7C0, 11}, {0x3BF, 10}, {0x3BE, 10}, {0x3BD, 10}, {0x3BC, 10}, {0x3BB, 10}, {0x3BA, 10}, {0x3B9, 10},
+    {0x3B8, 10}, {0x3B7, 10}, {0x3B6, 10}, {0x3B5, 10}, {0x3B4, 10}, {0x3B3, 10}, {0x3B2, 10}, {0x3B1, 10},
+    {0x3B0, 10}, {0x3AF, 10}, {0x3AE, 10}, {0x3AD, 10}, {0x3AC, 10}, {0x3AB, 10}, {0x3AA, 10}, {0x3A9, 10},
+    {0x3A8, 10}, {0x3A7, 10}, {0x3A6, 10}, {0x3A5, 10}, {0x3A4, 10}, {0x3A3, 10}, {0x3A2, 10}, {0x3A1, 10},
+    {0x3A0, 10}, {0x1BF,  9}, {0x1BE,  9}, {0x1BD,  9}, {0x1BC,  9}, {0x1BB,  9}, {0x1BA,  9}, {0x1B9,  9},
+    {0x1B8,  9}, {0x1B7,  9}, {0x1B6,  9}, {0x1B5,  9}, {0x1B4,  9}, {0x1B3,  9}, {0x1B2,  9}, {0x1B1,  9},
+    {0x1B0,  9}, {0x1AF,  9}, {0x1AE,  9}, {0x1AD,  9}, {0x1AC,  9}, {0x1AB,  9}, {0x1AA,  9}, {0x1A9,  9},
+    {0x1A8,  9}, {0x1A7,  9}, {0x1A6,  9}, {0x1A5,  9}, {0x1A4,  9}, {0x1A3,  9}, {0x1A2,  9}, {0x1A1,  9},
+    {0x1A0,  9}, {0x05F,  7}, {0x05E,  7}, {0x05D,  7}, {0x05C,  7}, {0x05B,  7}, {0x05A,  7}, {0x059,  7},
+    {0x058,  7}, {0x027,  6}, {0x026,  6}, {0x025,  6}, {0x024,  6}, {0x00F,  5}, {0x00E,  5}, {0x002,  3},
+};
+
+/* Difference d in -128..127 (section 7.3), passed as (uint8_t)d. */
+static inline void put_diff(bitw *w, uint8_t delta)
 {
-    if (d == 0) {
-        bw_put(w, 0x0, 3);
-        return;
-    }
-    if (d == 1) {
-        bw_put(w, 0x1, 3);
-        return;
-    }
-    if (d == -1) {
-        bw_put(w, 0x2, 3);
-        return;
-    }
-    uint32_t s = d < 0 ? 1u : 0u;
-    uint32_t a = (uint32_t)(d < 0 ? -d : d);
-    if (a <= 3) {
-        bw_put(w, 0x3, 3); bw_put(w, s, 1); bw_put(w, a - 2, 1);
-    } else if (a <= 7) {
-        bw_put(w, 0x4, 3); bw_put(w, s, 1); bw_put(w, a - 4, 2);
-    } else if (a <= 15) {
-        bw_put(w, 0x5, 3); bw_put(w, s, 1); bw_put(w, a - 8, 3);
-    } else if (a <= 47) {
-        bw_put(w, 0x6, 3); bw_put(w, s, 1); bw_put(w, a - 16, 5);
-    } else if (a <= 79) {
-        bw_put(w, 0xE, 4); bw_put(w, s, 1); bw_put(w, a - 48, 5);
-    } else {
-        bw_put(w, 0xF, 4); bw_put(w, s, 1); bw_put(w, a - 80, 6);
-    }
+    bw_put(w, diff_code[delta].bits, diff_code[delta].len);
 }
 
 /* ------------------------------------------------------------------------ */
@@ -267,11 +285,10 @@ int hbpl_encode_page(const uint8_t *pixels, int stride, int height, int color,
     int rotor[5] = { 0, 1, 2, 3, 4 };
     int bit = 0, table = 0;
     long stat = 0;
-    long p = 0;
+    long p = 0, col = 0;
     int rc = 0;
 
     while (p < N) {
-        const long col = p % W;
         const long limit = (N - p) < HBPL_MAX_RUN ? (N - p) : HBPL_MAX_RUN;
         const long to_row_end = W - col;
 
@@ -284,18 +301,24 @@ int hbpl_encode_page(const uint8_t *pixels, int stride, int height, int color,
                 if (lo[k] <= col && col <= hi[k]) {
                     lim = 0;
                 } else {
-                    long d = ((lo[k] - col) % W + W) % W;
+                    long d = lo[k] - col;
+                    if (d < 0)
+                        d += W;
                     if (d < lim)
                         lim = d;
                 }
             }
             /* key = min(run, W - col): only scan as far as the key can matter. */
             long cap = lim < to_row_end ? lim : to_row_end;
-            long key = cap > 0 ? run_equal(img, bpp, p, off[k], cap) : 0;
+            if (cap <= best_key)
+                continue;
+            long key = run_equal(img, bpp, p, off[k], cap);
             if (key > best_key) {
                 best = s;
                 best_key = key;
                 best_lim = lim;
+                if (best_key == to_row_end)
+                    break;
             }
         }
 
@@ -304,10 +327,12 @@ int hbpl_encode_page(const uint8_t *pixels, int stride, int height, int color,
             put_token(&tok, table, 5);
             const uint8_t *cur = img + p * bpp, *left = img + (p - 1) * bpp;
             for (int c = 0; c < nch; c++)
-                put_diff(&diff[c], (int)(int8_t)(uint8_t)(cur[c] - left[c]));
+                put_diff(&diff[c], (uint8_t)(cur[c] - left[c]));
             bit = 0;
             stat--;
             p++;
+            if (++col == W)
+                col = 0;
             continue;
         }
 
@@ -322,7 +347,7 @@ int hbpl_encode_page(const uint8_t *pixels, int stride, int height, int color,
                 rotor[s] = rotor[s - 1];
             rotor[0] = k;
         }
-        if (p == 0 || (p + n - 1) / W > (p - 1) / W) {
+        if (col == 0 || n > to_row_end) {
             if ((stat > 8 || stat < -8) && ((stat < 0) != (table == 1))) {
                 put_token(&tok, table, 6);
                 table ^= 1;
@@ -339,6 +364,12 @@ int hbpl_encode_page(const uint8_t *pixels, int stride, int height, int color,
         put_run_length(&tok, (uint32_t)n);
         bit = n < HBPL_MAX_RUN ? 1 : 0;
         p += n;
+        col += n;
+        if (col >= W) {
+            col -= W;
+            if (col >= W)
+                col %= W;
+        }
     }
 
     free(work);
