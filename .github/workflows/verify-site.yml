@@ -1,0 +1,21 @@
+name: Verify site indexation
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Verify robots noindex, sitemap, and IndexNow alignment
+        run: python3 site/verify-indexation.py
+
+      - name: Run site indexation regression tests
+        run: python3 -m unittest tests/test_site_indexation.py -v

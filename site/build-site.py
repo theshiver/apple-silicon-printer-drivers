@@ -293,7 +293,7 @@ def trust_box(lang="en"):
     t = T[lang]
     return f'<div class="card"><strong>{t["trust_title"]}</strong><br>{fill(t["trust_body"], repo=REPO)}</div>'
 
-def page(title, desc, canonical, body, jsonld=None, keywords="", robots="", googlebot="", lang="en", alts=None, switch_alts=None, track=None, wide=False):
+def page(title, desc, canonical, body, jsonld=None, keywords="", robots="", lang="en", alts=None, switch_alts=None, track=None, wide=False):
     """alts: {lang: url} for hreflang; switch_alts: {lang: url} for UI language switcher."""
     t = T[lang]; pre = f"{BASE}/{P(lang)}"
     data = html.escape(json.dumps({"page_type": "other", **(track or {})}), quote=True)
@@ -320,7 +320,6 @@ def page(title, desc, canonical, body, jsonld=None, keywords="", robots="", goog
 <meta name="description" content="{html.escape(desc)}">
 {f'<meta name="keywords" content="{html.escape(keywords)}">' if keywords else ''}
 {f'<meta name="robots" content="{robots}">' if robots else ''}
-{f'<meta name="googlebot" content="{googlebot}">' if googlebot else ''}
 <link rel="canonical" href="{canonical}">{hreflang}
 <meta property="og:type" content="website"><meta property="og:title" content="{html.escape(title)}">
 <meta property="og:description" content="{html.escape(desc)}"><meta property="og:url" content="{canonical}">
@@ -442,7 +441,7 @@ def model_page(m, b, siblings, is_indexed=False):
     ]
     return page(title, desc, url, body, ld,
                 keywords=f"{name} driver mac, {name} mac driver, {name} macos 27, {name} macos 27 golden gate, {name} mac tahoe, {name} apple silicon, {name} m1, {b} printer driver mac",
-                googlebot="" if is_indexed else "noindex, follow",
+                robots="" if is_indexed else "noindex, follow",
                 track={"page_type": "model", "printer_brand": b, "printer_model": name})
 
 # ---- write model pages
@@ -662,7 +661,7 @@ def home_page(l):
     indexed = l in INDEXED_LANGS
     alts = alts_for("", INDEXED_LANGS) if indexed else None
     return page(t["home_title"], desc, pre, body, ld, lang=l, alts=alts, switch_alts=alts_for(""),
-                googlebot="" if indexed else "noindex, follow", track={"page_type": "home"}, keywords=t["home_keywords"], wide=True)
+                robots="" if indexed else "noindex, follow", track={"page_type": "home"}, keywords=t["home_keywords"], wide=True)
 
 def brand_page(b, l):
     t = T[l]; pre = f"{BASE}/{P(l)}"; ms = sorted(by_brand[b], key=lambda m: m["name"].lower()); n = num(len(ms), l); e = html.escape(b)
@@ -702,7 +701,7 @@ def brand_page(b, l):
            "itemListElement": [{"@type": "ListItem", "position": i + 1, "name": m["name"], "url": f"{BASE}/{model_path(m)}/"} for i, m in enumerate(ms[:200])]},
           faq_ld(qa), crumbs_ld([(t["crumb_home"], pre), (t["crumb_brands"], f"{pre}brands/"), (b, f"{pre}{slug(b)}/")])]
     return page(title, fill(t["brand_desc"], b=b, n=n, macos=t["macos"]), f"{pre}{slug(b)}/", body, ld, lang=l, alts=alts,
-                switch_alts=switch_alts, googlebot="" if indexed else "noindex, follow",
+                switch_alts=switch_alts, robots="" if indexed else "noindex, follow",
                 track={"page_type": "brand", "printer_brand": b}, keywords=fill(t["brand_keywords"], b=b))
 
 def apple_page(l):
@@ -762,13 +761,13 @@ def apple_page(l):
 {search_script(t)}
 """
     return page(t["apple_title"], fill(t["apple_desc"], n=n), f"{pre}apple/", body, lang=l, alts=None, switch_alts=alts_for("apple/"),
-                googlebot="" if l == "en" else "noindex, follow", track={"page_type": "landing"}, keywords=t["home_keywords"], wide=True)
+                robots="" if l == "en" else "noindex, follow", track={"page_type": "landing"}, keywords=t["home_keywords"], wide=True)
 
 def brands_index(l):
     t = T[l]; pre = f"{BASE}/{P(l)}"; n = num(len(models), l)
     return page(t["brands_title"], fill(t["brands_desc"], n=n, brands=len(BRANDS)), f"{pre}brands/",
                 f"<h1>{t['brands_h1']}</h1><p class='lead'>{fill(t['brands_lead'], n=n)}</p>{brand_grid_html(l, BRANDS)}",
-                lang=l, alts=None, switch_alts=alts_for("brands/"), googlebot="" if l == "en" else "noindex, follow")
+                lang=l, alts=None, switch_alts=alts_for("brands/"), robots="" if l == "en" else "noindex, follow")
 
 def help_page(l):
     t = T[l]; pre = f"{BASE}/{P(l)}"; f = t["faq"]
@@ -780,7 +779,7 @@ def help_page(l):
             f"{guides}{faq_list(trouble_qa[:-1])}"
             f"<h2>{t['more_trouble_h2']}</h2>{faq_list(extra_faq + [trouble_qa[-1]])}{coffee_card(l)}")
     return page(t["help_title"], t["help_desc"], f"{pre}troubleshooting/", body, [faq_ld(trouble_qa + extra_faq), crumbs_ld([(t["crumb_home"], pre), (t["crumb_help"], f"{pre}troubleshooting/")])],
-                lang=l, alts=None, switch_alts=alts_for("troubleshooting/"), googlebot="" if l == "en" else "noindex, follow", keywords=t["help_keywords"])
+                lang=l, alts=None, switch_alts=alts_for("troubleshooting/"), robots="" if l == "en" else "noindex, follow", keywords=t["help_keywords"])
 
 def iphone_page(l):
     t = T[l]; pre = f"{BASE}/{P(l)}"
@@ -796,7 +795,7 @@ def iphone_page(l):
     ld = [faq_ld(t["iphone_faq"]), {"@context": "https://schema.org", "@type": "HowTo", "name": t["iphone_how"], "step": [{"@type": "HowToStep", "text": x} for x in t["iphone_steps"]]},
           crumbs_ld([(t["crumb_home"], pre), (t["iphone_crumb"], f"{pre}print-from-iphone/")])]
     return page(t["iphone_title"], t["iphone_desc"], f"{pre}print-from-iphone/", body, ld, lang=l, alts=None, switch_alts=alts_for("print-from-iphone/"),
-                googlebot="" if l == "en" else "noindex, follow", track={"page_type": "iphone"}, keywords=t["iphone_keywords"])
+                robots="" if l == "en" else "noindex, follow", track={"page_type": "iphone"}, keywords=t["iphone_keywords"])
 
 def privacy_page(l):
     t = T[l]; pre = f"{BASE}/{P(l)}"
@@ -804,7 +803,7 @@ def privacy_page(l):
 <h2>{t["privacy_analytics_h2"]}</h2><p>{t["privacy_analytics"]}</p>
 <h2>{t["privacy_hosting_h2"]}</h2><p>{t["privacy_hosting"]}</p>
 <h2>{t["privacy_contact_h2"]}</h2><p>{fill(t["privacy_contact"], repo=REPO)}</p>"""
-    return page(t["privacy_title"], t["privacy_desc"], f"{pre}privacy/", body, lang=l, googlebot="noindex, follow")
+    return page(t["privacy_title"], t["privacy_desc"], f"{pre}privacy/", body, lang=l, robots="noindex, follow")
 
 def fix_page(g):
     url = f"{BASE}/fix/{g['slug']}/"
