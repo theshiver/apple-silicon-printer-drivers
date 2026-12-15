@@ -200,83 +200,177 @@ static int read_page(cups_raster_t *r, const cups_page_header2_t *h, unsigned ch
     return 0;
 }
 
-static int read_rgb_page(cups_raster_t *r, const cups_page_header2_t *h, unsigned char **planes, unsigned w, unsigned rows)
+typedef struct {
+    unsigned char *line;
+    size_t line_cap;
+    int16_t *err_cur;
+    int16_t *err_nxt;
+    size_t err_cap;
+} rgb_bufs_t;
+
+static void free_rgb_bufs(rgb_bufs_t *b)
+{
+    free(b->line);
+    free(b->err_cur);
+    free(b->err_nxt);
+    b->line = NULL;
+    b->err_cur = NULL;
+    b->err_nxt = NULL;
+    b->line_cap = 0;
+    b->err_cap = 0;
+}
+
+#define DITHER_CH(raw, p, acc, step) do { \
+    int _raw = (raw); \
+    if (_raw) { \
+        if (_raw == 255) { \
+            (acc) |= mask; \
+        } else { \
+            int _val = _raw + ec[p]; \
+            int _bit = _val >= 128; \
+            if (_bit) \
+                (acc) |= mask; \
+            int _e = _val - (_bit ? 255 : 0); \
+            ec[(step) + (p)] += (int16_t)((_e * 7) / 16); \
+            en[(step) + (p)] += (int16_t)(_e / 16); \
+            en[p]            += (int16_t)((_e * 5) / 16); \
+            en[-(step) + (p)] += (int16_t)((_e * 3) / 16); \
+        } \
+    } \
+} while (0)
+
+static int read_rgb_page(cups_raster_t *r, const cups_page_header2_t *h, unsigned char **planes,
+                         unsigned w, unsigned rows, rgb_bufs_t *bufs)
 {
     size_t bpl = (w + 7) / 8;
-    unsigned char *line = malloc(h->cupsBytesPerLine);
     unsigned x0 = (unsigned)(h->cupsImagingBBox[0] * h->HWResolution[0] / 72 + 0.5);
     unsigned y0 = (unsigned)((h->cupsPageSize[1] - h->cupsImagingBBox[3]) * h->HWResolution[1] / 72 + 0.5);
     unsigned cw = h->cupsWidth;
-    int16_t *err_cur = calloc((size_t)cw * 4, sizeof(int16_t));
-    int16_t *err_nxt = calloc((size_t)cw * 4, sizeof(int16_t));
+    unsigned active_w = x0 < w ? (cw < w - x0 ? cw : w - x0) : 0;
+    size_t line_need = h->cupsBytesPerLine;
+    size_t err_need = active_w ? (size_t)(active_w + 2) * 4 : 0;
 
-    if (!line || !err_cur || !err_nxt) {
-        free(line);
-        free(err_cur);
-        free(err_nxt);
-        return -1;
+    if (line_need > bufs->line_cap) {
+        unsigned char *p = realloc(bufs->line, line_need);
+        if (!p)
+            return -1;
+        bufs->line = p;
+        bufs->line_cap = line_need;
     }
+    if (err_need > bufs->err_cap) {
+        int16_t *ec = realloc(bufs->err_cur, err_need * sizeof(int16_t));
+        if (!ec)
+            return -1;
+        bufs->err_cur = ec;
+        int16_t *en = realloc(bufs->err_nxt, err_need * sizeof(int16_t));
+        if (!en)
+            return -1;
+        bufs->err_nxt = en;
+        bufs->err_cap = err_need;
+    }
+
+    unsigned char *line = bufs->line;
+    int16_t *err_cur = bufs->err_cur;
+    int16_t *err_nxt = bufs->err_nxt;
+    if (err_need)
+        memset(err_cur, 0, err_need * sizeof(int16_t));
+
     for (int p = 0; p < 4; p++)
         memset(planes[p], 0, bpl * rows);
+
     for (unsigned y = 0; y < h->cupsHeight; y++) {
-        if (cupsRasterReadPixels(r, line, h->cupsBytesPerLine) != h->cupsBytesPerLine) {
-            free(line);
-            free(err_cur);
-            free(err_nxt);
+        if (cupsRasterReadPixels(r, line, h->cupsBytesPerLine) != h->cupsBytesPerLine)
             return -1;
-        }
-        if (y + y0 >= rows)
+        if (!active_w || y + y0 >= rows)
             continue;
+
         size_t row_off = (size_t)(y + y0) * bpl;
-        int rev = (int)(y & 1);
-        int dir = rev ? -1 : 1;
-        unsigned x = rev ? cw - 1 : 0;
+        unsigned char *restrict p0 = planes[0] + row_off;
+        unsigned char *restrict p1 = planes[1] + row_off;
+        unsigned char *restrict p2 = planes[2] + row_off;
+        unsigned char *restrict p3 = planes[3] + row_off;
+        unsigned char acc0 = 0, acc1 = 0, acc2 = 0, acc3 = 0;
 
-        memset(err_nxt, 0, (size_t)cw * 4 * sizeof(int16_t));
-        for (unsigned i = 0; i < cw; i++, x += (unsigned)dir) {
-            unsigned px = x + x0;
-            if (px >= w)
-                continue;
-            const unsigned char *rgb = line + (size_t)x * 3;
-            int c = 255 - rgb[0], m = 255 - rgb[1], yy = 255 - rgb[2];
-            int k = c < m ? (c < yy ? c : yy) : (m < yy ? m : yy);
-            int ch[4] = { c - k, m - k, yy - k, k };
-            size_t byte_idx = row_off + (px >> 3);
-            unsigned char mask = (unsigned char)(0x80 >> (px & 7));
+        memset(err_nxt, 0, err_need * sizeof(int16_t));
 
-            for (int p = 0; p < 4; p++) {
-                int raw = ch[p];
-                if (raw == 0)
-                    continue;
-                if (raw == 255) {
-                    planes[p][byte_idx] |= mask;
-                    continue;
+        if (!(y & 1)) {
+            size_t byte_idx = x0 >> 3;
+            unsigned char mask = (unsigned char)(0x80 >> (x0 & 7));
+            const unsigned char *restrict rgb = line;
+            int16_t *restrict ec = err_cur + 4;
+            int16_t *restrict en = err_nxt + 4;
+
+            for (unsigned i = 0; i < active_w; i++, rgb += 3, ec += 4, en += 4) {
+                if ((rgb[0] & rgb[1] & rgb[2]) != 255) {
+                    int c = 255 - rgb[0], m = 255 - rgb[1], yy = 255 - rgb[2];
+                    int k = c < m ? (c < yy ? c : yy) : (m < yy ? m : yy);
+                    DITHER_CH(c - k, 0, acc0, 4);
+                    DITHER_CH(m - k, 1, acc1, 4);
+                    DITHER_CH(yy - k, 2, acc2, 4);
+                    DITHER_CH(k, 3, acc3, 4);
                 }
-                int val = raw + err_cur[(size_t)x * 4 + p];
-                int bit = val >= 128;
-                if (bit)
-                    planes[p][byte_idx] |= mask;
-                int e = val - (bit ? 255 : 0);
-                int nx = (int)x + dir;
-                int bx = (int)x - dir;
-                if (nx >= 0 && (unsigned)nx < cw) {
-                    err_cur[(size_t)nx * 4 + p] += (int16_t)((e * 7) / 16);
-                    err_nxt[(size_t)nx * 4 + p] += (int16_t)(e / 16);
+                mask >>= 1;
+                if (!mask) {
+                    if (acc0 | acc1 | acc2 | acc3) {
+                        if (acc0) { p0[byte_idx] = acc0; acc0 = 0; }
+                        if (acc1) { p1[byte_idx] = acc1; acc1 = 0; }
+                        if (acc2) { p2[byte_idx] = acc2; acc2 = 0; }
+                        if (acc3) { p3[byte_idx] = acc3; acc3 = 0; }
+                    }
+                    byte_idx++;
+                    mask = 0x80;
                 }
-                err_nxt[(size_t)x * 4 + p] += (int16_t)((e * 5) / 16);
-                if (bx >= 0 && (unsigned)bx < cw)
-                    err_nxt[(size_t)bx * 4 + p] += (int16_t)((e * 3) / 16);
+            }
+            if (acc0 | acc1 | acc2 | acc3) {
+                if (acc0) p0[byte_idx] = acc0;
+                if (acc1) p1[byte_idx] = acc1;
+                if (acc2) p2[byte_idx] = acc2;
+                if (acc3) p3[byte_idx] = acc3;
+            }
+        } else {
+            unsigned end_px = x0 + active_w - 1;
+            size_t byte_idx = end_px >> 3;
+            unsigned char mask = (unsigned char)(0x80 >> (end_px & 7));
+            const unsigned char *restrict rgb = line + (size_t)active_w * 3;
+            int16_t *restrict ec = err_cur + (size_t)active_w * 4;
+            int16_t *restrict en = err_nxt + (size_t)active_w * 4;
+
+            for (unsigned i = 0; i < active_w; i++, ec -= 4, en -= 4) {
+                rgb -= 3;
+                if ((rgb[0] & rgb[1] & rgb[2]) != 255) {
+                    int c = 255 - rgb[0], m = 255 - rgb[1], yy = 255 - rgb[2];
+                    int k = c < m ? (c < yy ? c : yy) : (m < yy ? m : yy);
+                    DITHER_CH(c - k, 0, acc0, -4);
+                    DITHER_CH(m - k, 1, acc1, -4);
+                    DITHER_CH(yy - k, 2, acc2, -4);
+                    DITHER_CH(k, 3, acc3, -4);
+                }
+                mask = (unsigned char)(mask << 1);
+                if (!mask) {
+                    if (acc0 | acc1 | acc2 | acc3) {
+                        if (acc0) { p0[byte_idx] = acc0; acc0 = 0; }
+                        if (acc1) { p1[byte_idx] = acc1; acc1 = 0; }
+                        if (acc2) { p2[byte_idx] = acc2; acc2 = 0; }
+                        if (acc3) { p3[byte_idx] = acc3; acc3 = 0; }
+                    }
+                    byte_idx--;
+                    mask = 0x01;
+                }
+            }
+            if (acc0 | acc1 | acc2 | acc3) {
+                if (acc0) p0[byte_idx] = acc0;
+                if (acc1) p1[byte_idx] = acc1;
+                if (acc2) p2[byte_idx] = acc2;
+                if (acc3) p3[byte_idx] = acc3;
             }
         }
         int16_t *tmp = err_cur;
         err_cur = err_nxt;
         err_nxt = tmp;
     }
-    free(line);
-    free(err_cur);
-    free(err_nxt);
     return 0;
 }
+#undef DITHER_CH
 
 int main(int argc, char **argv)
 {
@@ -285,6 +379,7 @@ int main(int argc, char **argv)
     ppd_file_t *ppd;
     ppd_attr_t *attr;
     unsigned char *planes[4] = {0};
+    rgb_bufs_t rgb_bufs = {0};
     unsigned w = 0, rows = 0;
     int fd = 0, status = 0, pages = 0, input = 0;
     pid_t child = 0;
@@ -316,6 +411,7 @@ int main(int argc, char **argv)
                  : (h.cupsBitsPerColor != 1 || (color && h.cupsColorOrder != CUPS_ORDER_BANDED)))) {
             fprintf(stderr, "ERROR: rastertofoo: unexpected raster: %u bits, space %d, order %d\n",
                     h.cupsBitsPerColor, h.cupsColorSpace, h.cupsColorOrder);
+            free_rgb_bufs(&rgb_bufs);
             return 1;
         }
         if (!child) {
@@ -324,6 +420,7 @@ int main(int argc, char **argv)
 
             if (!name || !(attr = ppdFindAttr(ppd, color ? "foo2Args" : "foo2GrayArgs", name))) {
                 fprintf(stderr, "ERROR: rastertofoo: paper %ux%u is not supported\n", h.PageSize[0], h.PageSize[1]);
+                free_rgb_bufs(&rgb_bufs);
                 return 1;
             }
             snprintf(args, sizeof(args), "%s", attr->value);
@@ -331,6 +428,7 @@ int main(int argc, char **argv)
             for (int p = 0; p < 4; p++)
                 if (!(planes[p] = malloc((size_t)((w + 7) / 8) * rows))) {
                     fprintf(stderr, "ERROR: rastertofoo: out of memory\n");
+                    free_rgb_bufs(&rgb_bufs);
                     return 1;
                 }
             if ((attr = ppdFindAttr(ppd, "foo2Firmware", NULL)))
@@ -340,13 +438,15 @@ int main(int argc, char **argv)
             out = fdopen(fd, "wb");
         }
         fprintf(stderr, "PAGE: %d %u\n", ++pages, h.NumCopies ? h.NumCopies : 1);
-        if (rgb ? read_rgb_page(raster, &h, planes, w, rows) : read_page(raster, &h, planes, n, w, rows)) {
+        if (rgb ? read_rgb_page(raster, &h, planes, w, rows, &rgb_bufs) : read_page(raster, &h, planes, n, w, rows)) {
             fprintf(stderr, "ERROR: rastertofoo: raster ended early\n");
+            free_rgb_bufs(&rgb_bufs);
             return 1;
         }
         for (int p = 0; p < n; p++)
             write_plane(out, planes[p], w, rows);
     }
+    free_rgb_bufs(&rgb_bufs);
     if (!child) {
         fprintf(stderr, "ERROR: rastertofoo: no pages\n");
         return 1;
