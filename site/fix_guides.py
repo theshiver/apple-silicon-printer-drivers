@@ -1,5 +1,7 @@
 """Error guide pages and Tier-1 model hardware notes for site/build-site.py."""
 
+from table_helper import render_table
+
 FIX_GUIDES = [
     {
         "slug": "rosetta-printer-driver-macos-27",
@@ -34,10 +36,16 @@ FIX_GUIDES = [
                 "Option B: Native Apple Silicon drivers (permanent, no Rosetta)",
                 "<p>Instead of translating old Intel filters, you can install native <code>arm64</code> open-source drivers compiled specifically for Apple Silicon Macs "
                 "(Gutenprint, brlaser, SpliX and foo2zjs). They run directly on M1–M4+ Macs with no Rosetta dependency and keep working across macOS updates.</p>"
-                "<table><thead><tr><th>Approach</th><th>Survives macOS 28?</th><th>Works for older USB printers?</th><th>Setup</th></tr></thead>"
-                "<tbody><tr><td><strong>Native Apple Silicon driver</strong></td><td>Yes (native arm64)</td><td>Yes (3,777 models)</td><td>Signed .pkg installer</td></tr>"
-                "<tr><td>Reinstall Rosetta 2</td><td>No (Rosetta ends in macOS 28)</td><td>Only if vendor kexts/filters still load</td><td>Terminal command + re-add queue</td></tr>"
-                "<tr><td>AirPrint</td><td>Yes (built into macOS)</td><td>Wi-Fi/Ethernet AirPrint printers only</td><td>System Settings → Use: AirPrint</td></tr></tbody></table>",
+                + render_table(
+                    "Comparison of native Apple Silicon drivers, Rosetta 2, and AirPrint",
+                    ["Approach", "Survives macOS 28?", "Works for older USB printers?", "Setup"],
+                    [
+                        ["<strong>Native Apple Silicon driver</strong>", "Yes (native arm64)", "Yes (3,777 models)", "Signed .pkg installer"],
+                        ["Reinstall Rosetta 2", "No (Rosetta ends in macOS 28)", "Only if vendor kexts/filters still load", "Terminal command + re-add queue"],
+                        ["AirPrint", "Yes (built into macOS)", "Wi-Fi/Ethernet AirPrint printers only", "System Settings → Use: AirPrint"],
+                    ],
+                    caption_id="table-rosetta-vs-native",
+                ),
             ),
         ],
         "faq": [
@@ -226,10 +234,17 @@ FIX_GUIDES = [
                 "<p>Older Canon, Brother, Epson, HP, Samsung, and Xerox drivers install Intel-only CUPS filters inside <code>/Library/Printers/</code>. "
                 "When macOS 27 Golden Gate upgrades without Rosetta 2, CUPS cannot execute those binaries, showing <em>“The printer software is not compatible with this device”</em> or logging <code>Bad CPU type in executable</code>.</p>"
                 "<p>Even if you reinstall Rosetta 2 manually on macOS 27, Apple has announced that general Rosetta 2 support ends in <strong>macOS 28</strong> (leaving only a narrow exception for unmaintained games). Any printer still relying on Intel-only filters or vendor utilities will stop permanently when macOS 28 arrives unless you switch to AirPrint or native <code>arm64</code> drivers.</p>"
-                "<div class=\"table-wrap\"><table class=\"plain-table\"><thead><tr><th>macOS release</th><th>Intel Mac support</th><th>Rosetta 2 status</th><th>Impact on legacy printer drivers</th><th>Best action</th></tr></thead>"
-                "<tbody><tr><td><strong>macOS 26 Tahoe</strong></td><td>Final release for Intel Macs</td><td>Installed when needed</td><td>Early compatibility warnings for Intel-only plugins</td><td>Check driver architecture and plan native switch</td></tr>"
-                "<tr><td><strong>macOS 27 Golden Gate</strong></td><td>Apple Silicon only</td><td>Removed by default; manual reinstall still possible</td><td>Vendor drivers fail with “not compatible” or Filter failed</td><td>Use AirPrint or install native arm64 drivers</td></tr>"
-                "<tr><td><strong>macOS 28</strong></td><td>Apple Silicon only</td><td>General Rosetta 2 support ends</td><td>All remaining Intel CUPS filters stop permanently</td><td>Switch to native arm64 drivers or AirPrint now</td></tr></tbody></table></div>",
+                + render_table(
+                    "macOS 26, 27, and 28 printer driver and Rosetta 2 support",
+                    ["macOS release", "Intel Mac support", "Rosetta 2 status", "Impact on legacy printer drivers", "Best action"],
+                    [
+                        ["<strong>macOS 26 Tahoe</strong>", "Final release for Intel Macs", "Installed when needed", "Early compatibility warnings for Intel-only plugins", "Check driver architecture and plan native switch"],
+                        ["<strong>macOS 27 Golden Gate</strong>", "Apple Silicon only", "Removed by default; manual reinstall still possible", "Vendor drivers fail with “not compatible” or Filter failed", "Use AirPrint or install native arm64 drivers"],
+                        ["<strong>macOS 28</strong>", "Apple Silicon only", "General Rosetta 2 support ends", "All remaining Intel CUPS filters stop permanently", "Switch to native arm64 drivers or AirPrint now"],
+                    ],
+                    caption_id="table-macos-releases",
+                    plain=True,
+                ),
             ),
             (
                 "2. Four fixes in order (AirPrint, native drivers, CUPS reset, Rosetta)",
@@ -242,12 +257,20 @@ FIX_GUIDES = [
             ),
             (
                 "3. Match your error message to the exact fix",
-                "<div class=\"table-wrap\"><table class=\"plain-table\"><thead><tr><th>Error message in macOS</th><th>What caused it</th><th>Exact fix</th></tr></thead>"
-                "<tbody><tr><td><strong>“The printer software is not compatible with this device”</strong></td><td>macOS 27 blocked an Intel-only vendor driver after removing default Rosetta 2</td><td>Install native arm64 driver, delete old queue, print to “macprinterdrivers.com” entry</td></tr>"
-                "<tr><td><strong><code>Bad CPU type in executable</code></strong> (CUPS log)</td><td>CUPS tried to run an Intel filter without Rosetta 2</td><td><a href=\"/fix/rosetta-printer-driver-macos-27/\">Switch from Rosetta to native arm64 filters</a></td></tr>"
-                "<tr><td><strong>“Stopped - 'Filter' failed”</strong> or <strong>“'Data' failed”</strong></td><td>Vendor CUPS filter crashed on Apple Silicon or corrupt PPD reference</td><td><a href=\"/fix/filter-failed-mac-printer/\">Fix “Stopped - 'Filter' failed” on Mac</a></td></tr>"
-                "<tr><td><strong>“Software for this printer isn't available from Apple”</strong></td><td>Apple retired legacy vendor downloads from Software Update</td><td><a href=\"/fix/software-for-this-printer-isnt-available/\">AirPrint check + native arm64 PPD package</a></td></tr>"
-                "<tr><td><strong>“Generic PostScript Printer”</strong> or blank pages</td><td>macOS fell back to PostScript on a non-PostScript inkjet or SPL/host-based laser</td><td><a href=\"/fix/generic-postscript-printer-blank-pages/\">Pick exact model under Select Software…</a></td></tr></tbody></table></div>",
+                render_table(
+                    "Match your macOS printer error message to the exact fix",
+                    ["Error message in macOS", "What caused it", "Exact fix"],
+                    [
+                        ["<strong>“The printer software is not compatible with this device”</strong>", "macOS 27 blocked an Intel-only vendor driver after removing default Rosetta 2", "Install native arm64 driver, delete old queue, print to “macprinterdrivers.com” entry"],
+                        ["<strong><code>Bad CPU type in executable</code></strong> (CUPS log)", "CUPS tried to run an Intel filter without Rosetta 2", "<a href=\"/fix/rosetta-printer-driver-macos-27/\">Switch from Rosetta to native arm64 filters</a>"],
+                        ["<strong>“Stopped - 'Filter' failed”</strong> or <strong>“'Data' failed”</strong>", "Vendor CUPS filter crashed on Apple Silicon or corrupt PPD reference", "<a href=\"/fix/filter-failed-mac-printer/\">Fix “Stopped - 'Filter' failed” on Mac</a>"],
+                        ["<strong>“Software for this printer isn't available from Apple”</strong>", "Apple retired legacy vendor downloads from Software Update", "<a href=\"/fix/software-for-this-printer-isnt-available/\">AirPrint check + native arm64 PPD package</a>"],
+                        ["<strong>“Generic PostScript Printer”</strong> or blank pages", "macOS fell back to PostScript on a non-PostScript inkjet or SPL/host-based laser", "<a href=\"/fix/generic-postscript-printer-blank-pages/\">Pick exact model under Select Software…</a>"],
+                    ],
+                    caption_id="table-error-messages",
+                    plain=True,
+                    hide_caption=True,
+                ),
             ),
             (
                 "4. Brand-specific fixes after a macOS 27 or 28 update",
@@ -329,11 +352,18 @@ FIX_GUIDES = [
             ),
             (
                 "3. Your 3 permanent options for macOS 28",
-                "<table><thead><tr><th>Option</th><th>Works on macOS 28?</th><th>Works for older USB printers?</th><th>Cost &amp; Rosetta</th></tr></thead>"
-                "<tbody><tr><td><strong>Native arm64 open-source driver package</strong></td><td>Yes (native arm64 filters)</td><td>Yes (3,777 models)</td><td>Free, no Rosetta needed</td></tr>"
-                "<tr><td>Built-in AirPrint</td><td>Yes (native to macOS)</td><td>Wi-Fi/Ethernet AirPrint models (~2015+) only</td><td>Free, no driver needed</td></tr>"
-                "<tr><td>Manufacturer driver update</td><td>Only if vendor compiled arm64/Universal</td><td>Legacy/discontinued models rarely updated</td><td>Free, often dropped by makers</td></tr></tbody></table>"
-                "<p>Note: Our native <code>arm64</code> package is built from unmodified upstream open-source engines (Gutenprint, brlaser, SpliX, and foo2zjs) and has no Rosetta dependency, so it is built to keep working across macOS updates into macOS 28.</p>",
+                render_table(
+                    "Permanent printer driver options for macOS 28",
+                    ["Option", "Works on macOS 28?", "Works for older USB printers?", "Cost &amp; Rosetta"],
+                    [
+                        ["<strong>Native arm64 open-source driver package</strong>", "Yes (native arm64 filters)", "Yes (3,777 models)", "Free, no Rosetta needed"],
+                        ["Built-in AirPrint", "Yes (native to macOS)", "Wi-Fi/Ethernet AirPrint models (~2015+) only", "Free, no driver needed"],
+                        ["Manufacturer driver update", "Only if vendor compiled arm64/Universal", "Legacy/discontinued models rarely updated", "Free, often dropped by makers"],
+                    ],
+                    caption_id="table-macos-28-options",
+                    hide_caption=True,
+                )
+                + "<p>Note: Our native <code>arm64</code> package is built from unmodified upstream open-source engines (Gutenprint, brlaser, SpliX, and foo2zjs) and has no Rosetta dependency, so it is built to keep working across macOS updates into macOS 28.</p>",
             ),
             (
                 "4. Printers hit hardest when Rosetta 2 ends",
@@ -410,11 +440,18 @@ FIX_GUIDES = [
             ),
             (
                 "3. Native arm64 HP drivers vs. HP Smart and AirPrint",
-                "<table><thead><tr><th>Option</th><th>Works for old USB HP lasers?</th><th>HP account required?</th><th>Native arm64 (no Rosetta)?</th></tr></thead>"
-                "<tbody><tr><td><strong>Native Apple Silicon package</strong></td><td>Yes (415 HP models)</td><td>No</td><td>Yes (Gutenprint + foo2zjs)</td></tr>"
-                "<tr><td>Built-in AirPrint</td><td>No (network AirPrint models only)</td><td>No</td><td>Yes</td></tr>"
-                "<tr><td>HP Smart / HP Easy Start</td><td>Many legacy models dropped</td><td>Yes (HP Smart)</td><td>Varies by model</td></tr></tbody></table>"
-                "<p>After running the signed <code>.pkg</code> installer, USB printers set up automatically. "
+                render_table(
+                    "Native arm64 HP drivers vs. HP Smart and AirPrint",
+                    ["Option", "Works for old USB HP lasers?", "HP account required?", "Native arm64 (no Rosetta)?"],
+                    [
+                        ["<strong>Native Apple Silicon package</strong>", "Yes (415 HP models)", "No", "Yes (Gutenprint + foo2zjs)"],
+                        ["Built-in AirPrint", "No (network AirPrint models only)", "No", "Yes"],
+                        ["HP Smart / HP Easy Start", "Many legacy models dropped", "Yes (HP Smart)", "Varies by model"],
+                    ],
+                    caption_id="table-hp-options",
+                    hide_caption=True,
+                )
+                + "<p>After running the signed <code>.pkg</code> installer, USB printers set up automatically. "
                 "For network HP printers or manual setup, choose <strong>Use: Select Software…</strong> and pick the entry for your model with <strong>“macprinterdrivers.com”</strong> or <strong>“CUPS+Gutenprint”</strong> in its name.</p>",
             ),
         ],

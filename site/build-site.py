@@ -7,6 +7,7 @@ import json, re, html, datetime, pathlib, collections, sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from fix_guides import FIX_GUIDES, tier1_extra_notes
+from table_helper import render_table
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 DOCS = ROOT / "docs"
@@ -168,7 +169,7 @@ p.lead{font-size:1.12rem;color:var(--muted);margin-top:0;max-width:58ch}.sub{col
 .hero{display:grid;gap:34px;align-items:center;padding:42px 0 48px}@media(min-width:900px){.hero{grid-template-columns:1.22fr 1fr}}
 .cta-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:14px 0}
 a.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--btn-bg);color:var(--btn-fg);font-size:1.05rem;font-weight:650;text-decoration:none;padding:13px 24px;border-radius:12px}
-a.btn:hover{filter:brightness(1.08)}a.btn:focus-visible,summary:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+a.btn:hover{filter:brightness(1.08)}a.btn:focus-visible,summary:focus-visible,button:focus-visible,input:focus-visible,.table-wrap:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .brew-chip{display:inline-flex;align-items:center;gap:8px;background:var(--code);border:1px solid var(--line);border-radius:10px;padding:8px 11px;font:12.5px ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--fg);max-width:100%;overflow:auto}
 .brew-chip button{background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:3px 8px;font-family:-apple-system,sans-serif;font-size:11.5px;font-weight:600;flex:none}
 .trust-strip{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:.88rem;color:var(--muted);margin-top:8px}
@@ -241,8 +242,10 @@ button.toggle.on{background:var(--btn-bg)}button.toggle.on::after{transform:tran
 .brands a,.pill-links a{display:inline-block;margin:4px 8px 4px 0}
 .pill-links a{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:5px 12px;text-decoration:none;font-size:.88rem;color:var(--fg)}
 .pill-links a:hover{border-color:var(--accent);color:var(--accent)}
-.table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:14px;background:var(--card)}
-table{border-collapse:collapse;width:100%;font-size:.93rem}td,th{text-align:left;padding:11px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+.table-wrap{overflow-x:auto;max-width:100%;border:1px solid var(--line);border-radius:14px;background:var(--card)}
+table{border-collapse:collapse;width:100%;font-size:.93rem}table caption{caption-side:top;text-align:left;font-weight:650;font-size:.92rem;color:var(--fg);padding:11px 14px;border-bottom:1px solid var(--line);background:var(--card);position:sticky;left:0;max-width:calc(100vw - 42px)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+td,th{text-align:left;padding:11px 14px;border-bottom:1px solid var(--line);vertical-align:top}
 th{font-size:.8rem;color:var(--muted);text-transform:uppercase;letter-spacing:.03em;background:var(--elevated)}
 tbody tr:first-child{background:var(--ok-soft);font-weight:600}tbody tr:last-child td{border-bottom:0}
 .langs{position:relative;font-size:.9rem;color:var(--muted)}.langs summary{list-style:none;cursor:pointer}.langs summary::after{content:" ▾"}.langs summary::-webkit-details-marker{display:none}
@@ -517,10 +520,16 @@ def story_section(l):
             items.append(f'<div class="mstone"><span class="ver">{ver_f}</span><strong>{html.escape(title)}</strong><span>{html.escape(desc)}</span></div>')
     return f'<section class="sec"><div class="wrap"><h2>{t["story_h2"]}</h2><p class="sub">{t["story_sub"]}</p><div class="timeline">{"".join(items)}</div></div></section>'
 
-def table(head, rows):
-    th = "".join(f"<th>{h}</th>" for h in head)
-    tr = "".join("<tr>" + "".join(f'<td data-l="{html.escape(h, quote=True)}">{c}</td>' for h, c in zip(head, r)) + "</tr>" for r in rows)
-    return f'<div class="table-wrap"><table class=stack><thead><tr>{th}</tr></thead><tbody>{tr}</tbody></table></div>'
+def table(head, rows, caption="", caption_id=None, plain=False, hide_caption=True):
+    return render_table(
+        caption or "Comparison table",
+        head,
+        rows,
+        caption_id=caption_id,
+        plain=plain,
+        stack=True,
+        hide_caption=hide_caption,
+    )
 def app_mock(l):
     t = T[l]; on = html.escape(t["app_on"], quote=True); off = html.escape(t["app_off"], quote=True)
     return (f'<div class="sw-win"><div class="sw-head">Mac Printer Drivers AirPrint</div><div class="sw-sub">{html.escape(t["airprint_hint"])}</div>'
@@ -640,7 +649,7 @@ def home_page(l):
 {en_guides}
 
 <h2 id="options" style="margin-top:2.2em">{t["options_h2"]}</h2>
-{STACK_CSS}{table(t["options_head"], rows)}
+{STACK_CSS}{table(t["options_head"], rows, caption=t["options_h2"], caption_id="table-options")}
 <p class="note">{t["limits_note"]}</p>
 
 <h2 style="margin-top:2.2em">{t["popular_h2"]}</h2>
