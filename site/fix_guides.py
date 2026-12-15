@@ -643,6 +643,176 @@ TIER1_SPECIFIC_NOTES = {
         "Use the Generic PCL 6/PCL XL profile when your exact laser printer model isn't listed but supports PCL 6 / PCL XL. "
         "Select it under System Settings → Printers & Scanners → Add → Use: Select Software… → “Generic PCL 6/PCL XL Printer - CUPS+Gutenprint”."
     ),
+    "generic/pcl-4-lf-printer": (
+        "Designed for vintage monochrome lasers (such as early LaserJet II, IIP, and III-era hardware) that speak basic 300 dpi PCL 4 with LF line endings. "
+        "Pair it with USB-to-parallel adapters or JetDirect bridges by picking “Generic PCL 4 LF Printer - CUPS+Gutenprint” under Select Software…. "
+        "Stick to standard Letter or A4 paper trays and 300 dpi resolution for the most predictable output on 1990s-era PCL 4 engines."
+    ),
+    "generic/pcl-color-laser": (
+        "Universal color PCL 5c/6 fallback for unlisted office color lasers over USB, Ethernet, or raw socket://9100 queues. "
+        "Open Printer Features to switch between Color and Grayscale output or adjust tray selection when vendor PPDs are unavailable. "
+        "If colors appear washed out or pages hang on an unfamiliar copier, try 600 dpi standard quality before enabling higher-density photo modes."
+    ),
+    "brother/dcp-1610w-series": (
+        "Compact 20 ppm wireless monochrome all-in-one (DCP-1610W / DCP-1612W) using TN-1050/TN-1030 toner and DR-1050 drum without AirPrint or PostScript. "
+        "USB configures automatically, while Wi-Fi setups pair manually under Select Software… using “Brother DCP-1610W series - macprinterdrivers.com”. "
+        "Paper feeds from a 150-sheet cassette with manual two-sided printing; flatbed scanning remains separate in Image Capture or VueScan."
+    ),
+    "brother/dcp-7065dn": (
+        "Desktop 27 ppm monochrome laser MFP with built-in automatic duplexer, 35-sheet document feeder, 250-sheet tray, and wired Ethernet (TN-450/TN-2220 toner). "
+        "Two-sided printing works over both USB and LAN queues via arm64 brlaser without needing Brother's retired Intel drivers. "
+        "For Ethernet printing, add the printer's IP via LPD or Socket and pick the “macprinterdrivers.com” profile; flatbed and ADF scanning stay in Image Capture or VueScan."
+    ),
+    "brother/dcp-l2520dw-series": (
+        "Duplex 27 ppm monochrome laser all-in-one featuring a 250-sheet cassette, single-sheet manual slot, USB, and 802.11b/g/n Wi-Fi (TN-660/TN-2320 toner). "
+        "Especially useful when printing directly over USB or when older Brother Intel queues break after a macOS upgrade. "
+        "Automatic duplex, toner save, and 600/1200 dpi controls live in Printer Features, while flatbed scanning stays in Image Capture or VueScan."
+    ),
+    "brother/hl-1110-series": (
+        "Ultra-compact 20 ppm USB-only monochrome laser (HL-1110 / HL-1112, TN-1050/TN-1030 cartridge) with a 150-sheet input tray and no network card or duplexer. "
+        "Plug straight into the Mac after installing so native arm64 brlaser replaces Brother's retired Intel filter. "
+        "Its 1 MB memory buffer expects host-rendered raster data at 600 dpi, which brlaser streams cleanly without stalling."
+    ),
+    "brother/hl-2030-series": (
+        "Classic 17 ppm USB-only personal laser (HL-2030 / HL-2035, TN-350/TN-2000 toner, DR-350 drum) with a 250-sheet tray and single-sheet manual feed slot. "
+        "Long discontinued by Brother for modern macOS, it prints reliably on Apple Silicon once old Intel queues are removed. "
+        "Envelopes and heavier cardstock feed best through the front manual slot with the rear straight-through exit door open."
+    ),
+    "brother/hl-2240-series": (
+        "Single-sided 24 ppm USB-only monochrome laser (distinct from the automatic-duplex HL-2240D) equipped with a 250-sheet tray and TN-450/TN-2220 toner. "
+        "Native arm64 brlaser handles 600 and 1200 dpi output without Rosetta; delete any stale Brother Intel entry first. "
+        "Choose manual feed in the print dialog when printing envelopes or labels through the front bypass slot."
+    ),
+    "brother/hl-l2300d-series": (
+        "Popular 27 ppm USB-only monochrome laser equipped with a hardware duplexer, 250-sheet paper drawer, and TN-660/TN-2320 toner, but no Wi-Fi or AirPrint. "
+        "Automatic two-sided printing, HQ1200 resolution, and toner save work out of the box through native arm64 brlaser. "
+        "If you also want iPhone or iPad printing over USB, toggle it on in the bundled Mac Printer Drivers AirPrint app."
+    ),
+    "canon/mg3600-series": (
+        "PIXMA MG3600 family (MG3620 / MG3650 / MG3670) wireless color all-in-one with automatic duplex, 100-sheet front tray, and 2-cartridge FINE ink tanks (PG-240/CL-241 or PG-540/CL-541). "
+        "Supports both USB and Wi-Fi queues via arm64 Gutenprint; restart once if Canon's legacy USB driver was ever installed. "
+        "Enable two-sided printing in the standard macOS print sheet and use Image Capture or VueScan for flatbed scanning."
+    ),
+    "canon/mp490-series": (
+        "PIXMA MP490 / MP492 USB photo multifunction featuring a 1.8-inch LCD, memory card slots, rear 100-sheet feed, and 2-cartridge FINE printheads (PG-210/CL-211 or PG-510/CL-511). "
+        "Because it predates AirPrint and lost official Intel drivers years ago, native Gutenprint restores direct USB printing on Apple Silicon. "
+        "Run a nozzle check from the front LCD if bands appear after sitting idle; scanning requires Image Capture or VueScan."
+    ),
+    "canon/pixma-e478": (
+        "Canon Ink Efficient E478 compact wireless color all-in-one using high-yield PG-47 black and CL-57 color cartridges with a 60-sheet rear feed and manual duplex. "
+        "USB sets up automatically after a post-install reboot if old Canon kexts existed; add Wi-Fi queues via “Canon PIXMA E478 - CUPS+Gutenprint”. "
+        "Select Plain Paper or Photo Paper Plus Glossy II in Printer Features for accurate color density; scanning is handled separately."
+    ),
+    "canon/pixma-ip110": (
+        "Ultra-portable travel color inkjet (PGI-35 black / CLI-36 color cartridges, optional LK-62 battery pack, 50-sheet rear feed) with USB and 802.11b/g/n Wi-Fi. "
+        "Native arm64 Gutenprint drives borderless photos and travel documents on Apple Silicon without Canon's discontinued Intel bundle. "
+        "For hotel or hotspot Wi-Fi printing, add the printer's local IP via Select Software… → “Canon PIXMA iP110 - CUPS+Gutenprint”."
+    ),
+    "canon/pixma-ip2700": (
+        "Entry-level USB-only single-function color inkjet (PG-510/CL-511 or PG-210/CL-211 cartridges) with a 100-sheet rear tray and borderless 4×6 photo output. "
+        "Connect directly over USB (avoiding unpowered hubs) and pick “Canon PIXMA iP2700 - CUPS+Gutenprint” if macOS tries a generic profile. "
+        "Adjust print quality and grayscale mode in Printer Features to conserve color ink on text documents."
+    ),
+    "canon/pixma-ix6550": (
+        "Wide-format A3+ (13×19 inch) single-function 5-ink photo inkjet (PGI-525 pigment black + CLI-526 dye C/M/Y/K) popular for CAD drawings, architectural drafts, and posters. "
+        "Runs over USB via native arm64 Gutenprint without Rosetta—choose A3, Tabloid, or Super B media sizes and photo paper profiles inside the macOS print dialog. "
+        "If macOS defaults to Letter/A4, create a custom paper size or pick A3+ in Page Setup before printing."
+    ),
+    "canon/pixma-mg4250": (
+        "Wireless photo all-in-one with automatic two-sided printing, a 2.4-inch color screen, 100-sheet front cassette, and SD card reader (PG-540 / CL-541 cartridges). "
+        "Prints natively over USB or Wi-Fi through arm64 Gutenprint once any leftover Canon Intel queues are removed. "
+        "Choose Photo Paper Glossy under Media Type for borderless prints, and use Image Capture or VueScan for flatbed scanning."
+    ),
+    "canon/pixma-mp280": (
+        "USB-only home all-in-one inkjet using 2-cartridge FINE printheads (PG-510/CL-511 or PG-210/CL-211) and a 100-sheet rear tray with no wireless radio or AirPrint. "
+        "Native arm64 Gutenprint restores USB printing after clearing any legacy Canon USB kernel extension with a single reboot. "
+        "Use Grayscale in Printer Features for crisp black-only text; flatbed scanning stays in Image Capture or VueScan."
+    ),
+    "canon/pixma-mx885": (
+        "Office-grade 5-ink multifunction inkjet (PGI-525 / CLI-526) offering a 35-sheet duplex ADF, auto two-sided printing, dual paper trays, USB, Ethernet, and Wi-Fi. "
+        "For Ethernet or Wi-Fi queues pick “Canon PIXMA MX885 - CUPS+Gutenprint” under Select Software… after removing Canon's legacy Intel driver. "
+        "Paper source (cassette vs. rear tray) and duplex controls are exposed in the macOS print dialog; scanning stays in Image Capture or VueScan."
+    ),
+    "canon/pixma-ts3140": (
+        "Compact entry-level wireless color all-in-one (PG-445 / CL-446 cartridges, 60-sheet rear feed, 1.5-inch monochrome LCD) popular across EMEA regions. "
+        "Native arm64 Gutenprint enables USB and Wi-Fi printing on Apple Silicon without Canon's Intel installer or cloud account. "
+        "Restart once if Canon's older USB driver was previously installed; flatbed scanning is handled separately by Image Capture or VueScan."
+    ),
+    "canon/pixma-ts3150": (
+        "European and UK wireless color inkjet all-in-one in the TS3100 line (PG-545 / CL-546 cartridges, 60-sheet rear tray, borderless photos up to 5×7 inches). "
+        "Works over USB or Wi-Fi using “Canon PIXMA TS3150 - CUPS+Gutenprint” without Rosetta on Apple Silicon Macs. "
+        "Check Media Type in Printer Features when switching between plain paper and glossy photo stock; use Image Capture or VueScan to scan."
+    ),
+    "epson/stylus-dx5000": (
+        "Legacy 4-ink DURABrite Ultra pigment all-in-one (T0711–T0714 individual cartridges, USB-only, 100-sheet rear feed, memory card slots) built before AirPrint existed. "
+        "Driven natively by arm64 Gutenprint ESC/P2 without Epson's abandoned Intel driver package. "
+        "Run a hardware nozzle check from the control panel if pigment black looks faint, and use Image Capture or VueScan for flatbed scanning."
+    ),
+    "epson/stylus-photo-r300": (
+        "Classic 6-color dye photo printer (T0481–T0486 C/M/Y/K plus Light Cyan and Light Magenta, USB-only, memory card slots, optical CD/DVD tray). "
+        "Native arm64 Gutenprint ESC/P2 exposes photo paper types, borderless sizing, and high-resolution 6-ink modes directly in Printer Features. "
+        "Switch Ink Set to 6-Color Photo when printing on glossy or luster photo paper for smooth skin tones and gradients."
+    ),
+    "epson/workforce-610": (
+        "Office 4-ink DURABrite Ultra pigment all-in-one (T069/T068 high-capacity cartridges) with a 30-sheet ADF, fax, USB, Ethernet, and Wi-Fi that predates Apple AirPrint. "
+        "Add Ethernet or Wi-Fi queues manually under Select Software… → “Epson WorkForce 610 - CUPS+Gutenprint” after installing. "
+        "Fast draft and standard plain-paper resolutions are selectable under Printer Features; this package covers printing only."
+    ),
+    "hp/laserjet-1022": (
+        "Compact 19 ppm USB monochrome laser (Q2612A 12A toner, 250-sheet tray) that speaks native PCL 5e—unlike the host-based 1018 and 1020, it needs no volatile RAM firmware upload. "
+        "Native arm64 Gutenprint drives it directly over USB without HP's retired 5.1 Intel package or Rosetta. "
+        "If macOS assigned Generic PostScript (which prints blank or garbled pages), switch the queue to “HP LaserJet 1022 - CUPS+Gutenprint”."
+    ),
+    "hp/laserjet-1320": (
+        "Workhorse 22 ppm monochrome laser (Q5949A 49A toner) with built-in automatic duplexing, 250-sheet cassette, and 10-sheet priority slot speaking PCL 5e/6. "
+        "Connect over USB or JetDirect Ethernet using “HP LaserJet 1320 - CUPS+Gutenprint” to restore reliable two-sided printing on Apple Silicon. "
+        "Avoid HP's retired 5.1 Intel pack; 600 dpi and 1200 dpi FastRes modes work cleanly under Printer Features."
+    ),
+    "hp/laserjet-pro-m1132s-mfp": (
+        "Compact 19 ppm USB monochrome laser multifunction (CE285A 85A toner, 150-sheet fold-out tray) driven by the native arm64 foo2xqx filter—no RAM firmware upload or HP Smart account required. "
+        "Delete any Generic PostScript queue (which outputs blank pages) and select “HP LaserJet Pro M1132s MFP - macprinterdrivers.com”. "
+        "Ignore HP's built-in Smart Install virtual CD volume if it mounts on desktop; printing works natively while scanning stays separate."
+    ),
+    "hp/laserjet-pro-p1102w": (
+        "Popular 19 ppm compact wireless monochrome laser (CE285A 85A toner, 150-sheet tray, USB and Wi-Fi) that frequently stalls with HP's legacy Smart Install virtual CD on modern macOS. "
+        "Native arm64 foo2zjs handles both USB and Wi-Fi printing cleanly without Rosetta or an HP account. "
+        "USB configures automatically; for Wi-Fi, add the printer's IP via Select Software… → “HP LaserJet Pro P1102w - macprinterdrivers.com”."
+    ),
+    "ricoh/aficio-mp-c3000": (
+        "A3/Tabloid 30 ppm workgroup color laser multifunction copier over Ethernet or USB using native arm64 Gutenprint PCL. "
+        "Also serves as a dependable native Apple Silicon fallback for Ricoh MP C3000 / IM C3000 PS network queues when Ricoh's legacy Intel PPD filters fail on macOS 27. "
+        "Add via IP (AppSocket/JetDirect port 9100 or LPD) and pick Color or Grayscale plus A3/Letter trays inside Printer Features."
+    ),
+    "samsung/m267x-287x-series": (
+        "Samsung Xpress M2675 / M2875 / M2876 high-speed (26–29 ppm) monochrome laser MFPs (MLT-D116S/L toner) with 40-sheet ADF and optional duplex/network ports. "
+        "Native arm64 SpliX (rastertoqpdl) restores USB and LAN/Wi-Fi printing without Rosetta; delete broken legacy queues first. "
+        "Duplex and toner-save toggles live under Printer Features, while flatbed and ADF scanning stay in Image Capture or VueScan."
+    ),
+    "samsung/ml-1865": (
+        "Ultra-compact 19 ppm monochrome SPL laser (ML-1865 USB and ML-1865W Wi-Fi, MLT-D104S cartridge, 150-sheet tray) abandoned after Samsung's printer division moved to HP. "
+        "Native arm64 SpliX configures USB automatically without Rosetta or HP's broken legacy installers. "
+        "For the wireless ML-1865W, connect it to Wi-Fi first, then add it manually under Select Software… → “Samsung ML-1865 - macprinterdrivers.com”."
+    ),
+    "samsung/ml-2010": (
+        "Classic 20 ppm USB-only monochrome SPL laser (ML-2010 / ML-2010R, ML-2010D3 cartridge) with a 150-sheet tray and no PostScript or AirPrint support. "
+        "Plug directly into your Mac after installing so native arm64 SpliX (rastertoqpdl) takes over without Rosetta. "
+        "Delete any leftover Samsung Intel queue showing “Filter” failed, and adjust darkness or toner save under Printer Features."
+    ),
+    "samsung/ml-2240": (
+        "Compact 22 ppm USB-only monochrome SPL laser (MLT-D108S toner, 150-sheet cassette) whose official Intel filter triggers “Filter” failed on modern macOS. "
+        "Remove any old Samsung queue and print to the new native arm64 SpliX “macprinterdrivers.com” entry. "
+        "Supports 600 and 1200 dpi monochrome output over direct USB without needing an HP account or Rosetta."
+    ),
+    "xerox/phaser-3140": (
+        "Compact 19 ppm USB-only monochrome laser built on a Samsung SPL print engine (108R00909 toner cartridge, 250-sheet cassette) with no AirPrint or PostScript. "
+        "Native arm64 SpliX (rastertoqpdl) restores printing on Apple Silicon once Xerox's incompatible Intel queue is removed. "
+        "Connect directly over USB rather than an unpowered hub, and toggle Toner Save or 1200 dpi resolution under Printer Features."
+    ),
+    "xerox/workcentre-6015": (
+        "Compact 4-color Hi-Q LED multifunction (6015B USB, 6015N Ethernet, 6015NI Wi-Fi; 106R01631–1634 toner) speaking host-based CMYK HBPL v2 rather than PostScript. "
+        "Driven natively by the arm64 foo2hbpl2 filter over USB or network with Color and Grayscale controls in the print dialog. "
+        "Delete any Generic PostScript queue (which produces blank pages); flatbed and ADF scanning are handled separately."
+    ),
 }
 
 

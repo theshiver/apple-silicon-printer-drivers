@@ -6,7 +6,7 @@
 import json, re, html, datetime, pathlib, collections, sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-from fix_guides import FIX_GUIDES, tier1_extra_notes
+from fix_guides import FIX_GUIDES, TIER1_SPECIFIC_NOTES, tier1_extra_notes
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 DOCS = ROOT / "docs"
@@ -111,7 +111,7 @@ INDEXED_BRANDS_I18N = {"Canon", "Brother", "HP", "Epson", "Samsung"}
 INDEXED_BRANDS_EN = {
     "Canon", "Epson", "HP", "Brother", "Samsung", "Xerox", "Kyocera",
     "Ricoh", "Oki", "Konica Minolta", "Lexmark", "Dell", "Sharp", "Apple",
-    "Toshiba", "Fuji Xerox", "Panasonic", "Kodak", "Sony", "Generic",
+    "Toshiba", "Fuji Xerox", "Fujifilm", "Panasonic", "Kodak", "Sony", "Generic",
 }
 INDEXED_MODELS = {
     "samsung/m2020-series", "samsung/m2070-series", "samsung/scx-3400", "samsung/scx-4200", "samsung/scx-4300", "samsung/scx-4521f",
@@ -126,18 +126,24 @@ INDEXED_MODELS = {
     "canon/pixma-g3010", "canon/pixma-mp250", "canon/pixma-mp495", "canon/pixma-mg5150", "canon/mg2500-series", "canon/pixma-ip4300",
     "canon/pixma-ip4700", "canon/pixma-ip110", "canon/pixma-mx885", "canon/mp490-series",
     "canon/mx410-series", "canon/mx490-series", "canon/pixma-ix6550", "canon/pixma-mg4250", "canon/mg3600-series", "canon/pixma-mp280",
-    "canon/pixma-ip2700", "canon/pixma-ts3140", "canon/pro9000-mk-ii-series",
+    "canon/pixma-ip2700", "canon/pixma-ts3140", "canon/pixma-ts3150", "canon/pixma-e478", "canon/pro9000-mk-ii-series",
     "hp/laserjet-1010", "hp/laserjet-1018", "hp/laserjet-1020", "hp/laserjet-m1005-mfp", "hp/laserjet-p1005",
     "hp/laserjet-p1006", "hp/laserjet-p1007", "hp/laserjet-pro-m12w", "hp/laserjet-pro-p1102",
     "hp/laserjet-pro-p1102w", "hp/laserjet-m1120-mfp", "hp/laserjet-pro-m1132s-mfp", "hp/laserjet-1022",
     "hp/laserjet-1320",
     "xerox/phaser-3020", "xerox/workcentre-3025", "xerox/workcentre-6015",
     "xerox/phaser-3140",
+    "ricoh/aficio-mp-c3000",
     "epson/stylus-photo-r300", "epson/workforce-610", "epson/stylus-dx5000",
     "generic/pcl-color-laser", "generic/pcl-6-pcl-xl-printer", "generic/pcl-4-lf-printer",
 }
+MODEL_DISPLAY_ALIASES = {
+    "samsung/m2020-series": "Samsung Xpress M2020 Series",
+    "samsung/m2070-series": "Samsung Xpress M2070 Series",
+}
 assert len({model_path(m) for m in models}) == len(models), "model page paths collide"
 assert INDEXED_MODELS.issubset({model_path(m) for m in models}), "indexed model path missing from models.json"
+assert INDEXED_MODELS.issubset(TIER1_SPECIFIC_NOTES), "indexed model missing from TIER1_SPECIFIC_NOTES"
 
 GA_ID = "G-RL7H0KSZYM"
 CSS = """
@@ -391,10 +397,12 @@ def model_page(m, b, siblings, is_indexed=False):
     if mid in FIRMWARE_MODELS:
         notes.append(f"<p>The {esc} loses its firmware when switched off. The driver sends it again when the printer is switched on or plugged in. Wait about half a minute before printing; a job sent right away can take up to about 45 seconds longer.</p>")
     extra_notes = tier1_extra_notes(m, b, mid, path, BASE) if is_indexed else ""
+    display_name = MODEL_DISPLAY_ALIASES.get(path, name)
+    display_esc = html.escape(display_name)
     sib = " · ".join(f'<a href="{BASE}/{model_path(s)}/">{html.escape(s["name"])}</a>' for s in siblings)
-    title = fit(f"{name} Driver for Mac (macOS 27, Apple Silicon) – Free", f"{name} Driver for Mac (macOS 27, Apple Silicon)",
-                f"{name} Driver for Mac (macOS 27)", f"{name} Mac Driver")
-    desc = (f"Free native driver for the {name} on Apple Silicon Macs. Fixes “The printer software is not compatible "
+    title = fit(f"{display_name} Driver for Mac (macOS 27, Apple Silicon) – Free", f"{display_name} Driver for Mac (macOS 27, Apple Silicon)",
+                f"{display_name} Driver for Mac (macOS 27)", f"{display_name} Mac Driver")
+    desc = (f"Free native driver for the {display_name} on Apple Silicon Macs. Fixes “The printer software is not compatible "
             f"with this device” on {MACOS} without Rosetta. USB sets up automatically; Wi-Fi in a few clicks.")
     qa = [
         (f"Does the {name} work on macOS 27 Golden Gate, macOS 26 Tahoe and Apple Silicon?",
@@ -407,7 +415,7 @@ def model_page(m, b, siblings, is_indexed=False):
     ]
     body = f"""
 <p class="note"><a href="{BASE}/">Home</a> › <a href="{brand_url}">{html.escape(brand_label)}</a> › {esc}</p>
-<h1>{esc} driver for Mac</h1>
+<h1>{display_esc} driver for Mac</h1>
 <p class="lead">Works on Apple Silicon Macs with {MACOS}. One free installer, no Rosetta, nothing to compile.</p>
 {download_card(f"The {esc} is supported")}
 <h2>Wi-Fi, network, or not detected over USB</h2>
@@ -449,8 +457,17 @@ def model_page(m, b, siblings, is_indexed=False):
 model_urls = []
 for b, ms in by_brand.items():
     ms = sorted(ms, key=lambda m: m["name"].lower())
+    indexed_indices = [idx for idx, item in enumerate(ms) if model_path(item) in INDEXED_MODELS]
     for i, m in enumerate(ms):
-        siblings = ms[max(0, i - 6):i] + ms[i + 1:i + 7]
+        chosen_idx = sorted(
+            (idx for idx in indexed_indices if idx != i), key=lambda idx: (abs(idx - i), idx)
+        )[:12]
+        chosen_set = set(chosen_idx)
+        alpha_idx = [
+            idx for idx in list(range(max(0, i - 6), i)) + list(range(i + 1, min(len(ms), i + 7)))
+            if idx not in chosen_set
+        ]
+        siblings = [ms[idx] for idx in (chosen_idx + alpha_idx[:max(0, 12 - len(chosen_idx))])]
         path = model_path(m)
         url = f"{BASE}/{path}/"
         is_indexed = path in INDEXED_MODELS
@@ -465,7 +482,7 @@ POPULAR_MODELS = [by_name[n] for n in ("Brother HL-2270DW series", "Brother HL-1
     "Epson Stylus Photo R300", "Epson WorkForce 610", "HP LaserJet 1010", "Samsung ML-1865", "Samsung ML-2010")]
 # Social proof is read from the GitHub API on every build (.pkg downloads across all releases, rounded down to 100;
 # stars). The numbers below are the fallback when the API is unreachable or rate limited; a build never fails over them.
-DOWNLOADS, STARS = 14100, 113
+DOWNLOADS, STARS = 14900, 114
 def github_counts():
     import urllib.request
     api = lambda p: json.load(urllib.request.urlopen(urllib.request.Request(f"https://api.github.com/repos/theshiver/apple-silicon-printer-drivers{p}",
@@ -682,6 +699,13 @@ def brand_page(b, l):
         else:
             extra = ""
         fix_note = f'<p class="note">See also: <a href="{BASE}/fix/printer-not-working-after-macos-update/">macOS 27 &amp; 28 printer stopped working fix</a>, <a href="{BASE}/fix/macos-28-printer-drivers/">macOS 28 Rosetta 2 guide</a>, <a href="{BASE}/fix/rosetta-printer-driver-macos-27/">Rosetta vs. native drivers</a>{extra}.</p>'
+    indexed_ms = [m for m in ms if model_path(m) in INDEXED_MODELS]
+    featured_html = (
+        f'<h2>{t["popular_h2"]}</h2>\n<p class="pill-links">'
+        + " ".join(f'<a href="{BASE}/{model_path(m)}/">{html.escape(m["name"])}</a>' for m in indexed_ms)
+        + "</p>\n"
+        if indexed_ms else ""
+    )
     body = f"""
 <p class="note"><a href="{pre}">{t["crumb_home"]}</a> › <a href="{pre}brands/">{t["crumb_brands"]}</a> › {e}</p>
 <h1>{f("brand_h1")}</h1>
@@ -690,7 +714,7 @@ def brand_page(b, l):
 {fix_note}
 <h2>{f("brand_iphone_h2")}</h2>
 <p>{f("brand_iphone_body")} <a href="{pre}print-from-iphone/">{f("brand_iphone_link")}</a></p>
-<h2>{f("brand_models_h2")}</h2>
+{featured_html}<h2>{f("brand_models_h2")}</h2>
 <p>{t["brand_models_intro"]}</p>
 {model_list(ms)}
 <h2>{t["faq_h2"]}</h2>
@@ -698,8 +722,9 @@ def brand_page(b, l):
 {coffee_card(l)}
 <p>{t["other_brands"]} <span class="brands">{others} <a href="{pre}brands/">{t["all_brands_link"]}</a></span></p>
 """
+    ld_ms = indexed_ms + [m for m in ms if model_path(m) not in INDEXED_MODELS]
     ld = [{"@context": "https://schema.org", "@type": "ItemList", "name": title, "numberOfItems": len(ms),
-           "itemListElement": [{"@type": "ListItem", "position": i + 1, "name": m["name"], "url": f"{BASE}/{model_path(m)}/"} for i, m in enumerate(ms[:200])]},
+           "itemListElement": [{"@type": "ListItem", "position": i + 1, "name": m["name"], "url": f"{BASE}/{model_path(m)}/"} for i, m in enumerate(ld_ms[:200])]},
           faq_ld(qa), crumbs_ld([(t["crumb_home"], pre), (t["crumb_brands"], f"{pre}brands/"), (b, f"{pre}{slug(b)}/")])]
     return page(title, fill(t["brand_desc"], b=b, n=n, macos=t["macos"]), f"{pre}{slug(b)}/", body, ld, lang=l, alts=alts,
                 switch_alts=switch_alts, googlebot="" if indexed else "noindex, follow",
