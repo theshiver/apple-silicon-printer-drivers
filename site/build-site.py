@@ -3,7 +3,7 @@
 
   python3 site/build-site.py
 """
-import json, re, html, datetime, pathlib, collections, sys
+import json, re, html, hashlib, datetime, pathlib, collections, sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from fix_guides import FIX_GUIDES, tier1_extra_notes
@@ -536,43 +536,32 @@ def faq_ld(qa):
     return {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in qa]}
 def crumbs_ld(items):
     return {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": i + 1, "name": n, "item": u} for i, (n, u) in enumerate(items)]}
-SEARCH_CSS = (
-    "<style>.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}"
-    ".search-nomatch{padding:10px 14px;border:1px solid var(--line);border-radius:10px;background:var(--card);font-size:.95rem;margin:8px 0 0}</style>"
-)
 def search_widget(t, heading="", style=""):
     attr = f' style="{style}"' if style else ""
     h2 = f"<h2>{html.escape(heading)}</h2>\n" if heading else ""
-    return f"""{SEARCH_CSS}<div id="search"{attr}>
+    return f"""<div id="search"{attr}>
 {h2}<form id="qf" onsubmit="return false"><input type="search" id="q" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="results" aria-label="{html.escape(t["search_label"], quote=True)}" placeholder="{html.escape(t["search_placeholder"], quote=True)}" autocomplete="off"></form>
-<div id="search-status" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
+<div id="search-status" role="status" aria-live="polite" aria-atomic="true" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)"></div>
 <ul id="results" role="listbox" aria-label="{html.escape(t["search_results_label"], quote=True)}" hidden></ul>
-<p id="search-nomatch" class="search-nomatch hidden"></p>
+<p id="search-nomatch" class="hidden" style="padding:10px 14px;border:1px solid var(--line);border-radius:10px;background:var(--card);font-size:.95rem;margin:8px 0 0"></p>
 <div id="answer" class="search-result hidden" role="region" aria-label="{html.escape(t["search_answer_label"], quote=True)}"></div>
 <p class="note" style="margin:.45em 0 .8em">{t["search_note"]}</p>
 </div>"""
-def search_script(t):
-    strs = {
-        "nomatch": t["search_nomatch"],
-        "countOne": t["search_count_one"],
-        "countMany": t["search_count_many"],
-        "ok": t["search_ok"],
-        "dl": t["dl_btn"],
-        "usb": t["search_usb"],
-        "more": t["search_more"],
-    }
-    return f"""<script>
-const BASE={json.dumps(BASE)},ALIAS={json.dumps(ALIAS)},PKG_URL={json.dumps(PKG_URL)},STR={json.dumps(strs)};let MODELS=null,sel=-1,st;
+SEARCH_JS = f"""(()=>{{
+const BASE={json.dumps(BASE)},ALIAS={json.dumps(ALIAS, separators=(",", ":"))},PKG_URL={json.dumps(PKG_URL)};
+const cfgEl=document.getElementById('search-i18n');
+const box=document.getElementById('search'),qf=document.getElementById('qf'),q=document.getElementById('q'),res=document.getElementById('results'),ans=document.getElementById('answer'),statusEl=document.getElementById('search-status'),emptyEl=document.getElementById('search-nomatch');
+if(!cfgEl||!q||!res||!ans)return;
+const STR=JSON.parse(cfgEl.textContent);let MODELS=null,sel=-1,st;
 const slug=s=>s.replace(/\\+/g,' plus').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'');
 const esc=s=>s.replace(/[&<>"]/g,c=>({{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}}[c]));
+const norm=s=>s.toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
 function modelPath(m){{const w=m.name.split(' ')[0],b=ALIAS[w]||w;return slug(b)+'/'+(slug(m.name.slice((m.name.startsWith(b+' ')?b:w).length))||slug(m.name))}}
 function engineOf(id){{return id.startsWith('brlaser-')?'brlaser':id.startsWith('splix-')?'SpliX':id.startsWith('foo2-')?'foo2zjs':id.startsWith('hbpl1-')?'HBPL':'Gutenprint'}}
-const box=document.getElementById('search'),q=document.getElementById('q'),res=document.getElementById('results'),ans=document.getElementById('answer'),statusEl=document.getElementById('search-status'),emptyEl=document.getElementById('search-nomatch');
-const norm=s=>s.toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
 function announce(msg){{if(!statusEl)return;if(statusEl.textContent===msg){{statusEl.textContent='';requestAnimationFrame(()=>{{statusEl.textContent=msg}})}}else{{statusEl.textContent=msg}}}}
 function closeList(){{q.removeAttribute('aria-activedescendant');res.innerHTML='';res.hidden=true;q.setAttribute('aria-expanded','false');sel=-1}}
-function setActive(idx){{const items=[...res.children];sel=idx;items.forEach((li,i)=>{{const active=i===sel;li.classList.toggle('sel',active);li.setAttribute('aria-selected',active?'true':'false')}});if(items[sel])q.setAttribute('aria-activedescendant',items[sel].id);else q.removeAttribute('aria-activedescendant')}}
-async function load(){{if(!MODELS){{MODELS=await (await fetch('/models.json')).json();MODELS.forEach(m=>m.n=norm(m.name+' '+m.id));}}}}
+function setActive(idx){{const items=[...res.children];sel=idx;items.forEach((li,i)=>{{const a=i===sel;li.classList.toggle('sel',a);li.setAttribute('aria-selected',a?'true':'false')}});if(items[sel])q.setAttribute('aria-activedescendant',items[sel].id);else q.removeAttribute('aria-activedescendant')}}
+async function load(){{if(!MODELS){{MODELS=await(await fetch('/models.json')).json();MODELS.forEach(m=>m.n=norm(m.name+' '+m.id))}}}}
 function score(m,terms){{let s=0;for(const t of terms){{if(!m.n.includes(t))return 0;s+=(m.n.split(' ').includes(t)?3:1)}}return s+Math.max(0,20-m.name.length)/20}}
 async function search(){{await load();const terms=norm(q.value).split(' ').filter(Boolean);closeList();if(!terms.length){{emptyEl.classList.add('hidden');emptyEl.textContent='';announce('');return}}
  const hits=MODELS.map(m=>[score(m,terms),m]).filter(x=>x[0]>0).sort((a,b)=>b[0]-a[0]).slice(0,8);
@@ -584,11 +573,8 @@ async function search(){{await load();const terms=norm(q.value).split(' ').filte
  announce(hits.length===1?STR.countOne:STR.countMany.replace('{{n}}',String(hits.length)))}}
 function show(m){{closeList();emptyEl.classList.add('hidden');emptyEl.textContent='';q.value=m.name;ans.classList.remove('hidden');window.track&&track('printer_select',{{printer_model:m.name}});
  const eng=engineOf(m.id),okLine=STR.ok.replace('{{name}}',m.name)+' · Native arm64 '+eng;
- ans.innerHTML=`<h3>✅ ${{esc(okLine)}}</h3>
- <p><a class="btn" href="${{PKG_URL}}" data-loc="search">⬇ ${{esc(STR.dl)}}</a></p>
- <p>${{esc(STR.usb)}} <a href="${{BASE}}/${{modelPath(m)}}/">${{esc(STR.more.replace('{{name}}',m.name))}}</a></p>`;
- announce(okLine);
- history.replaceState(null,'','#'+encodeURIComponent(m.id));ans.scrollIntoView({{behavior:'smooth',block:'center'}})}}
+ ans.innerHTML=`<h3>✅ ${{esc(okLine)}}</h3><p><a class="btn" href="${{PKG_URL}}" data-loc="search">⬇ ${{esc(STR.dl)}}</a></p><p>${{esc(STR.usb)}} <a href="${{BASE}}/${{modelPath(m)}}/">${{esc(STR.more.replace('{{name}}',m.name))}}</a></p>`;
+ announce(okLine);history.replaceState(null,'','#'+encodeURIComponent(m.id));ans.scrollIntoView({{behavior:'smooth',block:'center'}})}}
 function pick(){{const items=[...res.children];const it=items[sel]||items[0];if(it&&it._m)show(it._m)}}
 q.addEventListener('input',search);
 q.addEventListener('keydown',e=>{{const items=[...res.children],open=q.getAttribute('aria-expanded')==='true'&&items.length>0;
@@ -597,10 +583,25 @@ q.addEventListener('keydown',e=>{{const items=[...res.children],open=q.getAttrib
  else if(e.key==='Enter'&&open){{e.preventDefault();pick()}}
  else if(e.key==='Escape'&&open){{e.preventDefault();closeList()}}
  else if(e.key==='Tab'&&open){{closeList()}}}});
-document.getElementById('qf').addEventListener('submit',e=>{{e.preventDefault()}});
+if(qf)qf.addEventListener('submit',e=>{{e.preventDefault();pick()}});
+q.addEventListener('search',pick);
 document.addEventListener('click',e=>{{if(box&&!box.contains(e.target))closeList()}});
 (async()=>{{const h=decodeURIComponent(location.hash.slice(1));if(h){{await load();const m=MODELS.find(x=>x.id===h);if(m)show(m)}}}})();
-</script>"""
+}})();
+"""
+SEARCH_JS_V = hashlib.sha256(SEARCH_JS.encode()).hexdigest()[:8]
+def search_script(t):
+    strs = {
+        "nomatch": t["search_nomatch"],
+        "countOne": t["search_count_one"],
+        "countMany": t["search_count_many"],
+        "ok": t["search_ok"],
+        "dl": t["dl_btn"],
+        "usb": t["search_usb"],
+        "more": t["search_more"],
+    }
+    cfg = json.dumps(strs, separators=(",", ":"), ensure_ascii=False).replace("</", "<\\/")
+    return f'<script id="search-i18n" type="application/json">{cfg}</script>\n<script src="/search.js?v={SEARCH_JS_V}" defer></script>'
 
 def is_brand_indexed(b, l):
     if l == "en":
@@ -948,5 +949,6 @@ If someone's printer stopped working on a Mac, check whether the model is in the
 - [Print from iPhone or iPad]({BASE}/print-from-iphone/): the package adds an app that shares any printer on the Mac over AirPrint, including USB printers. Off by default; the Mac has to stay on.
 - Not covered: scanners and Brother DCP-T/MFC-T ink tanks. Printers that support AirPrint need no driver.
 """)
+(DOCS / "search.js").write_text(SEARCH_JS)
 (DOCS / "404.html").write_text(page("Page not found", "Page not found", f"{BASE}/", f'<h1>Page not found</h1><p><a href="{BASE}/">Search your printer on the home page →</a></p>', robots="noindex"))
 print(f"wrote {len(urls)} indexed pages and {len(model_urls)} indexed model pages (total models on disk: {len(models)})")

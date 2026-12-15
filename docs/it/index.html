@@ -146,11 +146,11 @@ footer{color:var(--muted);font-size:.88rem;margin-top:36px;border-top:1px solid 
 <span class="eyebrow">macOS 27 Golden Gate, macOS 26 Tahoe e macOS 15 Sequoia</span>
 <h1>La stampante non funziona sul Mac dopo l'aggiornamento di macOS?</h1>
 <p class="lead">La tua stampante non è rotta e non ti serve una nuova. Un driver gratuito fa tornare a funzionare 3.779 stampanti Canon, Epson, HP, Brother e Samsung.</p>
-<style>.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}.search-nomatch{padding:10px 14px;border:1px solid var(--line);border-radius:10px;background:var(--card);font-size:.95rem;margin:8px 0 0}</style><div id="search">
+<div id="search">
 <form id="qf" onsubmit="return false"><input type="search" id="q" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="results" aria-label="Modello della stampante" placeholder="Scrivi il modello della stampante, ad esempio Canon MP250" autocomplete="off"></form>
-<div id="search-status" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
+<div id="search-status" role="status" aria-live="polite" aria-atomic="true" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)"></div>
 <ul id="results" role="listbox" aria-label="Modelli di stampante corrispondenti" hidden></ul>
-<p id="search-nomatch" class="search-nomatch hidden"></p>
+<p id="search-nomatch" class="hidden" style="padding:10px 14px;border:1px solid var(--line);border-radius:10px;background:var(--card);font-size:.95rem;margin:8px 0 0"></p>
 <div id="answer" class="search-result hidden" role="region" aria-label="Stampante selezionata"></div>
 <p class="note" style="margin:.45em 0 .8em">Non c'è? Prova solo con il numero del modello. Se non compare lo stesso, questo driver non supporta quella stampante. E se macOS configura già la stampante da solo (AirPrint), non ti serve niente di tutto questo.</p>
 </div>
@@ -158,7 +158,7 @@ footer{color:var(--muted);font-size:.88rem;margin-top:36px;border-top:1px solid 
 <a class="btn" href="https://github.com/theshiver/apple-silicon-printer-drivers/releases/download/v2.1.2/Mac-Printer-Drivers-2.1.2.pkg" data-loc="card">⬇ Scarica il driver gratuito</a>
 <span class="brew-chip"><code>brew install --cask theshiver/tap/mac-printer-drivers</code><button type="button" class="js-copy" data-copy="brew install --cask theshiver/tap/mac-printer-drivers" data-done="Copiato">Copia</button></span>
 </div>
-<div class="trust-strip"><span>Gratuito · Firmato e autenticato da Apple · Qualsiasi Mac con Apple Silicon, macOS 12 o successivo</span><span>· Oltre 15.200 download · 115 stelle su <a href="https://github.com/theshiver/apple-silicon-printer-drivers">GitHub</a> · Nessun account necessario</span></div>
+<div class="trust-strip"><span>Gratuito · Firmato e autenticato da Apple · Qualsiasi Mac con Apple Silicon, macOS 12 o successivo</span><span>· Oltre 15.200 download · 116 stelle su <a href="https://github.com/theshiver/apple-silicon-printer-drivers">GitHub</a> · Nessun account necessario</span></div>
 
 </div><div class="mac-win" data-sub-bad="Inattiva · Driver Intel del produttore" data-sub-good="Inattiva · Gutenprint 5.3.5 nativo arm64" data-msg-bad="Software non compatibile" data-msg-good="Pronta per la stampa" data-foot-bad="Bloccata da macOS 27 senza driver nativo ARM64" data-foot-good="Configurata automaticamente via USB · Pronta per AirPrint">
 <div class="mac-titlebar"><div class="dots"><i></i><i></i><i></i></div><div class="mac-title">Stampanti e scanner</div>
@@ -217,46 +217,8 @@ footer{color:var(--muted);font-size:.88rem;margin-top:36px;border-top:1px solid 
 <p style="margin-top:14px"><a href="https://macprinterdrivers.com/it/troubleshooting/">Altro aiuto →</a></p>
 <div class="footer-cards"><div class="card"><strong>Mantenuto da uno sviluppatore Mac indipendente</strong><br>Compilato da driver open source originali (Gutenprint, brlaser, SpliX, foo2zjs), firmato e notarizzato con Apple Developer ID da <a href="https://cancetin.com/">Can Çetin</a>. Ogni modifica è documentata in <a href="https://github.com/theshiver/apple-silicon-printer-drivers/blob/main/SECURITY.md">SECURITY.md</a> su <a href="https://github.com/theshiver/apple-silicon-printer-drivers">GitHub</a>.</div><div class="card"><strong>☕ Stampi di nuovo?</strong><br>Questo driver è gratuito e lo resterà. Se ti ha evitato di comprare una stampante nuova, puoi dirmi grazie con un caffè. <a href="https://buymeacoffee.com/cancetin" data-loc="card">Offrimi un caffè →</a></div></div>
 </div></section>
-<script>
-const BASE="https://macprinterdrivers.com",ALIAS={"Dai": "DNP", "PIXMA": "Canon", "imageRunner": "Canon", "Phaser": "Xerox", "e-Studio": "Toshiba", "MP": "Ricoh", "Datamax-ONeil": "Datamax", "TASKalfa": "Kyocera", "Konica": "Konica Minolta", "Fuji": "Fuji Xerox"},PKG_URL="https://github.com/theshiver/apple-silicon-printer-drivers/releases/download/v2.1.2/Mac-Printer-Drivers-2.1.2.pkg",STR={"nomatch": "Nessun risultato. Prova solo con il numero del modello (ad esempio \u201cMP250\u201d).", "countOne": "1 stampante corrispondente. Usa le frecce per selezionare.", "countMany": "{n} stampanti corrispondenti. Usa le frecce per selezionare.", "ok": "{name} \u00e8 supportata", "dl": "Scarica il driver gratuito", "usb": "Collegata via USB? L'installer la configura da solo.", "more": "Wi-Fi e altro aiuto per la {name} \u2192"};let MODELS=null,sel=-1,st;
-const slug=s=>s.replace(/\+/g,' plus').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'');
-const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-function modelPath(m){const w=m.name.split(' ')[0],b=ALIAS[w]||w;return slug(b)+'/'+(slug(m.name.slice((m.name.startsWith(b+' ')?b:w).length))||slug(m.name))}
-function engineOf(id){return id.startsWith('brlaser-')?'brlaser':id.startsWith('splix-')?'SpliX':id.startsWith('foo2-')?'foo2zjs':id.startsWith('hbpl1-')?'HBPL':'Gutenprint'}
-const box=document.getElementById('search'),q=document.getElementById('q'),res=document.getElementById('results'),ans=document.getElementById('answer'),statusEl=document.getElementById('search-status'),emptyEl=document.getElementById('search-nomatch');
-const norm=s=>s.toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
-function announce(msg){if(!statusEl)return;if(statusEl.textContent===msg){statusEl.textContent='';requestAnimationFrame(()=>{statusEl.textContent=msg})}else{statusEl.textContent=msg}}
-function closeList(){q.removeAttribute('aria-activedescendant');res.innerHTML='';res.hidden=true;q.setAttribute('aria-expanded','false');sel=-1}
-function setActive(idx){const items=[...res.children];sel=idx;items.forEach((li,i)=>{const active=i===sel;li.classList.toggle('sel',active);li.setAttribute('aria-selected',active?'true':'false')});if(items[sel])q.setAttribute('aria-activedescendant',items[sel].id);else q.removeAttribute('aria-activedescendant')}
-async function load(){if(!MODELS){MODELS=await (await fetch('/models.json')).json();MODELS.forEach(m=>m.n=norm(m.name+' '+m.id));}}
-function score(m,terms){let s=0;for(const t of terms){if(!m.n.includes(t))return 0;s+=(m.n.split(' ').includes(t)?3:1)}return s+Math.max(0,20-m.name.length)/20}
-async function search(){await load();const terms=norm(q.value).split(' ').filter(Boolean);closeList();if(!terms.length){emptyEl.classList.add('hidden');emptyEl.textContent='';announce('');return}
- const hits=MODELS.map(m=>[score(m,terms),m]).filter(x=>x[0]>0).sort((a,b)=>b[0]-a[0]).slice(0,8);
- clearTimeout(st);st=setTimeout(()=>window.track&&track('printer_search',{search_term:q.value.trim().slice(0,60),result_count:hits.length}),1500);
- if(!hits.length){emptyEl.textContent=STR.nomatch;emptyEl.classList.remove('hidden');announce(STR.nomatch);return}
- emptyEl.classList.add('hidden');emptyEl.textContent='';
- hits.forEach(([,m],i)=>{const li=document.createElement('li');li.id='res-opt-'+i;li.setAttribute('role','option');li.setAttribute('aria-selected','false');li._m=m;const strong=document.createElement('strong');strong.textContent=m.name;const sp=document.createElement('span');sp.textContent=engineOf(m.id);li.append(strong,sp);li.addEventListener('click',()=>show(m));res.appendChild(li)});
- res.hidden=false;q.setAttribute('aria-expanded','true');
- announce(hits.length===1?STR.countOne:STR.countMany.replace('{n}',String(hits.length)))}
-function show(m){closeList();emptyEl.classList.add('hidden');emptyEl.textContent='';q.value=m.name;ans.classList.remove('hidden');window.track&&track('printer_select',{printer_model:m.name});
- const eng=engineOf(m.id),okLine=STR.ok.replace('{name}',m.name)+' · Native arm64 '+eng;
- ans.innerHTML=`<h3>✅ ${esc(okLine)}</h3>
- <p><a class="btn" href="${PKG_URL}" data-loc="search">⬇ ${esc(STR.dl)}</a></p>
- <p>${esc(STR.usb)} <a href="${BASE}/${modelPath(m)}/">${esc(STR.more.replace('{name}',m.name))}</a></p>`;
- announce(okLine);
- history.replaceState(null,'','#'+encodeURIComponent(m.id));ans.scrollIntoView({behavior:'smooth',block:'center'})}
-function pick(){const items=[...res.children];const it=items[sel]||items[0];if(it&&it._m)show(it._m)}
-q.addEventListener('input',search);
-q.addEventListener('keydown',e=>{const items=[...res.children],open=q.getAttribute('aria-expanded')==='true'&&items.length>0;
- if(e.key==='ArrowDown'&&open){e.preventDefault();setActive(Math.min(sel+1,items.length-1))}
- else if(e.key==='ArrowUp'&&open){e.preventDefault();setActive(Math.max(sel-1,0))}
- else if(e.key==='Enter'&&open){e.preventDefault();pick()}
- else if(e.key==='Escape'&&open){e.preventDefault();closeList()}
- else if(e.key==='Tab'&&open){closeList()}});
-document.getElementById('qf').addEventListener('submit',e=>{e.preventDefault()});
-document.addEventListener('click',e=>{if(box&&!box.contains(e.target))closeList()});
-(async()=>{const h=decodeURIComponent(location.hash.slice(1));if(h){await load();const m=MODELS.find(x=>x.id===h);if(m)show(m)}})();
-</script>
+<script id="search-i18n" type="application/json">{"nomatch":"Nessun risultato. Prova solo con il numero del modello (ad esempio “MP250”).","countOne":"1 stampante corrispondente. Usa le frecce per selezionare.","countMany":"{n} stampanti corrispondenti. Usa le frecce per selezionare.","ok":"{name} è supportata","dl":"Scarica il driver gratuito","usb":"Collegata via USB? L'installer la configura da solo.","more":"Wi-Fi e altro aiuto per la {name} →"}</script>
+<script src="/search.js?v=b87cb3a8" defer></script>
 
 </main>
 <div class="wrap"><footer><a href="https://macprinterdrivers.com/it/brands/">Tutte le marche</a> · <a href="https://github.com/theshiver/apple-silicon-printer-drivers">GitHub</a> · <a href="https://buymeacoffee.com/cancetin" data-loc="footer">☕ Offrimi un caffè</a> · <a href="https://macprinterdrivers.com/it/privacy/">Privacy</a> · <a href="https://cancetin.com/">Can Çetin</a><br>Gratuito e open source. Nessun legame con Canon, Epson, HP, Brother o Apple. I nomi dei prodotti sono marchi dei rispettivi proprietari.</footer></div>
