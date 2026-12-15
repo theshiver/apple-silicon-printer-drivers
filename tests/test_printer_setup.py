@@ -52,7 +52,7 @@ elif [ "$1" = -Z ] && [ "$2" = -p ] && [ $# = 3 ]; then
     printf '*PPD-Adobe: "4.3"\n*NickName: "%s - CUPS+Gutenprint v5.3.5"\n*cupsFilter: "application/vnd.cups-raster 100 rastertogutenprint.5.3"\n*cupsFilter: "application/vnd.cups-command 33 commandtocanon"\n*CustomStpX True: "pop"\n*ParamCustomStpX Value/Value: 1 points -15 15\n' "$id" > "$3/stp-$id.5.3.ppd"
   done
 elif [ "$3" = bjc-MP250-series ]; then
-  printf '*PPD-Adobe: "4.3"\n*ShortNickName: "Canon MP250 series"\n*cupsFilter: "application/vnd.cups-raster 100 rastertogutenprint.5.3"\n*OpenUI *StpCDXAdjustment/CD Adjustment: PickOne\n*StpCDXAdjustment 0/0 mm: ""\n*CloseUI: *StpCDXAdjustment\n*CustomStpCDXAdjustment True: "pop"\n*ParamCustomStpCDXAdjustment Value/Value: 1 points -15 15\n' > "$2/stp.ppd"
+  printf '*PPD-Adobe: "4.3"\n*Manufacturer: "Canon"\n*ShortNickName: "Canon MP250 series"\n*cupsFilter: "application/vnd.cups-raster 100 rastertogutenprint.5.3"\n*OpenUI *StpCDXAdjustment/CD Adjustment: PickOne\n*StpCDXAdjustment 0/0 mm: ""\n*CloseUI: *StpCDXAdjustment\n*CustomStpCDXAdjustment True: "pop"\n*ParamCustomStpCDXAdjustment Value/Value: 1 points -15 15\n' > "$2/stp.ppd"
   # like the real genppd, a comma-decimal locale changes the number format
   if [ "${LC_ALL:-}" = C ]; then n=612.000; else n=612,000; fi
   printf '*StpDriverName: "bjc-MP250-series"\n*PageSize Letter/Letter: "<</PageSize[%s 792.000]>>setpagedevice"\n' "$n" >> "$2/stp.ppd"
@@ -64,12 +64,13 @@ fi
         self.script(self.gp / "libexec/rastertoqpdl", "exit 0")
         self.script(self.gp / "libexec/rastertohbpl1", "exit 0")
         self.script(self.bin / "id", "echo 0")
-        self.script(self.bin / "lpinfo", 'printf "%s\\n" "$TEST_DEVICES"')
+        self.script(self.bin / "lpinfo", 'printf "%s\\n" "$*" >> "$TEST_LPINFO_LOG"\nprintf "%s\\n" "$TEST_DEVICES"')
         self.script(self.bin / "lpadmin", 'printf "%s\\n" "$@" > "$TEST_LOG"; exit "${TEST_FAIL:-0}"')
         self.script(self.bin / "cupsenable", "exit 0")
         self.script(self.bin / "cupsaccept", "exit 0")
         self.env = dict(os.environ, PATH=f"{self.bin}:/usr/bin:/bin:/usr/sbin:/sbin",
-                        TEST_DEVICES="", TEST_LOG=str(self.root / "lpadmin.log"))
+                        TEST_DEVICES="", TEST_LOG=str(self.root / "lpadmin.log"),
+                        TEST_LPINFO_LOG=str(self.root / "lpinfo.log"))
 
     def script(self, path, body):
         path.write_text("#!/bin/sh\n" + body + "\n")
@@ -196,6 +197,14 @@ fi
         self.env["TEST_DEVICES"] = f"direct usb://Brother/HL-5040?serial=other\ndirect {uri}"
         self.run_helper(MODEL)
         self.assertIn(uri, (self.root / "lpadmin.log").read_text().splitlines())
+        self.assertEqual((self.root / "lpinfo.log").read_text().splitlines(), ["--include-schemes usb -v"])
+
+    def test_gutenprint_usb_automatch_scopes_lpinfo(self):
+        uri = "usb://Canon/MP250%20series?serial=canon1"
+        self.env["TEST_DEVICES"] = f"direct usb://Brother/HL-5040?serial=other\ndirect {uri}"
+        self.run_helper("bjc-MP250-series")
+        self.assertIn(uri, (self.root / "lpadmin.log").read_text().splitlines())
+        self.assertEqual((self.root / "lpinfo.log").read_text().splitlines(), ["--include-schemes usb -v"])
 
     def test_other_brother_does_not_get_hl1210w_driver(self):
         self.env["TEST_DEVICES"] = "direct usb://Brother/HL-5040?serial=other"
@@ -369,6 +378,33 @@ esac
         self.assertEqual(len(subdirs), 1)
         for name in ("BJUSBLoad.kext", "Canon", "CanonIJTest.ppd.gz"):
             self.assertTrue((subdirs[0] / name).exists(), f"{name} missing from upgrade backup subdir")
+
+    def test_postinstall_step3_scopes_and_caches_lpinfo(self):
+        src = (ROOT / "scripts/postinstall").read_text()
+        step3 = src[src.index("# ---- 3)"):src.index('[ "$NEED_REBOOT"')]
+        lpinfo_log = self.root / "lpinfo.log"
+
+        self.env["TEST_DEVICES"] = (
+            "direct usb://Brother/HL-1210W%20series?serial=one\n"
+            "direct usb://Canon/MP250%20series?serial=two"
+        )
+        res = subprocess.run(
+            ["/bin/sh", "-c", f'set -u; GP="{self.gp}"; log() {{ echo "$*"; }}\n{step3}\nexit 0'],
+            env=self.env, check=True, capture_output=True, text=True,
+        )
+        self.assertEqual(lpinfo_log.read_text().splitlines(), ["--include-schemes usb -v"])
+        self.assertIn("queue 'Brother_HL_1210W_series' created", res.stdout)
+        self.assertIn("queue 'Canon_MP250_series' created", res.stdout)
+        self.assertNotIn("no USB printer connected", res.stdout)
+
+        lpinfo_log.unlink()
+        self.env["TEST_DEVICES"] = ""
+        res = subprocess.run(
+            ["/bin/sh", "-c", f'set -u; GP="{self.gp}"; log() {{ echo "$*"; }}\n{step3}\nexit 0'],
+            env=self.env, check=True, capture_output=True, text=True,
+        )
+        self.assertEqual(lpinfo_log.read_text().splitlines(), ["--include-schemes usb -v"])
+        self.assertIn("no USB printer connected", res.stdout)
 
     def install_all(self):
         ppds = self.root / "ppds"

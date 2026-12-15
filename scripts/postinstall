@@ -158,9 +158,10 @@ for f in /etc/cups/ppd/*.ppd; do
 done
 
 # ---- 3) auto-detect USB printers
-#  lpinfo -v prints: direct usb://Vendor/Model%20name?serial=XXX
+#  lpinfo --include-schemes usb -v prints: direct usb://Vendor/Model%20name?serial=XXX
 #  Match through the helper so Gutenprint and brlaser use the same catalog.
-lpinfo -v 2>/dev/null | awk '$2 ~ /^usb:\/\//{print $2}' | while read -r URI; do
+USB_DEVICES=$(lpinfo --include-schemes usb -v 2>/dev/null)
+printf '%s\n' "$USB_DEVICES" | awk '$2 ~ /^usb:\/\//{print $2}' | while read -r URI; do
   DEV=$(printf '%s' "$URI" | sed -E 's#^usb://##; s#\?.*##; s#%20# #g; s#/# #')
   ID=$("$GP/bin/gutenprint-add" --match-usb "$URI")
   if [ -n "$ID" ]; then
@@ -175,7 +176,7 @@ lpinfo -v 2>/dev/null | awk '$2 ~ /^usb:\/\//{print $2}' | while read -r URI; do
     log "USB printer '$DEV' not matched automatically — run: gutenprint-add --list \"<model>\"  then: sudo gutenprint-add <id>"
   fi
 done
-[ "$(lpinfo -v 2>/dev/null | grep -c '^direct usb://')" = 0 ] && log "no USB printer connected — connect one and run: sudo gutenprint-add <id>  (find <id> with: gutenprint-add --list \"<model>\")"
+[ "$(printf '%s\n' "$USB_DEVICES" | grep -c '^direct usb://')" = 0 ] && log "no USB printer connected — connect one and run: sudo gutenprint-add <id>  (find <id> with: gutenprint-add --list \"<model>\")"
 
 [ "$NEED_REBOOT" = 1 ] && log "REBOOT REQUIRED (vendor kernel extension removed) — then unplug/replug the printer once."
 exit 0
