@@ -379,5 +379,10 @@
   "Daha önce Gutenprint denedim ama çalışmadı. Bunun farkı ne?",
   "SourceForge'daki resmi Gutenprint Mac derlemeleri yıllar önce yalnızca Intel olarak durdu. Bu paket Gutenprint 5.3.5'i Apple Silicon (arm64) için yerel olarak derler ve Brother, Samsung, Xerox ve HP lazerler için brlaser, SpliX ile foo2zjs'yi ekler; tümü Apple tarafından imzalı ve onaylıdır."
  ],
- "more_trouble_h2": "Diğer yazıcı ve kurulum soruları"
+ "more_trouble_h2": "Diğer yazıcı ve kurulum soruları",
+ "airprint_toggle_label": "{model} için AirPrint'i aç veya kapat",
+ "toast_title": "İndirme başladı.",
+ "toast_body": "Kurmak için .pkg dosyasını açın, sonra yazdırın. Çalıştığında, yeni bir yazıcı almaktan kurtardıysa ve teşekkür etmek isterseniz:",
+ "toast_coffee": "☕ Bana kahve ısmarla →",
+ "toast_dismiss": "Kapat"
 }

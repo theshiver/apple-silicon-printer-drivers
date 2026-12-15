@@ -130,8 +130,8 @@ pre,code{font:.9em ui-monospace,SFMono-Regular,Menlo,monospace}pre{background:va
 button.copy{position:absolute;top:8px;right:8px;font-size:.78rem;padding:4px 8px;border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:6px}
 .hidden{display:none}ol.steps li{margin:.4em 0}
 .footer-cards{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));margin-top:28px}.footer-cards .card{margin:0}
-#dl-toast{position:fixed;right:18px;bottom:18px;z-index:80;max-width:360px;background:var(--card);border:1px solid var(--line);border-left:4px solid var(--ok);border-radius:14px;padding:14px 16px;box-shadow:0 10px 30px #0003;display:none}
-#dl-toast.show{display:block}#dl-toast p{margin:0 0 8px;font-size:.94rem}#dl-toast .t-act{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+#dl-toast{position:fixed;right:18px;bottom:18px;z-index:80;max-width:360px;pointer-events:none;opacity:0}
+#dl-toast.show{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--ok);border-radius:14px;padding:14px 16px;box-shadow:0 10px 30px #0003;pointer-events:auto;opacity:1}#dl-toast p{margin:0 0 8px;font-size:.94rem}#dl-toast .t-act{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 #dl-toast a.t-btn{display:inline-block;background:var(--band);color:var(--accent);font-weight:600;text-decoration:none;padding:6px 12px;border-radius:8px;font-size:.9rem}
 #dl-toast button{margin-left:auto;background:none;border:0;color:var(--muted);font-size:1rem;padding:2px 6px}
 footer{color:var(--muted);font-size:.88rem;margin-top:36px;border-top:1px solid var(--line);padding:20px 0 42px}
@@ -170,12 +170,15 @@ footer{color:var(--muted);font-size:.88rem;margin-top:36px;border-top:1px solid 
 </div>
 </main>
 <div class="wrap"><footer><a href="https://macprinterdrivers.com/brands/">All brands</a> · <a href="https://github.com/theshiver/apple-silicon-printer-drivers">GitHub</a> · <a href="https://buymeacoffee.com/cancetin" data-loc="footer">☕ Buy me a coffee</a> · <a href="https://macprinterdrivers.com/privacy/">Privacy</a><br>Free and open source. Not affiliated with Canon, Epson, HP, Brother or Apple. Product names are trademarks of their owners.</footer></div>
+<div id="dl-toast" role="status" aria-atomic="true" data-title="Download started." data-body="Open the .pkg file to install, then print. Once it works, if it saved you a new printer and you&#x27;d like to say thanks:" data-coffee="☕ Buy me a coffee →" data-dismiss="Dismiss"></div>
 <script>(function(){var G='G-RL7H0KSZYM',d=document;
 window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}
 var s=d.createElement('script');s.async=true;s.src='https://www.googletagmanager.com/gtag/js?id='+G;d.head.appendChild(s);
 var P=JSON.parse(d.body.dataset.track||'{}');gtag('js',new Date());gtag('config',G,{allow_google_signals:false,allow_ad_personalization_signals:false});if(P.printer_brand)gtag('event','printer_page',P);
 window.track=function(n,p){gtag('event',n,Object.assign({},P,p))};
-function showToast(){var t=d.getElementById('dl-toast');if(!t){t=d.createElement('div');t.id='dl-toast';t.setAttribute('role','status');t.innerHTML='<p><strong>Download started.</strong> Open the .pkg file to install, then print. Once it works, if it saved you a new printer and you\x27d like to say thanks:</p><div class="t-act"><a class="t-btn" href="https://buymeacoffee.com/cancetin" data-loc="post_download">☕ Buy me a coffee →</a><button type="button" aria-label="Dismiss">✕</button></div>';t.querySelector('button').onclick=function(){t.classList.remove('show')};d.body.appendChild(t)}t.classList.add('show')}
+function hideToast(){var t=d.getElementById('dl-toast');if(!t||!t.classList.contains('show'))return;t.classList.remove('show');t.textContent=''}
+function showToast(){var t=d.getElementById('dl-toast');if(!t)return;var p=d.createElement('p'),st=d.createElement('strong'),act=d.createElement('div'),a=d.createElement('a'),b=d.createElement('button');st.textContent=t.dataset.title||'';p.appendChild(st);p.appendChild(d.createTextNode(' '+(t.dataset.body||'')));act.className='t-act';a.className='t-btn';a.href='https://buymeacoffee.com/cancetin';a.dataset.loc='post_download';a.textContent=t.dataset.coffee||'';b.type='button';b.setAttribute('aria-label',t.dataset.dismiss||'Dismiss');b.textContent='✕';b.onclick=hideToast;act.appendChild(a);act.appendChild(b);t.textContent='';t.appendChild(p);t.appendChild(act);t.classList.add('show')}
+d.addEventListener('keydown',function(e){if(e.key==='Escape')hideToast()});
 d.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href$=".pkg"]');if(a){track('driver_download',{link_location:a.dataset.loc||'nav'});showToast()}});
 d.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href*="buymeacoffee.com/cancetin"]');if(a)track('coffee_click',{link_location:a.dataset.loc||'other'})});
 d.addEventListener('toggle',function(e){var s=e.target.querySelector&&e.target.querySelector('summary');if(e.target.open&&s&&e.target.closest('main'))track('faq_open',{question:s.textContent.slice(0,100)})},true);

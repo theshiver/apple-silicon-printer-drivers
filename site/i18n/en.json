@@ -379,5 +379,10 @@
   "I tried Gutenprint before and it didn't work. How is this different?",
   "Official Gutenprint Mac builds on SourceForge stopped years ago as Intel-only binaries. This package compiles Gutenprint 5.3.5 natively for Apple Silicon (arm64) and adds brlaser, SpliX and foo2zjs for Brother, Samsung, Xerox and HP host-based lasers, all signed and notarized by Apple."
  ],
- "more_trouble_h2": "More printer & setup questions"
+ "more_trouble_h2": "More printer & setup questions",
+ "airprint_toggle_label": "Toggle {model} AirPrint",
+ "toast_title": "Download started.",
+ "toast_body": "Open the .pkg file to install, then print. Once it works, if it saved you a new printer and you'd like to say thanks:",
+ "toast_coffee": "☕ Buy me a coffee →",
+ "toast_dismiss": "Dismiss"
 }

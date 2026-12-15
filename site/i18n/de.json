@@ -379,5 +379,10 @@
   "Ich habe Gutenprint früher probiert und es ging nicht. Was ist hier anders?",
   "Offizielle Gutenprint-Builds auf SourceForge endeten vor Jahren als Intel-Pakete. Dieses Paket kompiliert Gutenprint 5.3.5 nativ für Apple Silicon (arm64) und ergänzt brlaser, SpliX und foo2zjs für Brother, Samsung, Xerox und HP, vollständig von Apple signiert und notarisiert."
  ],
- "more_trouble_h2": "Weitere Drucker- und Einrichtungsfragen"
+ "more_trouble_h2": "Weitere Drucker- und Einrichtungsfragen",
+ "airprint_toggle_label": "AirPrint für {model} umschalten",
+ "toast_title": "Download gestartet.",
+ "toast_body": "Öffne die .pkg-Datei zum Installieren und drucke los. Wenn es klappt, dir einen neuen Drucker erspart hat und du dich bedanken möchtest:",
+ "toast_coffee": "☕ Spendier mir einen Kaffee →",
+ "toast_dismiss": "Schließen"
 }

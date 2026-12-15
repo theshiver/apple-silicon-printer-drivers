@@ -379,5 +379,10 @@
   "Ho già provato Gutenprint in passato senza successo. Cosa cambia?",
   "Le build ufficiali di Gutenprint per Mac su SourceForge si sono fermate anni fa solo per Intel. Questo pacchetto compila Gutenprint 5.3.5 nativamente per Apple Silicon (arm64) e include brlaser, SpliX e foo2zjs per Brother, Samsung, Xerox e HP, tutto firmato e notarizzato da Apple."
  ],
- "more_trouble_h2": "Altre domande su stampanti e configurazione"
+ "more_trouble_h2": "Altre domande su stampanti e configurazione",
+ "airprint_toggle_label": "Attiva o disattiva AirPrint per {model}",
+ "toast_title": "Download avviato.",
+ "toast_body": "Apri il file .pkg per installare, poi stampa. Quando funziona, se ti ha evitato di comprare una stampante nuova e vuoi ringraziare:",
+ "toast_coffee": "☕ Offrimi un caffè →",
+ "toast_dismiss": "Chiudi"
 }

@@ -253,8 +253,8 @@ pre,code{font:.9em ui-monospace,SFMono-Regular,Menlo,monospace}pre{background:va
 button.copy{position:absolute;top:8px;right:8px;font-size:.78rem;padding:4px 8px;border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:6px}
 .hidden{display:none}ol.steps li{margin:.4em 0}
 .footer-cards{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));margin-top:28px}.footer-cards .card{margin:0}
-#dl-toast{position:fixed;right:18px;bottom:18px;z-index:80;max-width:360px;background:var(--card);border:1px solid var(--line);border-left:4px solid var(--ok);border-radius:14px;padding:14px 16px;box-shadow:0 10px 30px #0003;display:none}
-#dl-toast.show{display:block}#dl-toast p{margin:0 0 8px;font-size:.94rem}#dl-toast .t-act{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+#dl-toast{position:fixed;right:18px;bottom:18px;z-index:80;max-width:360px;pointer-events:none;opacity:0}
+#dl-toast.show{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--ok);border-radius:14px;padding:14px 16px;box-shadow:0 10px 30px #0003;pointer-events:auto;opacity:1}#dl-toast p{margin:0 0 8px;font-size:.94rem}#dl-toast .t-act{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 #dl-toast a.t-btn{display:inline-block;background:var(--band);color:var(--accent);font-weight:600;text-decoration:none;padding:6px 12px;border-radius:8px;font-size:.9rem}
 #dl-toast button{margin-left:auto;background:none;border:0;color:var(--muted);font-size:1rem;padding:2px 6px}
 footer{color:var(--muted);font-size:.88rem;margin-top:36px;border-top:1px solid var(--line);padding:20px 0 42px}
@@ -267,7 +267,9 @@ window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}
 var s=d.createElement('script');s.async=true;s.src='https://www.googletagmanager.com/gtag/js?id='+G;d.head.appendChild(s);
 var P=JSON.parse(d.body.dataset.track||'{}');gtag('js',new Date());gtag('config',G,{allow_google_signals:false,allow_ad_personalization_signals:false});if(P.printer_brand)gtag('event','printer_page',P);
 window.track=function(n,p){gtag('event',n,Object.assign({},P,p))};
-function showToast(){var t=d.getElementById('dl-toast');if(!t){t=d.createElement('div');t.id='dl-toast';t.setAttribute('role','status');t.innerHTML='<p><strong>Download started.</strong> Open the .pkg file to install, then print. Once it works, if it saved you a new printer and you\\x27d like to say thanks:</p><div class="t-act"><a class="t-btn" href="https://buymeacoffee.com/cancetin" data-loc="post_download">☕ Buy me a coffee →</a><button type="button" aria-label="Dismiss">✕</button></div>';t.querySelector('button').onclick=function(){t.classList.remove('show')};d.body.appendChild(t)}t.classList.add('show')}
+function hideToast(){var t=d.getElementById('dl-toast');if(!t||!t.classList.contains('show'))return;t.classList.remove('show');t.textContent=''}
+function showToast(){var t=d.getElementById('dl-toast');if(!t)return;var p=d.createElement('p'),st=d.createElement('strong'),act=d.createElement('div'),a=d.createElement('a'),b=d.createElement('button');st.textContent=t.dataset.title||'';p.appendChild(st);p.appendChild(d.createTextNode(' '+(t.dataset.body||'')));act.className='t-act';a.className='t-btn';a.href='https://buymeacoffee.com/cancetin';a.dataset.loc='post_download';a.textContent=t.dataset.coffee||'';b.type='button';b.setAttribute('aria-label',t.dataset.dismiss||'Dismiss');b.textContent='✕';b.onclick=hideToast;act.appendChild(a);act.appendChild(b);t.textContent='';t.appendChild(p);t.appendChild(act);t.classList.add('show')}
+d.addEventListener('keydown',function(e){if(e.key==='Escape')hideToast()});
 d.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href$=".pkg"]');if(a){track('driver_download',{link_location:a.dataset.loc||'nav'});showToast()}});
 d.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href*="buymeacoffee.com/cancetin"]');if(a)track('coffee_click',{link_location:a.dataset.loc||'other'})});
 d.addEventListener('toggle',function(e){var s=e.target.querySelector&&e.target.querySelector('summary');if(e.target.open&&s&&e.target.closest('main'))track('faq_open',{question:s.textContent.slice(0,100)})},true);
@@ -339,6 +341,7 @@ def page(title, desc, canonical, body, jsonld=None, keywords="", robots="", goog
 {main_html}
 </main>
 <div class="wrap"><footer><a href="{pre}brands/">{t["all_brands"]}</a> · <a href="{REPO}">GitHub</a> · <a href="{COFFEE}" data-loc="footer">{t["nav_coffee"]}</a> · <a href="{pre}privacy/">{t["privacy"]}</a>{credit}<br>{t["footer_note"]}</footer></div>
+<div id="dl-toast" role="status" aria-atomic="true" data-title="{html.escape(t["toast_title"], quote=True)}" data-body="{html.escape(t["toast_body"], quote=True)}" data-coffee="{html.escape(t["toast_coffee"], quote=True)}" data-dismiss="{html.escape(t["toast_dismiss"], quote=True)}"></div>
 <script>{TRACK_JS}{UI_JS}</script>
 </body></html>"""
 
@@ -501,7 +504,7 @@ def reviews_band(l):
     return f"""<section class="band" id="reviews"><div class="wrap">
 <div class="rev-head"><div><h2>{fill(t["reviews_h2"], downloads=num(DOWNLOADS, l))}</h2><p class="sub">{t["reviews_sub"]}</p></div>
 <div class="rev-nav"><button type="button" id="rev-prev" aria-label="{html.escape(t["reviews_prev"], quote=True)}">←</button><button type="button" id="rev-next" aria-label="{html.escape(t["reviews_next"], quote=True)}">→</button></div></div>
-<div class="spotlight-quote"><div><blockquote lang="en">“Apple breaks the printer, random guy fixes 3670 of them. Classic”</blockquote><div class="qmeta">u/SoulfulDeer · 42 upvotes on r/MacOS</div></div>
+<div class="spotlight-quote"><div><blockquote lang="en">“Apple breaks the printer, random guy fixes 3670 of them. Classic”</blockquote><div class="qmeta" lang="en">u/SoulfulDeer · 42 upvotes on r/MacOS</div></div>
 <a class="mpill" href="{POST_2}" rel="noopener">{t["reviews_cta"]}</a></div>
 <div class="reviews-track" id="reviews-track" tabindex="0">{cards_html}</div>
 </div></section>"""
@@ -523,9 +526,10 @@ def table(head, rows):
     return f'<div class="table-wrap"><table class=stack><thead><tr>{th}</tr></thead><tbody>{tr}</tbody></table></div>'
 def app_mock(l):
     t = T[l]; on = html.escape(t["app_on"], quote=True); off = html.escape(t["app_off"], quote=True)
+    lbl = lambda model: html.escape(fill(t["airprint_toggle_label"], model=model), quote=True)
     return (f'<div class="sw-win"><div class="sw-head">Mac Printer Drivers AirPrint</div><div class="sw-sub">{html.escape(t["airprint_hint"])}</div>'
-            f'<div class="app"><div><span><strong>Canon PIXMA MP250</strong><small class="on js-air-status">{t["app_on"]}</small></span><button type="button" class="toggle on js-air-toggle" data-on="{on}" data-off="{off}" aria-label="Toggle Canon PIXMA MP250 AirPrint"></button></div>'
-            f'<div><span><strong>HP LaserJet 1020</strong><small class="off js-air-status">{t["app_off"]}</small></span><button type="button" class="toggle js-air-toggle" data-on="{on}" data-off="{off}" aria-label="Toggle HP LaserJet 1020 AirPrint"></button></div></div></div>')
+            f'<div class="app"><div><span><strong>Canon PIXMA MP250</strong><small class="on js-air-status">{t["app_on"]}</small></span><button type="button" class="toggle on js-air-toggle" data-on="{on}" data-off="{off}" aria-label="{lbl("Canon PIXMA MP250")}"></button></div>'
+            f'<div><span><strong>HP LaserJet 1020</strong><small class="off js-air-status">{t["app_off"]}</small></span><button type="button" class="toggle js-air-toggle" data-on="{on}" data-off="{off}" aria-label="{lbl("HP LaserJet 1020")}"></button></div></div></div>')
 def iphone_promo(l):
     t = T[l]
     return (f'<section class="sec" id="airprint"><div class="wrap"><div class="air-box"><div><span class="eyebrow">{t["airprint_badge"]}</span>'
