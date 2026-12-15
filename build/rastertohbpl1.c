@@ -19,8 +19,10 @@
 #include <cups/ppd.h>
 #include <cups/raster.h>
 #include <fcntl.h>
+#include <limits.h>
 #include <math.h>
 #include <signal.h>
+#include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -30,6 +32,10 @@
 #include "hbpl1/hbpl.h"
 
 #define LEFT_PAD 8 /* blank columns the printer expects before the image */
+#define MAX_RASTER_DIM 16384u /* 600 dpi pixel limit (~27.3 in, fits in uint16_t and int) */
+#define MAX_BYTES_PER_LINE (MAX_RASTER_DIM * 4u) /* caps line allocation (RGB + padding) */
+#define MIN_PAGE_PT 1.0
+#define MAX_PAGE_PT 1966.0 /* lround(1966 * 600 / 72) == 16383 <= MAX_RASTER_DIM */
 
 /* Named sizes the printer knows, in points, with its paper codes. Anything else is sent as a
  * custom size (code 255). Same table as warpgatelabs' Printer Application. */
@@ -154,10 +160,14 @@ int main(int argc, char *argv[])
             ok = 0;
             continue;
         }
+        uint64_t bpp_bytes = gray ? 1ULL : 3ULL;
+        uint64_t min_bytes = (uint64_t)h.cupsWidth * bpp_bytes;
         if (h.HWResolution[0] != 600 || h.HWResolution[1] != 600 || h.cupsBitsPerPixel != (gray ? 8u : 24u) ||
-            h.cupsBytesPerLine < h.cupsWidth * (gray ? 1 : 3) || h.cupsWidth < 16 || h.cupsHeight < 16) {
-            fprintf(stderr, "ERROR: Unsupported raster: %ux%u dpi, %ux%u pixels, %u bits per pixel\n",
-                    h.HWResolution[0], h.HWResolution[1], h.cupsWidth, h.cupsHeight, h.cupsBitsPerPixel);
+            h.cupsWidth < 16 || h.cupsWidth > MAX_RASTER_DIM || h.cupsHeight < 16 || h.cupsHeight > MAX_RASTER_DIM ||
+            (uint64_t)h.cupsBytesPerLine < min_bytes || h.cupsBytesPerLine > MAX_BYTES_PER_LINE) {
+            fprintf(stderr, "ERROR: Unsupported raster: %ux%u dpi, %ux%u pixels, %u bits per pixel, %u bytes/line\n",
+                    h.HWResolution[0], h.HWResolution[1], h.cupsWidth, h.cupsHeight, h.cupsBitsPerPixel,
+                    h.cupsBytesPerLine);
             ok = 0;
             break;
         }
@@ -170,8 +180,24 @@ int main(int argc, char *argv[])
          * custom ones. cgpdftoraster renders only the PPD's imageable area (the same margins);
          * a raster of the whole sheet is cropped the same way. (bx, by) is where the raster's
          * first pixel sits on the sheet, (sx, sy) where the printer's image starts in it. */
-        double pw = h.cupsPageSize[0] > 0 ? h.cupsPageSize[0] : h.PageSize[0];
-        double ph = h.cupsPageSize[1] > 0 ? h.cupsPageSize[1] : h.PageSize[1];
+        if (!isfinite(h.cupsPageSize[0]) || !isfinite(h.cupsPageSize[1]) ||
+            h.cupsPageSize[0] < 0.0f || h.cupsPageSize[1] < 0.0f ||
+            !isfinite(h.cupsImagingBBox[0]) || !isfinite(h.cupsImagingBBox[1]) ||
+            !isfinite(h.cupsImagingBBox[2]) || !isfinite(h.cupsImagingBBox[3])) {
+            fprintf(stderr, "ERROR: Invalid page geometry on page %d\n", pages + 1);
+            ok = 0;
+            break;
+        }
+        double pw = h.cupsPageSize[0] > 0.0f ? (double)h.cupsPageSize[0] : (double)h.PageSize[0];
+        double ph = h.cupsPageSize[1] > 0.0f ? (double)h.cupsPageSize[1] : (double)h.PageSize[1];
+        if (!isfinite(pw) || !isfinite(ph) || pw < MIN_PAGE_PT || ph < MIN_PAGE_PT ||
+            pw > MAX_PAGE_PT || ph > MAX_PAGE_PT ||
+            fabs((double)h.cupsImagingBBox[0]) > MAX_PAGE_PT ||
+            fabs((double)h.cupsImagingBBox[3]) > MAX_PAGE_PT) {
+            fprintf(stderr, "ERROR: Unsupported page size on page %d\n", pages + 1);
+            ok = 0;
+            break;
+        }
         int p = find_paper(pw, ph);
         double margin = p >= 0 ? 11.62 : 11.0;
         int off = (int)lround(margin * 600 / 72);
@@ -193,12 +219,32 @@ int main(int argc, char *argv[])
             ok = 0;
             break;
         }
+        if (width > (int)MAX_RASTER_DIM || height > (int)MAX_RASTER_DIM) {
+            fprintf(stderr, "ERROR: Page %d dimensions exceed printer limits\n", pages + 1);
+            ok = 0;
+            break;
+        }
         int content = width + LEFT_PAD, stride = (content + 7) & ~7;
+        if (sx < 0 || dx < 0 || cols <= 0 ||
+            ((uint64_t)sx + (uint64_t)cols) * bpp_bytes > (uint64_t)h.cupsBytesPerLine ||
+            LEFT_PAD + dx + cols > stride) {
+            fprintf(stderr, "ERROR: Page %d scanline bounds are invalid\n", pages + 1);
+            ok = 0;
+            break;
+        }
         fprintf(stderr, "DEBUG: rastertohbpl1: page %d %ux%u %s at %d,%d on a %.0fx%.0f pt sheet, paper code %d, "
                 "image %dx%d\n", pages + 1, h.cupsWidth, h.cupsHeight, gray ? "gray" : "RGB", bx, by, pw, ph,
                 p >= 0 ? papers[p].code : 255, width, height);
 
-        size_t need = (size_t)stride * height * deep;
+        size_t stride_sz = (size_t)stride;
+        size_t height_sz = (size_t)height;
+        size_t deep_sz = (size_t)deep;
+        if (stride_sz > SIZE_MAX / height_sz || stride_sz * height_sz > SIZE_MAX / deep_sz) {
+            fprintf(stderr, "ERROR: Page %d buffer size overflow\n", pages + 1);
+            ok = 0;
+            break;
+        }
+        size_t need = stride_sz * height_sz * deep_sz;
         if (need > page_size) {
             free(page);
             if (!(page = malloc(need))) {

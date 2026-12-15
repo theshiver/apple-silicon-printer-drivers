@@ -146,21 +146,25 @@ static void write_plane(FILE *out, const unsigned char *plane, unsigned w, unsig
     }
 }
 
-/* OR nbits of src into dst starting at bit x, keeping inside the bpl bytes of dst. */
-static void put_bits(unsigned char *dst, size_t bpl, unsigned x, const unsigned char *src, unsigned nbits, int invert)
+/* OR nbits of src into dst starting at bit x, keeping inside bpl bytes of dst and src_len bytes of src. */
+static void put_bits(unsigned char *dst, size_t bpl, unsigned x, const unsigned char *src, size_t src_len, unsigned nbits, int invert)
 {
-    for (unsigned i = 0; i * 8 < nbits; i++) {
-        unsigned char v = invert ? ~src[i] : src[i];
-        size_t b = (x + i * 8) / 8;
-        unsigned s = (x + i * 8) & 7;
+    size_t nbytes = ((size_t)nbits / 8) + ((nbits & 7) != 0);
+    if (src_len < nbytes)
+        nbytes = src_len;
+    for (size_t i = 0; i < nbytes; i++) {
+        unsigned char v = invert ? (unsigned char)~src[i] : src[i];
+        size_t bit = (size_t)x + i * 8;
+        size_t b = bit / 8;
+        unsigned s = (unsigned)(bit & 7);
 
         /* bits past the raster's own width are padding, not ink */
-        if (nbits - i * 8 < 8)
-            v &= 0xff << (8 - (nbits - i * 8));
+        if ((size_t)nbits - i * 8 < 8)
+            v &= (unsigned char)(0xff << (8 - ((size_t)nbits - i * 8)));
         if (b < bpl)
-            dst[b] |= v >> s;
+            dst[b] |= (unsigned char)(v >> s);
         if (s && b + 1 < bpl)
-            dst[b + 1] |= v << (8 - s);
+            dst[b + 1] |= (unsigned char)(v << (8 - s));
     }
 }
 
@@ -172,7 +176,7 @@ static void put_bits(unsigned char *dst, size_t bpl, unsigned x, const unsigned 
  */
 static int read_page(cups_raster_t *r, const cups_page_header2_t *h, unsigned char **planes, int n, unsigned w, unsigned rows)
 {
-    size_t bpl = (w + 7) / 8, band = h->cupsBytesPerLine / n;
+    size_t bpl = ((size_t)w / 8) + ((w & 7) != 0), band = h->cupsBytesPerLine / (unsigned)n;
     unsigned char *line = malloc(h->cupsBytesPerLine);
     int invert = h->cupsColorSpace == CUPS_CSPACE_W || h->cupsColorSpace == CUPS_CSPACE_SW;
     unsigned x0 = (unsigned)(h->cupsImagingBBox[0] * h->HWResolution[0] / 72 + 0.5);
@@ -191,7 +195,7 @@ static int read_page(cups_raster_t *r, const cups_page_header2_t *h, unsigned ch
             continue;
         for (int p = 0; p < n; p++) {
             unsigned char *dst = planes[p] + (y + y0) * bpl;
-            put_bits(dst, bpl, x0, line + p * band, h->cupsWidth, invert);
+            put_bits(dst, bpl, x0, line + p * band, band, h->cupsWidth, invert);
             if (w & 7)
                 dst[bpl - 1] &= 0xff << (8 - (w & 7));
         }
@@ -317,6 +321,26 @@ int main(int argc, char **argv)
             fprintf(stderr, "ERROR: rastertofoo: unexpected raster: %u bits, space %d, order %d\n",
                     h.cupsBitsPerColor, h.cupsColorSpace, h.cupsColorOrder);
             return 1;
+        }
+        if (rgb) {
+            size_t cw = h.cupsWidth;
+            if (!h.cupsBytesPerLine ||
+                cw > SIZE_MAX / 3 ||
+                (size_t)h.cupsBytesPerLine < cw * 3) {
+                fprintf(stderr, "ERROR: rastertofoo: invalid cupsBytesPerLine %u for RGB width %u\n",
+                        h.cupsBytesPerLine, h.cupsWidth);
+                return 1;
+            }
+        } else {
+            size_t min_band = ((size_t)h.cupsWidth / 8) + ((h.cupsWidth & 7) != 0);
+            if (!h.cupsBytesPerLine ||
+                h.cupsBytesPerLine % (unsigned)n != 0 ||
+                h.cupsBytesPerLine / (unsigned)n < min_band ||
+                (size_t)h.cupsBytesPerLine < (size_t)n * min_band) {
+                fprintf(stderr, "ERROR: rastertofoo: invalid cupsBytesPerLine %u for width %u (%d band%s)\n",
+                        h.cupsBytesPerLine, h.cupsWidth, n, n == 1 ? "" : "s");
+                return 1;
+            }
         }
         if (!child) {
             const char *name = page_name(ppd, &h);
