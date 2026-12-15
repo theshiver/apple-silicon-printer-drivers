@@ -259,6 +259,10 @@
    "Vérifiez que la file d’attente utilise exactement votre modèle : le pilote d’un modèle proche peut envoyer des données que l’imprimante ignore sans rien dire."
   ],
   [
+   "Comment désinstaller Mac Printer Drivers ?",
+   "Ouvrez Mac Printer Drivers AirPrint dans Applications et choisissez “Uninstall Mac Printer Drivers…”. Après confirmation et saisie de votre mot de passe administrateur Mac, tous les pilotes inclus, les fichiers PPD, les files d’impression associées, les agents AirPrint, le chargeur de firmware HP, gutenprint-add et l’application AirPrint elle-même sont supprimés. Vous pouvez aussi cocher l’option permettant de restaurer les fichiers fabricant sauvegardés dans /Library/Printers/printer-driver-backup."
+  ],
+  [
    "Rien de tout cela n’a aidé.",
    "Ouvrez un ticket sur GitHub (https://github.com/theshiver/apple-silicon-printer-drivers/issues) avec le modèle de votre imprimante, son mode de connexion (USB ou réseau) et votre version de macOS. Les étapes dans le Terminal pour les utilisateurs avancés se trouvent dans le README sur GitHub."
   ]

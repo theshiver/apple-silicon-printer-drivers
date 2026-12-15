@@ -259,6 +259,10 @@
    "Kuyruğun tam olarak sizin modelinizi kullandığını kontrol edin: benzer bir modelin sürücüsü, yazıcının sessizce yok saydığı veri gönderebilir."
   ],
   [
+   "Mac Printer Drivers nasıl kaldırılır?",
+   "Uygulamalar klasöründen Mac Printer Drivers AirPrint uygulamasını açın ve Uninstall Mac Printer Drivers… seçeneğini tıklayın. Onaylayıp Mac yönetici parolanızı girdikten sonra tüm dahili sürücüler, PPD dosyaları, bu sürücüleri kullanan yazıcı kuyrukları, AirPrint arka plan aracıları, HP aygıt yazılımı yükleyicisi, gutenprint-add ve AirPrint uygulamasının kendisi kaldırılır. İsterseniz /Library/Printers/printer-driver-backup içindeki yedeklenmiş üretici dosyalarını geri yükleme seçeneğini de işaretleyebilirsiniz."
+  ],
+  [
    "Burada hiçbir şey işe yaramadı.",
    "GitHub'da (https://github.com/theshiver/apple-silicon-printer-drivers/issues) yazıcı modelinizi, nasıl bağlı olduğunu (USB veya ağ) ve macOS sürümünüzü yazarak bir konu açın. İleri düzey kullanıcılar için Terminal adımları GitHub'daki README içinde."
   ]

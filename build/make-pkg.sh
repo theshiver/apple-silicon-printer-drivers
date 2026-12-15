@@ -8,6 +8,8 @@ OUT="$ROOT/dist/Mac-Printer-Drivers${VER:+-$VER}.pkg"
 APP="$ROOT/pkgroot/Applications/Mac Printer Drivers AirPrint.app"
 mkdir -p "$ROOT/pkgroot/Applications"; rm -rf "${APP:?}"
 "$HERE/build-airprint-app.sh" "$APP"
+mkdir -p "$ROOT/pkgroot/Library/Printers/Gutenprint/bin"
+install -m 755 "$ROOT/uninstall.sh" "$ROOT/pkgroot/Library/Printers/Gutenprint/bin/uninstall"
 xattr -cr "$ROOT/pkgroot" 2>/dev/null; find "$ROOT/pkgroot" -name "._*" -delete
 mkdir -p "$ROOT/dist"
 

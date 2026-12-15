@@ -259,6 +259,10 @@
    "Check that the queue uses your exact model: a similar model's driver can send data the printer silently ignores."
   ],
   [
+   "How do I uninstall Mac Printer Drivers?",
+   "Open Mac Printer Drivers AirPrint in Applications and choose “Uninstall Mac Printer Drivers…”. After you confirm and enter your Mac administrator password, it removes all bundled drivers, PPDs, driver queues, AirPrint LaunchAgents, the HP firmware loader, gutenprint-add, and the AirPrint app itself. You can also check the option to restore backed-up vendor files from /Library/Printers/printer-driver-backup."
+  ],
+  [
    "Nothing here helped.",
    "Open an issue on GitHub (https://github.com/theshiver/apple-silicon-printer-drivers/issues) with your printer model, how it's connected (USB or network) and your macOS version. Terminal steps for advanced users are in the README on GitHub."
   ]

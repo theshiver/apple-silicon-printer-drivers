@@ -1,14 +1,113 @@
 // "Mac Printer Drivers AirPrint": one window that turns AirPrint sharing on and off per printer.
 // All the work is in airprint-share; this only shows its state and calls it.
+import AppKit
 import SwiftUI
 
 #if DEBUG
 let helper = ProcessInfo.processInfo.environment["AIRPRINT_SHARE"] ?? "/Library/Printers/Gutenprint/bin/airprint-share"
+let uninstaller = ProcessInfo.processInfo.environment["UNINSTALL_BIN"] ?? "/Library/Printers/Gutenprint/bin/uninstall"
 #else
 let helper = "/Library/Printers/Gutenprint/bin/airprint-share"
+let uninstaller = "/Library/Printers/Gutenprint/bin/uninstall"
 #endif
+let backupRootPath = "/Library/Printers/printer-driver-backup"
 let german = Locale.preferredLanguages.first?.hasPrefix("de") ?? false
 func t(_ en: String, _ de: String) -> String { german ? de : en }
+
+extension Notification.Name {
+    static let requestUninstall = Notification.Name("com.macprinterdrivers.airprint.requestUninstall")
+}
+
+func validatedUsername(_ raw: String) -> String? {
+    guard !raw.isEmpty, raw.count <= 64, !raw.hasPrefix("-") else { return nil }
+    let allowed = CharacterSet(charactersIn: "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789._-")
+    guard raw.unicodeScalars.allSatisfy({ allowed.contains($0) }) else { return nil }
+    return raw
+}
+
+func backupDirectoryExists() -> Bool {
+    var isDir: ObjCBool = false
+    return FileManager.default.fileExists(atPath: backupRootPath, isDirectory: &isDir) && isDir.boolValue
+}
+
+func backupHasKext() -> Bool {
+    guard let entries = try? FileManager.default.contentsOfDirectory(atPath: backupRootPath) else { return false }
+    return entries.contains { entry in
+        let kextPath = ((backupRootPath as NSString).appendingPathComponent(entry) as NSString).appendingPathComponent("BJUSBLoad.kext")
+        var isDir: ObjCBool = false
+        return FileManager.default.fileExists(atPath: kextPath, isDirectory: &isDir) && isDir.boolValue
+    }
+}
+
+enum UninstallResult {
+    case started
+    case canceled
+    case failed(String)
+}
+
+func launchUninstaller(restoreBackup: Bool) -> UninstallResult {
+    guard !uninstaller.contains("'"), FileManager.default.isExecutableFile(atPath: uninstaller) else {
+        return .failed(t("Uninstaller not found at /Library/Printers/Gutenprint/bin/uninstall.",
+                         "Deinstallationsprogramm unter /Library/Printers/Gutenprint/bin/uninstall nicht gefunden."))
+    }
+    guard let user = validatedUsername(NSUserName()) else {
+        return .failed(t("Could not determine a valid username for AirPrint cleanup.",
+                         "Gültiger Benutzername für die AirPrint-Bereinigung konnte nicht ermittelt werden."))
+    }
+    var args = [uninstaller, "--user", user]
+    if restoreBackup {
+        args.append("--restore-backup")
+    }
+    let pid = ProcessInfo.processInfo.processIdentifier
+    let quotedArgs = args.map { "'\($0)'" }.joined(separator: " ")
+    let shellCommand = "/usr/bin/nohup /bin/sh -c 'pid=$1; shift; i=0; while [ \"$i\" -lt 60 ] && kill -0 \"$pid\" 2>/dev/null; do sleep 0.5; i=$((i + 1)); done; exec \"$@\"' _ \(pid) \(quotedArgs) </dev/null >/dev/null 2>&1 &"
+
+    let p = Process()
+    let err = Pipe()
+    p.executableURL = URL(fileURLWithPath: "/usr/bin/osascript")
+    p.arguments = [
+        "-e", "on run argv",
+        "-e", "do shell script (item 1 of argv) with administrator privileges",
+        "-e", "end run",
+        "--", shellCommand
+    ]
+    p.standardOutput = FileHandle.nullDevice
+    p.standardError = err
+    do {
+        try p.run()
+    } catch {
+        return .failed(t("Could not open the administrator authorization prompt.",
+                         "Die Administrator-Authentifizierung konnte nicht geöffnet werden."))
+    }
+    let errData = err.fileHandleForReading.readDataToEndOfFile()
+    p.waitUntilExit()
+    if p.terminationStatus == 0 {
+        return .started
+    }
+    let errText = String(decoding: errData, as: UTF8.self)
+    if errText.contains("-128") || errText.localizedCaseInsensitiveContains("user canceled") {
+        return .canceled
+    }
+    return .failed(t("Administrator authorization failed. Nothing was removed.",
+                     "Administrator-Authentifizierung fehlgeschlagen. Es wurde nichts entfernt."))
+}
+
+func showUninstallCompletionAlert(rebootRecommended: Bool) {
+    let alert = NSAlert()
+    alert.alertStyle = .informational
+    alert.messageText = t("Uninstalling Mac Printer Drivers",
+                          "Mac Printer Drivers wird deinstalliert")
+    var info = t("Drivers, queues, background services, and Mac Printer Drivers AirPrint are being removed. The app will now quit.",
+                 "Treiber, Druckerwarteschlangen, Hintergrunddienste und Mac Printer Drivers AirPrint werden entfernt. Die App wird jetzt beendet.")
+    if rebootRecommended {
+        info += "\n\n" + t("Backed-up Canon kernel extension files are being restored. Restart your Mac once uninstall finishes.",
+                           "Gesicherte Canon-Kernel-Erweiterungen werden wiederhergestellt. Starte deinen Mac nach Abschluss der Deinstallation neu.")
+    }
+    alert.informativeText = info
+    alert.addButton(withTitle: t("Quit", "Beenden"))
+    alert.runModal()
+    NSApp.terminate(nil)
+}
 
 struct Printer: Identifiable {
     let id: String, name: String
@@ -127,8 +226,83 @@ func fitWindow() {
     }
 }
 
+struct UninstallSheet: View {
+    @Binding var restoreBackup: Bool
+    let hasBackup: Bool
+    let onCancel: () -> Void
+    let onConfirm: () -> Void
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            Text(t("Uninstall Mac Printer Drivers", "Mac Printer Drivers deinstallieren"))
+                .font(.headline)
+            Text(t("This will remove:", "Folgendes wird entfernt:"))
+                .foregroundColor(.secondary)
+            VStack(alignment: .leading, spacing: 6) {
+                Text(t("• All bundled printer drivers and PPDs", "• Alle mitgelieferten Druckertreiber und PPDs"))
+                Text(t("• Printer queues using these drivers", "• Druckerwarteschlangen mit diesen Treibern"))
+                Text(t("• AirPrint background agents and the HP firmware loader", "• AirPrint-Hintergrunddienste und den HP-Firmware-Loader"))
+                Text(t("• The gutenprint-add command and this AirPrint app", "• Den Befehl gutenprint-add und diese AirPrint-App"))
+            }
+            .font(.callout)
+            Divider()
+            VStack(alignment: .leading, spacing: 4) {
+                Toggle(t("Restore backed-up vendor driver files",
+                         "Gesicherte Hersteller-Treiberdateien wiederherstellen"),
+                       isOn: $restoreBackup)
+                Text(hasBackup
+                     ? t("Vendor files were found in /Library/Printers/printer-driver-backup.",
+                         "Herstellerdateien wurden in /Library/Printers/printer-driver-backup gefunden.")
+                     : t("If previous vendor files exist in /Library/Printers/printer-driver-backup, restore them without overwriting newer files.",
+                         "Falls ältere Herstellerdateien in /Library/Printers/printer-driver-backup vorhanden sind, werden sie wiederhergestellt, ohne neuere Dateien zu überschreiben."))
+                    .font(.caption)
+                    .foregroundColor(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            HStack {
+                Spacer()
+                Button(t("Cancel", "Abbrechen"), action: onCancel)
+                    .keyboardShortcut(.cancelAction)
+                Button(t("Uninstall", "Deinstallieren"), role: .destructive, action: onConfirm)
+                    .keyboardShortcut(.defaultAction)
+            }
+            .padding(.top, 4)
+        }
+        .padding(20)
+        .frame(width: 420)
+    }
+}
+
 struct ContentView: View {
     @StateObject var model = Model()
+    @State private var showUninstallSheet = false
+    @State private var restoreBackup = false
+    @State private var isUninstalling = false
+    @State private var uninstallStatus: String?
+
+    private func startUninstall() {
+        let shouldRestore = restoreBackup
+        let rebootRecommended = shouldRestore && backupHasKext()
+        showUninstallSheet = false
+        isUninstalling = true
+        uninstallStatus = t("Waiting for administrator authorization…",
+                            "Warte auf Administrator-Authentifizierung…")
+        DispatchQueue.global(qos: .userInitiated).async {
+            let result = launchUninstaller(restoreBackup: shouldRestore)
+            DispatchQueue.main.async {
+                self.isUninstalling = false
+                switch result {
+                case .started:
+                    showUninstallCompletionAlert(rebootRecommended: rebootRecommended)
+                case .canceled:
+                    self.uninstallStatus = t("Uninstall canceled. Nothing was removed.",
+                                             "Deinstallation abgebrochen. Es wurde nichts entfernt.")
+                case .failed(let message):
+                    self.uninstallStatus = message
+                }
+            }
+        }
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
@@ -157,6 +331,12 @@ struct ContentView: View {
             Text(t("Your Mac has to stay on and awake. Anyone on the same Wi-Fi can print to shared printers.",
                    "Dein Mac muss eingeschaltet und wach bleiben. Alle im selben WLAN können auf freigegebenen Druckern drucken."))
                 .font(.caption).foregroundColor(.secondary).fixedSize(horizontal: false, vertical: true)
+            if let status = uninstallStatus {
+                Text(status)
+                    .font(.caption)
+                    .foregroundColor(.orange)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
             Divider()
             HStack(spacing: 4) {
                 Text(t("☕ Printing again? It's free and always will be.", "☕ Druckt es wieder? Es ist kostenlos und bleibt es."))
@@ -164,12 +344,38 @@ struct ContentView: View {
                 Link(t("Buy me a coffee", "Spendier mir einen Kaffee"), destination: URL(string: "https://buymeacoffee.com/cancetin")!)
             }
             .font(.callout)
+            HStack {
+                Spacer()
+                Button(t("Uninstall Mac Printer Drivers…", "Mac Printer Drivers deinstallieren…")) {
+                    uninstallStatus = nil
+                    showUninstallSheet = true
+                }
+                .buttonStyle(.link)
+                .font(.caption)
+                .foregroundColor(.secondary)
+                .disabled(isUninstalling)
+            }
         }
         .padding(20)
         .frame(width: 440)
         .onAppear(perform: model.refresh)
         .onChange(of: model.printers.count) { _ in fitWindow() }
+        .onChange(of: uninstallStatus) { _ in fitWindow() }
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in model.refresh() }
+        .onReceive(NotificationCenter.default.publisher(for: .requestUninstall)) { _ in
+            if !isUninstalling {
+                uninstallStatus = nil
+                showUninstallSheet = true
+            }
+        }
+        .sheet(isPresented: $showUninstallSheet) {
+            UninstallSheet(
+                restoreBackup: $restoreBackup,
+                hasBackup: backupDirectoryExists(),
+                onCancel: { showUninstallSheet = false },
+                onConfirm: startUninstall
+            )
+        }
     }
 }
 
@@ -182,5 +388,13 @@ struct ShareApp: App {
     @NSApplicationDelegateAdaptor(Delegate.self) var delegate
     var body: some Scene {
         WindowGroup("Mac Printer Drivers AirPrint") { ContentView() }
+            .commands {
+                CommandGroup(before: .appTermination) {
+                    Button(t("Uninstall Mac Printer Drivers…", "Mac Printer Drivers deinstallieren…")) {
+                        NotificationCenter.default.post(name: .requestUninstall, object: nil)
+                    }
+                    Divider()
+                }
+            }
     }
 }
