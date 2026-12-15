@@ -72,6 +72,16 @@ input[type=search]{width:100%;font-size:1.05rem;padding:13px 15px;border:1.5px s
 #results li:hover,#results li.sel{border-color:var(--accent);background:var(--accent-soft)}
 .search-result{background:var(--ok-soft);border:1px solid color-mix(in srgb,var(--ok) 35%,transparent);border-radius:12px;padding:14px 16px;margin-top:10px;font-size:.95rem}
 .search-result h3{margin:0 0 6px;color:var(--ok)}
+.search-empty{background:var(--band);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin-top:10px;font-size:.9rem;line-height:1.5}
+.search-empty-title{margin:0 0 6px;font-size:.98rem;font-weight:650;color:var(--fg);line-height:1.35;overflow-wrap:anywhere}
+.search-empty-desc{margin:0 0 10px;color:var(--muted);font-size:.88rem;line-height:1.55}
+.search-empty-tips{margin:0 0 12px;padding-left:18px;font-size:.85rem;color:var(--fg);line-height:1.55}
+.search-empty-tips li{margin:4px 0}.search-empty-tips strong{font-weight:600}
+.search-empty-foot{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding-top:2px}
+.search-req-btn{display:inline-flex;align-items:center;padding:7px 13px;border-radius:8px;background:var(--accent-soft);color:var(--accent);font-weight:600;font-size:.85rem;text-decoration:none;overflow-wrap:anywhere}
+.search-req-btn:hover{background:color-mix(in srgb,var(--accent) 18%,transparent);text-decoration:none}
+.search-req-btn:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.search-empty-hint{font-size:.8rem;color:var(--muted)}
 .dl{background:var(--band);border:1px solid var(--line);border-radius:16px;padding:20px 22px;margin:20px 0}.hero .dl{background:none;border:0;padding:0;margin:0}
 .dl .ok{font-size:1.05rem;font-weight:600;margin:0 0 12px;color:var(--ok)}.dl .trust{color:var(--muted);font-size:.9rem;margin:10px 0 12px}
 .rev-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:12px;margin-bottom:18px}
@@ -151,6 +161,7 @@ footer{color:var(--muted);font-size:.88rem;margin-top:36px;border-top:1px solid 
 <h2>Check if your printer is supported</h2>
 <form id="qf" onsubmit="return false"><input type="search" id="q" aria-label="Printer model" placeholder="Type your printer model, e.g. Canon MP250" autocomplete="off"></form>
 <ul id="results"></ul>
+<div id="empty" class="search-empty hidden" role="status"></div>
 <div id="answer" class="search-result hidden"></div>
 <noscript><p class="note" style="margin:.45em 0 .8em">JavaScript is disabled. Browse <a href="/brands/">all supported brands</a> or view the <a href="/supported-printers.txt">plain-text list of all supported printers</a>.</p></noscript>
 <p class="note" style="margin:.45em 0 .8em">Not listed? Try just the model number. If it still isn't there, this driver doesn't support that printer. And if macOS already sets your printer up by itself (AirPrint), you don't need any of this.</p>
@@ -168,20 +179,64 @@ footer{color:var(--muted);font-size:.88rem;margin-top:36px;border-top:1px solid 
 <p class="brands"><a href="https://macprinterdrivers.com/brother/">Brother</a> <a href="https://macprinterdrivers.com/canon/">Canon</a> <a href="https://macprinterdrivers.com/hp/">HP</a> <a href="https://macprinterdrivers.com/epson/">Epson</a> <a href="https://macprinterdrivers.com/samsung/">Samsung</a> <a href="https://macprinterdrivers.com/xerox/">Xerox</a> <a href="https://macprinterdrivers.com/brands/">all brands →</a></p>
 <div class="card"><strong>☕ Printing again?</strong><br>This driver is free and always will be. If it saved you a new printer, you can say thanks with a coffee. <a href="https://buymeacoffee.com/cancetin" data-loc="card">Buy me a coffee →</a></div>
 <script>
-const BASE="https://macprinterdrivers.com",ALIAS={"Dai": "DNP", "PIXMA": "Canon", "imageRunner": "Canon", "Phaser": "Xerox", "e-Studio": "Toshiba", "MP": "Ricoh", "Datamax-ONeil": "Datamax", "TASKalfa": "Kyocera", "Konica": "Konica Minolta", "Fuji": "Fuji Xerox"};let MODELS=null,sel=-1,st;
+const BASE="https://macprinterdrivers.com",REPO="https://github.com/theshiver/apple-silicon-printer-drivers",ALIAS={"Dai": "DNP", "PIXMA": "Canon", "imageRunner": "Canon", "Phaser": "Xerox", "e-Studio": "Toshiba", "MP": "Ricoh", "Datamax-ONeil": "Datamax", "TASKalfa": "Kyocera", "Konica": "Konica Minolta", "Fuji": "Fuji Xerox"},DYESUB=["canon-cp10","canon-cp100","canon-cp1000","canon-cp1200","canon-cp1300","canon-cp1500","canon-cp200","canon-cp220","canon-cp300","canon-cp330","canon-cp400","canon-cp500","canon-cp510","canon-cp520","canon-cp530","canon-cp600","canon-cp710","canon-cp720","canon-cp730","canon-cp740","canon-cp750","canon-cp760","canon-cp770","canon-cp780","canon-cp790","canon-cp800","canon-cp810","canon-cp820","canon-cp900","canon-cp910","canon-es1","canon-es2","canon-es20","canon-es3","canon-es30","canon-es40","ciaat-brava-21","citizen-cw-01","citizen-cw-02","citizen-cx","citizen-cx-02","citizen-cx-02w","citizen-cx-w","citizen-cy","citizen-cy-02","citizen-cz-01","citizen-op900","citizen-op900ii","dnp-ds40","dnp-ds480","dnp-ds620","dnp-ds680","dnp-ds80","dnp-ds80dx","dnp-ds820","dnp-dsrx1","dnp-qw410","fujifilm-ask-2000","fujifilm-ask-2500","fujifilm-ask-300","fujifilm-ask-4000","hiti-cs200e","hiti-cs220e","hiti-cs230e","hiti-cs250e","hiti-cs290e","hiti-m610","hiti-p310l","hiti-p310w","hiti-p320w","hiti-p461","hiti-p510k","hiti-p510l","hiti-p510s","hiti-p510si","hiti-p518a","hiti-p518s","hiti-p520l","hiti-p525l","hiti-p530d","hiti-p720l","hiti-p728l","hiti-p750l","hiti-p910l","joyspace-u826","kodak-1400","kodak-305","kodak-605","kodak-6800","kodak-6850","kodak-6900","kodak-6950","kodak-7000","kodak-7010","kodak-7015","kodak-805","kodak-8800","kodak-8810","kodak-9810","magicard","magicard-enduro","magicard-enduroplus","magicard-rio-2e","magicard-tango-2e","magicard-tango2e","mitsubishi-3020d","mitsubishi-3020da","mitsubishi-3020dae","mitsubishi-3020de","mitsubishi-3020du","mitsubishi-9000dw","mitsubishi-9500dw","mitsubishi-9500dw-s","mitsubishi-9550d","mitsubishi-9550dw","mitsubishi-9550dw-s","mitsubishi-9550dz","mitsubishi-9600dw","mitsubishi-9600dw-s","mitsubishi-9800d","mitsubishi-9800dw","mitsubishi-9800dw-s","mitsubishi-9800dz","mitsubishi-9810d","mitsubishi-9810dw","mitsubishi-9820dw-ag","mitsubishi-cp-3800dw","mitsubishi-cp30dw","mitsubishi-cp3800dw","mitsubishi-cpm1","mitsubishi-cpm15","mitsubishi-cpw5000","mitsubishi-d707dw","mitsubishi-d70dw","mitsubishi-d80dw","mitsubishi-d90dw","mitsubishi-d90dwsl","mitsubishi-k60dw","mitsubishi-p93d","mitsubishi-p95d","ndc-dpb-1500","ndc-dpb-4000","ndc-dpb-6000","ndc-dpb-7000","olmec-op1000","shinko-chcs1245","shinko-chcs2145","shinko-chcs6145","shinko-chcs6245","sinfonia-chcs1245","sinfonia-chcs2145","sinfonia-chcs2245","sinfonia-chcs6145","sinfonia-chcs6245","sony-up971ad","sony-upcr10l","sony-upcr20l","sony-upcx1","sony-upd711","sony-upd895","sony-upd897","sony-upd898","sony-upd898md","sony-updr150","sony-updr200","sony-updr80","sony-updr80md","stryker-sdp1000","swiftfoto-ksf10r","touchtunes-p510tt","yashica-yp120"],DYESUB_BRANDS={"canon":"Canon","citizen":"Citizen","dnp":"DNP","fujifilm":"Fujifilm","hiti":"HiTi","kodak":"Kodak","magicard":"Magicard","mitsubishi":"Mitsubishi","shinko":"Shinko","sinfonia":"Sinfonia","sony":"Sony"},EMPTY={"title_unsupported":"{query} is not supported ({family})","title_unknown":"{query} is not in the supported list","families":{"dyesub":{"label":"dye-sub photo printer","reason":"Dye-sublimation photo printers require a custom USB backend that this driver package cannot include on macOS.","maker":"the maker's support site"},"brother_tank":{"label":"Brother ink tank printer","reason":"Brother DCP-T and MFC-T ink tank printers have no free open-source driver, so this package cannot add them.","maker":"Brother Support (support.brother.com)"},"brother_ql":{"label":"Brother QL label printer","reason":"Brother QL label printers use a proprietary label protocol that isn't covered by these open-source CUPS drivers.","maker":"Brother Support (support.brother.com)"},"canon_laser":{"label":"Canon CAPT / UFR II laser","reason":"Canon CAPT and UFR II laser printers use a proprietary printer language that these open-source drivers don't support.","maker":"Canon Support"},"hp_lidil":{"label":"HP LIDIL / PSC 1300 inkjet","reason":"HP LIDIL and PSC 1300 inkjets require HPLIP's LIDIL driver, which isn't included in this macOS package.","maker":"HP Support"},"unknown":{"label":"","reason":"This printer model isn't in the bundled open-source drivers yet, or may be listed under a shorter model number.","maker":"the maker's support site"}},"maker_support":"{brand} Support","tip_airprint_label":"AirPrint:","tip_airprint":"Connect the printer to Wi-Fi and add it in System Settings → Printers & Scanners using AirPrint.","tip_maker_label":"Maker's driver:","tip_maker":"Check {maker} for a native macOS driver or utility.","tip_generic_label":"Generic driver:","tip_generic":"Try Generic PostScript or Generic PCL if your printer supports it.","req_btn":"Request “{query}” on GitHub →","wrong_model":"Wrong model? Try only the model number (e.g. MP250).","issue_title":"Printer support request: {query}","issue_body":"Printer model: {query}\nConnection (USB or Wi-Fi): \nmacOS version: \n\nNotes: "};let MODELS=null,sel=-1,st;
 const slug=s=>s.replace(/\+/g,' plus').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'');
 function modelPath(m){const w=m.name.split(' ')[0],b=ALIAS[w]||w;return slug(b)+'/'+(slug(m.name.slice((m.name.startsWith(b+' ')?b:w).length))||slug(m.name))}
 function engineOf(id){return id.startsWith('brlaser-')?'brlaser':id.startsWith('splix-')?'SpliX':id.startsWith('foo2-')?'foo2zjs':id.startsWith('hbpl1-')?'HBPL':'Gutenprint'}
-const q=document.getElementById('q'),res=document.getElementById('results'),ans=document.getElementById('answer');
+const q=document.getElementById('q'),res=document.getElementById('results'),ans=document.getElementById('answer'),empty=document.getElementById('empty');
 const norm=s=>s.toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+function clearEmpty(){if(empty){empty.classList.add('hidden');empty.textContent='';delete empty.dataset.category}}
+function classifyUnsupported(qn){
+ const qc=qn.replace(/ /g,''),qw=new Set(qn.split(' '));
+ for(const id of DYESUB){
+  const i=id.indexOf('-'),br=i<0?id:id.slice(0,i),mod=i<0?'':id.slice(i+1).replace(/-/g,'');
+  if(!mod){if(qw.has(br))return{id:'dyesub',brand:br}}
+  else if(qc.includes(br+mod)||(qw.has(br)&&qc.includes(mod))||(mod.length>=4&&/[a-z]/.test(mod)&&/\d/.test(mod)&&qc.includes(mod)))return{id:'dyesub',brand:br};
+ }
+ if(/\bselphy\b/.test(qn))return{id:'dyesub',brand:'canon'};
+ if(/\b(?:dcp|mfc)\s*t\d{2,4}[a-z]*\b/.test(qn)||(/\bbrother\b/.test(qn)&&/\b(?:dcp|mfc)\s*t\b/.test(qn)))return{id:'brother_tank'};
+ if(!/\bsamsung\b/.test(qn)&&/\bql\s*\d{3,4}[a-z]*\b/.test(qn))return{id:'brother_ql'};
+ if(/\blbp\s*\d{3,4}[a-z]*\b/.test(qn)||/\b(?:i\s*sensys|imageclass)\b/.test(qn)||(/\bcanon\b/.test(qn)&&/\b(?:capt|ufr(?:\s*(?:ii|2|lt))?|mf\s*\d{3,4}[a-z]*)\b/.test(qn)))return{id:'canon_laser'};
+ if(/\b(?:lidil|psc\s*13\d\d[a-z]*)\b/.test(qn)||(/\b(?:hp|deskjet)\b/.test(qn)&&/\b(?:3[3-9]\d\d|d[12]\d\d\d|f\d{3,4})[a-z]*\b/.test(qn)))return{id:'hp_lidil'};
+ return{id:'unknown'};
+}
+function showEmpty(raw,qn){
+ if(!empty)return;
+ ans.classList.add('hidden');
+ const c=classifyUnsupported(qn),fam=EMPTY.families[c.id]||EMPTY.families.unknown;
+ const disp=raw.length>80?raw.slice(0,79)+'…':raw;
+ const titleText=(c.id==='unknown'?EMPTY.title_unknown:EMPTY.title_unsupported).replace('{query}',disp).replace('{family}',fam.label);
+ const makerBrand=c.brand&&DYESUB_BRANDS[c.brand];
+ const maker=makerBrand?EMPTY.maker_support.replace('{brand}',makerBrand):fam.maker;
+ empty.textContent='';empty.dataset.category=c.id;
+ const h=document.createElement('div');h.className='search-empty-title';h.textContent=titleText;empty.appendChild(h);
+ const p=document.createElement('p');p.className='search-empty-desc';p.textContent=fam.reason;empty.appendChild(p);
+ const ul=document.createElement('ul');ul.className='search-empty-tips';
+ const tips=[
+  [EMPTY.tip_airprint_label,EMPTY.tip_airprint],
+  [EMPTY.tip_maker_label,EMPTY.tip_maker.replace('{maker}',maker)],
+  [EMPTY.tip_generic_label,EMPTY.tip_generic]
+ ];
+ for(const [lbl,txt] of tips){const li=document.createElement('li'),b=document.createElement('strong');b.textContent=lbl+' ';li.appendChild(b);li.appendChild(document.createTextNode(txt));ul.appendChild(li)}
+ empty.appendChild(ul);
+ const foot=document.createElement('div');foot.className='search-empty-foot';
+ const a=document.createElement('a');a.className='search-req-btn';a.target='_blank';a.rel='noopener noreferrer';
+ const issueTitle=EMPTY.issue_title.replace('{query}',raw),issueBody=EMPTY.issue_body.replace('{query}',raw);
+ a.href=REPO+'/issues/new?title='+encodeURIComponent(issueTitle)+'&body='+encodeURIComponent(issueBody);
+ a.textContent=EMPTY.req_btn.replace('{query}',disp);
+ a.addEventListener('click',()=>window.track&&track('printer_request',{search_term:raw.slice(0,60),category:c.id}));
+ foot.appendChild(a);
+ const hint=document.createElement('span');hint.className='search-empty-hint';hint.textContent=EMPTY.wrong_model;foot.appendChild(hint);
+ empty.appendChild(foot);empty.classList.remove('hidden');
+}
 async function load(){if(!MODELS){MODELS=await (await fetch('/models.json')).json();MODELS.forEach(m=>{m.n=norm(m.name+' '+m.id);m.w=new Set(m.n.split(' '))});}}
 function score(m,terms){let s=0;for(const t of terms){if(!m.n.includes(t))return 0;s+=(m.w.has(t)?3:1)}return s+Math.max(0,20-m.name.length)/20}
-async function search(){await load();const terms=norm(q.value).split(' ').filter(Boolean);res.innerHTML='';sel=-1;if(!terms.length)return;
+async function search(){await load();const raw=q.value.trim(),qn=norm(raw),terms=qn.split(' ').filter(Boolean);res.innerHTML='';sel=-1;clearEmpty();if(!terms.length)return;
  const hits=[];for(const m of MODELS){const s=score(m,terms);if(s<=0||(hits.length===8&&s<=hits[7][0]))continue;let i=hits.length<8?hits.length:7;while(i>0&&s>hits[i-1][0]){hits[i]=hits[i-1];i--}hits[i]=[s,m]}
- clearTimeout(st);st=setTimeout(()=>window.track&&track('printer_search',{search_term:q.value.trim().slice(0,60),result_count:hits.length}),1500);
- if(!hits.length){res.innerHTML='<li style="cursor:default">'+"No match. Try only the model number (e.g. \u201cMP250\u201d)."+'</li>';return}
+ clearTimeout(st);st=setTimeout(()=>window.track&&track('printer_search',{search_term:raw.slice(0,60),result_count:hits.length}),1500);
+ if(!hits.length){showEmpty(raw,qn);return}
  for(const [,m] of hits){const li=document.createElement('li');li.innerHTML=`<strong>${m.name}</strong><span>${engineOf(m.id)}</span>`;li.onclick=()=>show(m);res.appendChild(li)}}
-function show(m){res.innerHTML='';q.value=m.name; ans.classList.remove('hidden');window.track&&track('printer_select',{printer_model:m.name});
+function show(m){res.innerHTML='';clearEmpty();q.value=m.name; ans.classList.remove('hidden');window.track&&track('printer_select',{printer_model:m.name});
  ans.innerHTML=`<h3>✅ ${m.name} is supported · Native arm64 ${engineOf(m.id)}</h3>
  <p><a class="btn" href="https://github.com/theshiver/apple-silicon-printer-drivers/releases/download/v2.1.3/Mac-Printer-Drivers-2.1.3.pkg" data-loc="search">⬇ Download the free driver</a></p>
  <p>Plugged in with USB? The installer sets it up by itself. <a href="${BASE}/${modelPath(m)}/">Wi-Fi and more help for the ${m.name} →</a></p>`;

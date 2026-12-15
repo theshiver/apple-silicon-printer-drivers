@@ -379,5 +379,52 @@
   "Ich habe Gutenprint früher probiert und es ging nicht. Was ist hier anders?",
   "Offizielle Gutenprint-Builds auf SourceForge endeten vor Jahren als Intel-Pakete. Dieses Paket kompiliert Gutenprint 5.3.5 nativ für Apple Silicon (arm64) und ergänzt brlaser, SpliX und foo2zjs für Brother, Samsung, Xerox und HP, vollständig von Apple signiert und notarisiert."
  ],
- "more_trouble_h2": "Weitere Drucker- und Einrichtungsfragen"
+ "more_trouble_h2": "Weitere Drucker- und Einrichtungsfragen",
+ "search_empty": {
+  "title_unsupported": "{query} wird nicht unterstützt ({family})",
+  "title_unknown": "{query} steht nicht in der Liste",
+  "families": {
+   "dyesub": {
+    "label": "Thermosublimations-Fotodrucker",
+    "reason": "Thermosublimations-Fotodrucker benötigen ein spezielles USB-Backend, das dieses Treiberpaket unter macOS nicht enthalten kann.",
+    "maker": "der Support-Seite des Herstellers"
+   },
+   "brother_tank": {
+    "label": "Brother-Tintentankdrucker",
+    "reason": "Für Brother DCP-T- und MFC-T-Tintentankdrucker gibt es keinen freien Open-Source-Treiber, daher kann dieses Paket sie nicht hinzufügen.",
+    "maker": "Brother Support (support.brother.com)"
+   },
+   "brother_ql": {
+    "label": "Brother QL-Etikettendrucker",
+    "reason": "Brother QL-Etikettendrucker nutzen ein proprietäres Etikettenprotokoll, das von diesen Open-Source-CUPS-Treibern nicht abgedeckt wird.",
+    "maker": "Brother Support (support.brother.com)"
+   },
+   "canon_laser": {
+    "label": "Canon CAPT- / UFR-II-Laserdrucker",
+    "reason": "Canon CAPT- und UFR-II-Laserdrucker nutzen eine proprietäre Druckersprache, die diese Open-Source-Treiber nicht unterstützen.",
+    "maker": "Canon Support"
+   },
+   "hp_lidil": {
+    "label": "HP LIDIL- / PSC-1300-Tintenstrahldrucker",
+    "reason": "HP LIDIL- und PSC-1300-Tintenstrahldrucker benötigen den LIDIL-Treiber aus HPLIP, der in diesem macOS-Paket nicht enthalten ist.",
+    "maker": "HP Support"
+   },
+   "unknown": {
+    "label": "",
+    "reason": "Dieses Druckermodell ist noch nicht in den enthaltenen Open-Source-Treibern oder steht unter einer kürzeren Modellnummer in der Liste.",
+    "maker": "der Support-Seite des Herstellers"
+   }
+  },
+  "maker_support": "{brand} Support",
+  "tip_airprint_label": "AirPrint:",
+  "tip_airprint": "Verbinde den Drucker mit dem WLAN und füge ihn in Systemeinstellungen → Drucker & Scanner mit AirPrint hinzu.",
+  "tip_maker_label": "Herstellertreiber:",
+  "tip_maker": "Prüfe bei {maker}, ob es einen nativen macOS-Treiber oder ein Dienstprogramm gibt.",
+  "tip_generic_label": "Generischer Treiber:",
+  "tip_generic": "Probiere Generic PostScript oder Generic PCL, falls dein Drucker dies unterstützt.",
+  "req_btn": "„{query}“ auf GitHub anfragen →",
+  "wrong_model": "Falsches Modell? Gib nur die Modellnummer ein (z. B. MP250).",
+  "issue_title": "Printer support request: {query}",
+  "issue_body": "Printer model: {query}\nConnection (USB or Wi-Fi): \nmacOS version: \n\nNotes: "
+ }
 }

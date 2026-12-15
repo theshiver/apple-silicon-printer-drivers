@@ -379,5 +379,52 @@
   "Próbowałem już Gutenprint wcześniej i nie działało. Czym to się różni?",
   "Oficjalne paczki Gutenprint na SourceForge zatrzymały się lata temu w wersji tylko dla Intela. Ten pakiet kompiluje Gutenprint 5.3.5 natywnie dla Apple Silicon (arm64) oraz dodaje brlaser, SpliX i foo2zjs dla Brother, Samsung, Xerox i HP, z podpisem i notoryzacją Apple."
  ],
- "more_trouble_h2": "Więcej pytań o drukarki i konfigurację"
+ "more_trouble_h2": "Więcej pytań o drukarki i konfigurację",
+ "search_empty": {
+  "title_unsupported": "{query} nie jest obsługiwana ({family})",
+  "title_unknown": "{query} nie ma na liście obsługiwanych",
+  "families": {
+   "dyesub": {
+    "label": "drukarka fotograficzna termosublimacyjna",
+    "reason": "Drukarki fotograficzne termosublimacyjne wymagają specjalnego backendu USB, którego ten pakiet nie może zawierać w macOS.",
+    "maker": "stronie wsparcia producenta"
+   },
+   "brother_tank": {
+    "label": "drukarka Brother ze zbiornikiem na tusz",
+    "reason": "Drukarki Brother DCP-T i MFC-T ze zbiornikiem na tusz nie mają darmowego sterownika open source, więc ten pakiet nie może ich obsłużyć.",
+    "maker": "wsparciu Brother (support.brother.com)"
+   },
+   "brother_ql": {
+    "label": "drukarka etykiet Brother QL",
+    "reason": "Drukarki etykiet Brother QL używają własnościowego protokołu, którego te otwarte sterowniki CUPS nie obsługują.",
+    "maker": "wsparciu Brother (support.brother.com)"
+   },
+   "canon_laser": {
+    "label": "laserowa Canon CAPT / UFR II",
+    "reason": "Drukarki laserowe Canon CAPT i UFR II używają własnościowego języka druku, którego te otwarte sterowniki nie obsługują.",
+    "maker": "wsparciu Canon"
+   },
+   "hp_lidil": {
+    "label": "atramentowa HP LIDIL / PSC 1300",
+    "reason": "Drukarki HP LIDIL i PSC 1300 wymagają sterownika LIDIL z HPLIP, który nie znajduje się w tym pakiecie dla macOS.",
+    "maker": "wsparciu HP"
+   },
+   "unknown": {
+    "label": "",
+    "reason": "Tego modelu nie ma jeszcze w dołączonych otwartych sterownikach albo figuruje pod krótszym numerem modelu.",
+    "maker": "stronie wsparcia producenta"
+   }
+  },
+  "maker_support": "wsparciu {brand}",
+  "tip_airprint_label": "AirPrint:",
+  "tip_airprint": "Podłącz drukarkę do Wi-Fi i dodaj ją w Ustawieniach systemowych → Drukarki i skanery przy użyciu AirPrint.",
+  "tip_maker_label": "Sterownik producenta:",
+  "tip_maker": "Sprawdź w {maker}, czy dostępny jest natywny sterownik lub aplikacja dla macOS.",
+  "tip_generic_label": "Sterownik ogólny:",
+  "tip_generic": "Wypróbuj Generic PostScript lub Generic PCL, jeśli twoja drukarka je obsługuje.",
+  "req_btn": "Poproś o „{query}” na GitHubie →",
+  "wrong_model": "Inny model? Wpisz tylko numer modelu (np. MP250).",
+  "issue_title": "Printer support request: {query}",
+  "issue_body": "Printer model: {query}\nConnection (USB or Wi-Fi): \nmacOS version: \n\nNotes: "
+ }
 }

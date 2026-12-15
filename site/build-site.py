@@ -98,6 +98,11 @@ INDEXNOW_KEY = "a3007c2aad3307cf8925b08255b5b513"
 # HP LaserJets that keep their firmware in RAM: the PPD names the file to send at power on
 FOO2_PPDS = {p.stem: p.read_text() for p in (ROOT / "pkgroot/Library/Printers/Gutenprint/share/foo2zjs/ppd").glob("*.ppd")}
 FIRMWARE_MODELS = {k for k, v in FOO2_PPDS.items() if "*foo2Firmware:" in v}
+DYESUB_MODELS = [
+    line.strip().lower()
+    for line in (ROOT / "pkgroot/Library/Printers/Gutenprint/share/dyesub-backend-only.txt").read_text().splitlines()
+    if line.strip()
+]
 def driver_name(mid):
     return ("brlaser" if mid.startswith("brlaser-") else "SpliX" if mid.startswith("splix-") else "foo2zjs" if mid.startswith("foo2-")
             else "HBPL" if mid.startswith("hbpl1-") else "Gutenprint")
@@ -196,6 +201,16 @@ input[type=search]{width:100%;font-size:1.05rem;padding:13px 15px;border:1.5px s
 #results li:hover,#results li.sel{border-color:var(--accent);background:var(--accent-soft)}
 .search-result{background:var(--ok-soft);border:1px solid color-mix(in srgb,var(--ok) 35%,transparent);border-radius:12px;padding:14px 16px;margin-top:10px;font-size:.95rem}
 .search-result h3{margin:0 0 6px;color:var(--ok)}
+.search-empty{background:var(--band);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin-top:10px;font-size:.9rem;line-height:1.5}
+.search-empty-title{margin:0 0 6px;font-size:.98rem;font-weight:650;color:var(--fg);line-height:1.35;overflow-wrap:anywhere}
+.search-empty-desc{margin:0 0 10px;color:var(--muted);font-size:.88rem;line-height:1.55}
+.search-empty-tips{margin:0 0 12px;padding-left:18px;font-size:.85rem;color:var(--fg);line-height:1.55}
+.search-empty-tips li{margin:4px 0}.search-empty-tips strong{font-weight:600}
+.search-empty-foot{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding-top:2px}
+.search-req-btn{display:inline-flex;align-items:center;padding:7px 13px;border-radius:8px;background:var(--accent-soft);color:var(--accent);font-weight:600;font-size:.85rem;text-decoration:none;overflow-wrap:anywhere}
+.search-req-btn:hover{background:color-mix(in srgb,var(--accent) 18%,transparent);text-decoration:none}
+.search-req-btn:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.search-empty-hint{font-size:.8rem;color:var(--muted)}
 .dl{background:var(--band);border:1px solid var(--line);border-radius:16px;padding:20px 22px;margin:20px 0}.hero .dl{background:none;border:0;padding:0;margin:0}
 .dl .ok{font-size:1.05rem;font-weight:600;margin:0 0 12px;color:var(--ok)}.dl .trust{color:var(--muted);font-size:.9rem;margin:10px 0 12px}
 .rev-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:12px;margin-bottom:18px}
@@ -540,21 +555,71 @@ def faq_ld(qa):
 def crumbs_ld(items):
     return {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": i + 1, "name": n, "item": u} for i, (n, u) in enumerate(items)]}
 def search_script(t):
+    empty_cfg = t["search_empty"]
+    dyesub_brands = {
+        "canon": "Canon", "citizen": "Citizen", "dnp": "DNP", "fujifilm": "Fujifilm",
+        "hiti": "HiTi", "kodak": "Kodak", "magicard": "Magicard", "mitsubishi": "Mitsubishi",
+        "shinko": "Shinko", "sinfonia": "Sinfonia", "sony": "Sony",
+    }
     return f"""<script>
-const BASE={json.dumps(BASE)},ALIAS={json.dumps(ALIAS)};let MODELS=null,sel=-1,st;
+const BASE={json.dumps(BASE)},REPO={json.dumps(REPO)},ALIAS={json.dumps(ALIAS)},DYESUB={json.dumps(DYESUB_MODELS, separators=(",", ":"))},DYESUB_BRANDS={json.dumps(dyesub_brands, separators=(",", ":"))},EMPTY={json.dumps(empty_cfg, ensure_ascii=False, separators=(",", ":"))};let MODELS=null,sel=-1,st;
 const slug=s=>s.replace(/\\+/g,' plus').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'');
 function modelPath(m){{const w=m.name.split(' ')[0],b=ALIAS[w]||w;return slug(b)+'/'+(slug(m.name.slice((m.name.startsWith(b+' ')?b:w).length))||slug(m.name))}}
 function engineOf(id){{return id.startsWith('brlaser-')?'brlaser':id.startsWith('splix-')?'SpliX':id.startsWith('foo2-')?'foo2zjs':id.startsWith('hbpl1-')?'HBPL':'Gutenprint'}}
-const q=document.getElementById('q'),res=document.getElementById('results'),ans=document.getElementById('answer');
+const q=document.getElementById('q'),res=document.getElementById('results'),ans=document.getElementById('answer'),empty=document.getElementById('empty');
 const norm=s=>s.toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+function clearEmpty(){{if(empty){{empty.classList.add('hidden');empty.textContent='';delete empty.dataset.category}}}}
+function classifyUnsupported(qn){{
+ const qc=qn.replace(/ /g,''),qw=new Set(qn.split(' '));
+ for(const id of DYESUB){{
+  const i=id.indexOf('-'),br=i<0?id:id.slice(0,i),mod=i<0?'':id.slice(i+1).replace(/-/g,'');
+  if(!mod){{if(qw.has(br))return{{id:'dyesub',brand:br}}}}
+  else if(qc.includes(br+mod)||(qw.has(br)&&qc.includes(mod))||(mod.length>=4&&/[a-z]/.test(mod)&&/\\d/.test(mod)&&qc.includes(mod)))return{{id:'dyesub',brand:br}};
+ }}
+ if(/\\bselphy\\b/.test(qn))return{{id:'dyesub',brand:'canon'}};
+ if(/\\b(?:dcp|mfc)\\s*t\\d{{2,4}}[a-z]*\\b/.test(qn)||(/\\bbrother\\b/.test(qn)&&/\\b(?:dcp|mfc)\\s*t\\b/.test(qn)))return{{id:'brother_tank'}};
+ if(!/\\bsamsung\\b/.test(qn)&&/\\bql\\s*\\d{{3,4}}[a-z]*\\b/.test(qn))return{{id:'brother_ql'}};
+ if(/\\blbp\\s*\\d{{3,4}}[a-z]*\\b/.test(qn)||/\\b(?:i\\s*sensys|imageclass)\\b/.test(qn)||(/\\bcanon\\b/.test(qn)&&/\\b(?:capt|ufr(?:\\s*(?:ii|2|lt))?|mf\\s*\\d{{3,4}}[a-z]*)\\b/.test(qn)))return{{id:'canon_laser'}};
+ if(/\\b(?:lidil|psc\\s*13\\d\\d[a-z]*)\\b/.test(qn)||(/\\b(?:hp|deskjet)\\b/.test(qn)&&/\\b(?:3[3-9]\\d\\d|d[12]\\d\\d\\d|f\\d{{3,4}})[a-z]*\\b/.test(qn)))return{{id:'hp_lidil'}};
+ return{{id:'unknown'}};
+}}
+function showEmpty(raw,qn){{
+ if(!empty)return;
+ ans.classList.add('hidden');
+ const c=classifyUnsupported(qn),fam=EMPTY.families[c.id]||EMPTY.families.unknown;
+ const disp=raw.length>80?raw.slice(0,79)+'…':raw;
+ const titleText=(c.id==='unknown'?EMPTY.title_unknown:EMPTY.title_unsupported).replace('{{query}}',disp).replace('{{family}}',fam.label);
+ const makerBrand=c.brand&&DYESUB_BRANDS[c.brand];
+ const maker=makerBrand?EMPTY.maker_support.replace('{{brand}}',makerBrand):fam.maker;
+ empty.textContent='';empty.dataset.category=c.id;
+ const h=document.createElement('div');h.className='search-empty-title';h.textContent=titleText;empty.appendChild(h);
+ const p=document.createElement('p');p.className='search-empty-desc';p.textContent=fam.reason;empty.appendChild(p);
+ const ul=document.createElement('ul');ul.className='search-empty-tips';
+ const tips=[
+  [EMPTY.tip_airprint_label,EMPTY.tip_airprint],
+  [EMPTY.tip_maker_label,EMPTY.tip_maker.replace('{{maker}}',maker)],
+  [EMPTY.tip_generic_label,EMPTY.tip_generic]
+ ];
+ for(const [lbl,txt] of tips){{const li=document.createElement('li'),b=document.createElement('strong');b.textContent=lbl+' ';li.appendChild(b);li.appendChild(document.createTextNode(txt));ul.appendChild(li)}}
+ empty.appendChild(ul);
+ const foot=document.createElement('div');foot.className='search-empty-foot';
+ const a=document.createElement('a');a.className='search-req-btn';a.target='_blank';a.rel='noopener noreferrer';
+ const issueTitle=EMPTY.issue_title.replace('{{query}}',raw),issueBody=EMPTY.issue_body.replace('{{query}}',raw);
+ a.href=REPO+'/issues/new?title='+encodeURIComponent(issueTitle)+'&body='+encodeURIComponent(issueBody);
+ a.textContent=EMPTY.req_btn.replace('{{query}}',disp);
+ a.addEventListener('click',()=>window.track&&track('printer_request',{{search_term:raw.slice(0,60),category:c.id}}));
+ foot.appendChild(a);
+ const hint=document.createElement('span');hint.className='search-empty-hint';hint.textContent=EMPTY.wrong_model;foot.appendChild(hint);
+ empty.appendChild(foot);empty.classList.remove('hidden');
+}}
 async function load(){{if(!MODELS){{MODELS=await (await fetch('/models.json')).json();MODELS.forEach(m=>{{m.n=norm(m.name+' '+m.id);m.w=new Set(m.n.split(' '))}});}}}}
 function score(m,terms){{let s=0;for(const t of terms){{if(!m.n.includes(t))return 0;s+=(m.w.has(t)?3:1)}}return s+Math.max(0,20-m.name.length)/20}}
-async function search(){{await load();const terms=norm(q.value).split(' ').filter(Boolean);res.innerHTML='';sel=-1;if(!terms.length)return;
+async function search(){{await load();const raw=q.value.trim(),qn=norm(raw),terms=qn.split(' ').filter(Boolean);res.innerHTML='';sel=-1;clearEmpty();if(!terms.length)return;
  const hits=[];for(const m of MODELS){{const s=score(m,terms);if(s<=0||(hits.length===8&&s<=hits[7][0]))continue;let i=hits.length<8?hits.length:7;while(i>0&&s>hits[i-1][0]){{hits[i]=hits[i-1];i--}}hits[i]=[s,m]}}
- clearTimeout(st);st=setTimeout(()=>window.track&&track('printer_search',{{search_term:q.value.trim().slice(0,60),result_count:hits.length}}),1500);
- if(!hits.length){{res.innerHTML='<li style="cursor:default">'+{json.dumps(html.escape(t['search_nomatch']))}+'</li>';return}}
+ clearTimeout(st);st=setTimeout(()=>window.track&&track('printer_search',{{search_term:raw.slice(0,60),result_count:hits.length}}),1500);
+ if(!hits.length){{showEmpty(raw,qn);return}}
  for(const [,m] of hits){{const li=document.createElement('li');li.innerHTML=`<strong>${{m.name}}</strong><span>${{engineOf(m.id)}}</span>`;li.onclick=()=>show(m);res.appendChild(li)}}}}
-function show(m){{res.innerHTML='';q.value=m.name; ans.classList.remove('hidden');window.track&&track('printer_select',{{printer_model:m.name}});
+function show(m){{res.innerHTML='';clearEmpty();q.value=m.name; ans.classList.remove('hidden');window.track&&track('printer_select',{{printer_model:m.name}});
  ans.innerHTML=`<h3>✅ {fill(t['search_ok'], name='${m.name}')} · Native arm64 ${{engineOf(m.id)}}</h3>
  <p><a class="btn" href="{PKG_URL}" data-loc="search">⬇ {t['dl_btn']}</a></p>
  <p>{t['search_usb']} <a href="${{BASE}}/${{modelPath(m)}}/">{fill(t['search_more'], name='${m.name}')}</a></p>`;
@@ -608,6 +673,7 @@ def home_page(l):
 <div id="search">
 <form id="qf" onsubmit="return false"><input type="search" id="q" aria-label="{html.escape(t["search_label"], quote=True)}" placeholder="{html.escape(t["search_placeholder"], quote=True)}" autocomplete="off"></form>
 <ul id="results"></ul>
+<div id="empty" class="search-empty hidden" role="status"></div>
 <div id="answer" class="search-result hidden"></div>
 <noscript><p class="note" style="margin:.45em 0 .8em">JavaScript is disabled. Browse <a href="/{P(l)}brands/">all supported brands</a> or view the <a href="/supported-printers.txt">plain-text list of all supported printers</a>.</p></noscript>
 <p class="note" style="margin:.45em 0 .8em">{t["search_note"]}</p>
@@ -756,6 +822,7 @@ def apple_page(l):
 <div id="search">
 <form id="qf" onsubmit="return false"><input type="search" id="q" aria-label="{html.escape(t["search_label"], quote=True)}" placeholder="{html.escape(t["search_placeholder"], quote=True)}" autocomplete="off"></form>
 <ul id="results"></ul>
+<div id="empty" class="search-empty hidden" role="status"></div>
 <div id="answer" class="search-result hidden"></div>
 <noscript><p class="note" style="margin:.45em 0 .8em">JavaScript is disabled. Browse <a href="/{P(l)}brands/">all supported brands</a> or view the <a href="/supported-printers.txt">plain-text list of all supported printers</a>.</p></noscript>
 <p class="note" style="margin:.45em 0 .8em">{t["search_note"]}</p>
@@ -869,6 +936,7 @@ def fix_page(g):
 <h2>Check if your printer is supported</h2>
 <form id="qf" onsubmit="return false"><input type="search" id="q" aria-label="{html.escape(t["search_label"], quote=True)}" placeholder="{html.escape(t["search_placeholder"], quote=True)}" autocomplete="off"></form>
 <ul id="results"></ul>
+<div id="empty" class="search-empty hidden" role="status"></div>
 <div id="answer" class="search-result hidden"></div>
 <noscript><p class="note" style="margin:.45em 0 .8em">JavaScript is disabled. Browse <a href="/brands/">all supported brands</a> or view the <a href="/supported-printers.txt">plain-text list of all supported printers</a>.</p></noscript>
 <p class="note" style="margin:.45em 0 .8em">{t["search_note"]}</p>
