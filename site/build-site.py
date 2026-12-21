@@ -117,21 +117,21 @@ INDEXED_BRANDS_EN = {
 }
 INDEXED_MODELS = {
     "samsung/m2020-series", "samsung/m2070-series", "samsung/scx-3400", "samsung/scx-4200", "samsung/scx-4300", "samsung/scx-4521f",
-    "samsung/ml-1640", "samsung/ml-2240",
+    "samsung/ml-1630", "samsung/ml-1640", "samsung/ml-1660", "samsung/ml-1670", "samsung/ml-1860", "samsung/ml-2240",
     "samsung/m267x-287x-series", "samsung/ml-1865", "samsung/ml-2010", "samsung/ml-2160",
     "samsung/ml-2165", "samsung/clp-310", "samsung/scx-4623f", "samsung/scx-3200",
-    "brother/hl-1210w-series", "brother/hl-2130-series", "brother/hl-2030-series",
-    "brother/hl-2270dw-series", "brother/hl-l2310d-series", "brother/hl-1110-series",
-    "brother/hl-2240-series", "brother/hl-2240d-series", "brother/dcp-1510-series", "brother/dcp-7030", "brother/dcp-7040", "brother/dcp-7055w", "brother/dcp-7065dn",
+    "brother/hl-1200-series", "brother/hl-1210w-series", "brother/hl-2130-series", "brother/hl-2140-series", "brother/hl-2030-series",
+    "brother/hl-2270dw-series", "brother/hl-l2310d-series", "brother/hl-l2400d", "brother/hl-1110-series",
+    "brother/hl-2240-series", "brother/hl-2240d-series", "brother/dcp-1510-series", "brother/dcp-7030", "brother/dcp-7040", "brother/dcp-7055", "brother/dcp-7055w", "brother/dcp-7065dn",
     "brother/dcp-1610w-series", "brother/mfc-7460dn", "brother/mfc-7360n", "brother/dcp-l2510d-series",
     "brother/dcp-l2520dw-series", "brother/hl-l2300d-series",
     "canon/pixma-g3010", "canon/pixma-mp250", "canon/pixma-mp495", "canon/pixma-mg5150", "canon/mg2500-series", "canon/pixma-ip4300",
-    "canon/pixma-ip4700", "canon/pixma-ip110", "canon/pixma-mx885", "canon/mp490-series",
-    "canon/mx410-series", "canon/mx490-series", "canon/pixma-ix6550", "canon/pixma-mg4250", "canon/mg3600-series", "canon/pixma-mp280",
+    "canon/pixma-ip4700", "canon/pixma-ip110", "canon/pixma-mx410", "canon/pixma-mx885", "canon/mp490-series",
+    "canon/mx340-series", "canon/mx410-series", "canon/mx490-series", "canon/pixma-ix6550", "canon/pixma-mg4250", "canon/mg3600-series", "canon/pixma-mp280",
     "canon/pixma-ip2700", "canon/pixma-ts3140", "canon/pro9000-mk-ii-series",
     "hp/laserjet-1010", "hp/laserjet-1018", "hp/laserjet-1020", "hp/laserjet-m1005-mfp", "hp/laserjet-p1005",
-    "hp/laserjet-p1006", "hp/laserjet-p1007", "hp/laserjet-pro-m12w", "hp/laserjet-pro-p1102",
-    "hp/laserjet-pro-p1102w", "hp/laserjet-m1120-mfp", "hp/laserjet-pro-m1132s-mfp", "hp/laserjet-1022",
+    "hp/laserjet-p1006", "hp/laserjet-p1007", "hp/laserjet-pro-m12a", "hp/laserjet-pro-m12w", "hp/laserjet-pro-p1102",
+    "hp/laserjet-pro-p1102w", "hp/laserjet-m1120-mfp", "hp/laserjet-pro-m1132s-mfp", "hp/laserjet-professional-m1212nf-mfp", "hp/laserjet-1022",
     "hp/laserjet-1320",
     "xerox/phaser-3020", "xerox/workcentre-3025", "xerox/workcentre-6015",
     "xerox/phaser-3140",
@@ -491,7 +491,7 @@ POPULAR_MODELS = [by_name[n] for n in ("Brother HL-2270DW series", "Brother HL-1
     "Epson Stylus Photo R300", "Epson WorkForce 610", "HP LaserJet 1010", "Samsung ML-1865", "Samsung ML-2010")]
 # Social proof is read from the GitHub API on every build (.pkg downloads across all releases, rounded down to 100;
 # stars). The numbers below are the fallback when the API is unreachable or rate limited; a build never fails over them.
-DOWNLOADS, STARS = 15200, 116
+DOWNLOADS, STARS = 16100, 123
 def github_counts():
     import urllib.request
     api = lambda p: json.load(urllib.request.urlopen(urllib.request.Request(f"https://api.github.com/repos/theshiver/apple-silicon-printer-drivers{p}",

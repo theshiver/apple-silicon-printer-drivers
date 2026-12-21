@@ -185,9 +185,9 @@
    "Tested on macOS 27 Golden Gate on Apple Silicon, and works on macOS 12 or later (including macOS 26 Tahoe and macOS 15 Sequoia). Because every driver is compiled natively for arm64 with no Rosetta dependency, it is built to keep working when Apple ends general Rosetta 2 support in macOS 28."
   ]
  ],
- "brand_title": "{b} Printer Driver for Mac (macOS 27, Apple Silicon) – Free",
- "brand_title_short": "{b} Printer Driver for Mac (macOS 27, Apple Silicon)",
- "brand_desc": "Free {b} printer driver for Mac: native Apple Silicon driver for {n} {b} printers on {macos}. Fixes “The printer software is not compatible with this device” without Rosetta.",
+ "brand_title": "{b} Printer Drivers for Mac (macOS 27 & Apple Silicon)",
+ "brand_title_short": "{b} Printer Drivers for Mac (macOS 27)",
+ "brand_desc": "Free {b} printer drivers for Mac ({n} models) on Apple Silicon (M1/M2/M3/M4) and {macos}. Fixes “The printer software is not compatible with this device” without Rosetta.",
  "brand_keywords": "{b} printer driver mac, {b} driver macos 27, {b} driver mac tahoe, {b} driver macos 26, {b} apple silicon, printer software not compatible with this device",
  "brand_h1": "{b} printer driver for Mac (Apple Silicon, macOS 27)",
  "brand_lead": "{n} {b} printers work again on Apple Silicon Macs with {macos}. One free installer for all of them, no Rosetta.",
