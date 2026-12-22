@@ -1,4 +1,4 @@
-# Mac Printer Drivers for Apple Silicon: 3779 supported printer models (version 2.1.3)
+# Mac Printer Drivers for Apple Silicon: 4001 supported printer models (version 2.1.4)
 # Every model below runs natively on arm64 (Apple Silicon) with macOS 12 or later, including macOS 26 Tahoe and macOS 27 Golden Gate, with no Rosetta 2 dependency for macOS 28.
 # One signed and notarized installer covers all of them: https://github.com/theshiver/apple-silicon-printer-drivers/releases/latest
 # USB printers are set up automatically. Otherwise: sudo gutenprint-add <model id> [queue name] [device uri]
@@ -21,8 +21,10 @@ Brother DCP-1600 series | brlaser-dcp-1600 | brlaser | https://macprinterdrivers
 Brother DCP-1610W series | brlaser-dcp-1610w | brlaser | https://macprinterdrivers.com/brother/dcp-1610w-series/
 Brother DCP-7010 | brlaser-dcp-7010 | brlaser | https://macprinterdrivers.com/brother/dcp-7010/
 Brother DCP-7020 | brlaser-dcp-7020 | brlaser | https://macprinterdrivers.com/brother/dcp-7020/
+Brother DCP-7025 | brps-dcp-7025 | Brother PostScript | https://macprinterdrivers.com/brother/dcp-7025/
 Brother DCP-7030 | brlaser-dcp-7030 | brlaser | https://macprinterdrivers.com/brother/dcp-7030/
 Brother DCP-7040 | brlaser-dcp-7040 | brlaser | https://macprinterdrivers.com/brother/dcp-7040/
+Brother DCP-7045N | brps-dcp-7045n | Brother PostScript | https://macprinterdrivers.com/brother/dcp-7045n/
 Brother DCP-7055 | brlaser-dcp-7055 | brlaser | https://macprinterdrivers.com/brother/dcp-7055/
 Brother DCP-7055W | brlaser-dcp-7055w | brlaser | https://macprinterdrivers.com/brother/dcp-7055w/
 Brother DCP-7060D | brlaser-dcp-7060d | brlaser | https://macprinterdrivers.com/brother/dcp-7060d/
@@ -30,9 +32,16 @@ Brother DCP-7065DN | brlaser-dcp-7065dn | brlaser | https://macprinterdrivers.co
 Brother DCP-7070DW | brlaser-dcp-7070dw | brlaser | https://macprinterdrivers.com/brother/dcp-7070dw/
 Brother DCP-7080 | brlaser-dcp-7080 | brlaser | https://macprinterdrivers.com/brother/dcp-7080/
 Brother DCP-7080D | brlaser-dcp-7080d | brlaser | https://macprinterdrivers.com/brother/dcp-7080d/
+Brother DCP-8020 | brps-dcp-8020 | Brother PostScript | https://macprinterdrivers.com/brother/dcp-8020/
+Brother DCP-8025D | brps-dcp-8025d | Brother PostScript | https://macprinterdrivers.com/brother/dcp-8025d/
+Brother DCP-8040 | brps-dcp-8040 | Brother PostScript | https://macprinterdrivers.com/brother/dcp-8040/
 Brother DCP-8045D | brother-dcp-8045d | Gutenprint | https://macprinterdrivers.com/brother/dcp-8045d/
 Brother DCP-8065DN | brlaser-dcp-8065dn | brlaser | https://macprinterdrivers.com/brother/dcp-8065dn/
 Brother DCP-8080DN | brother-dcp-8080dn | Gutenprint | https://macprinterdrivers.com/brother/dcp-8080dn/
+Brother DCP-8085DN | brps-dcp-8085dn | Brother PostScript | https://macprinterdrivers.com/brother/dcp-8085dn/
+Brother DCP-9010CN | brps-dcp-9010cn | Brother PostScript | https://macprinterdrivers.com/brother/dcp-9010cn/
+Brother DCP-9040CN | brps-dcp-9040cn | Brother PostScript | https://macprinterdrivers.com/brother/dcp-9040cn/
+Brother DCP-9045CDN | brps-dcp-9045cdn | Brother PostScript | https://macprinterdrivers.com/brother/dcp-9045cdn/
 Brother DCP-B7500D series | brlaser-dcp-b7500d | brlaser | https://macprinterdrivers.com/brother/dcp-b7500d-series/
 Brother DCP-L2500D series | brlaser-dcp-l2500d | brlaser | https://macprinterdrivers.com/brother/dcp-l2500d-series/
 Brother DCP-L2510D series | brlaser-dcp-l2510d | brlaser | https://macprinterdrivers.com/brother/dcp-l2510d-series/
@@ -87,28 +96,40 @@ Brother HL-2400CeN | brother-hl-2400cen | Gutenprint | https://macprinterdrivers
 Brother HL-2460 | brother-hl-2460 | Gutenprint | https://macprinterdrivers.com/brother/hl-2460/
 Brother HL-2460N | brother-hl-2460n | Gutenprint | https://macprinterdrivers.com/brother/hl-2460n/
 Brother HL-2600CN | brother-hl-2600cn | Gutenprint | https://macprinterdrivers.com/brother/hl-2600cn/
+Brother HL-2700CN | brps-hl-2700cn | Brother PostScript | https://macprinterdrivers.com/brother/hl-2700cn/
+Brother HL-3070CW | brps-hl-3070cw | Brother PostScript | https://macprinterdrivers.com/brother/hl-3070cw/
+Brother HL-3260N | brps-hl-3260n | Brother PostScript | https://macprinterdrivers.com/brother/hl-3260n/
 Brother HL-3400CN | brother-hl-3400cn | Gutenprint | https://macprinterdrivers.com/brother/hl-3400cn/
 Brother HL-3450CN | brother-hl-3450cn | Gutenprint | https://macprinterdrivers.com/brother/hl-3450cn/
 Brother HL-4040CN | brother-hl-4040cn | Gutenprint | https://macprinterdrivers.com/brother/hl-4040cn/
+Brother HL-4050CDN | brps-hl-4050cdn | Brother PostScript | https://macprinterdrivers.com/brother/hl-4050cdn/
+Brother HL-4070CDW | brps-hl-4070cdw | Brother PostScript | https://macprinterdrivers.com/brother/hl-4070cdw/
 Brother HL-4Ve | brother-hl-4ve | Gutenprint | https://macprinterdrivers.com/brother/hl-4ve/
 Brother HL-5030 | brother-hl-5030 | Gutenprint | https://macprinterdrivers.com/brother/hl-5030/
 Brother HL-5030 series | brlaser-hl-5030 | brlaser | https://macprinterdrivers.com/brother/hl-5030-series/
 Brother HL-5040 | brother-hl-5040 | Gutenprint | https://macprinterdrivers.com/brother/hl-5040/
 Brother HL-5050 | brother-hl-5050 | Gutenprint | https://macprinterdrivers.com/brother/hl-5050/
+Brother HL-5070DN | brps-hl-5070dn | Brother PostScript | https://macprinterdrivers.com/brother/hl-5070dn/
 Brother HL-5070N | brother-hl-5070n | Gutenprint | https://macprinterdrivers.com/brother/hl-5070n/
 Brother HL-5140 | brother-hl-5140 | Gutenprint | https://macprinterdrivers.com/brother/hl-5140/
 Brother HL-5150D | brother-hl-5150d | Gutenprint | https://macprinterdrivers.com/brother/hl-5150d/
 Brother HL-5170DN | brother-hl-5170dn | Gutenprint | https://macprinterdrivers.com/brother/hl-5170dn/
+Brother HL-5240 | brps-hl-5240 | Brother PostScript | https://macprinterdrivers.com/brother/hl-5240/
 Brother HL-5250DN series | brlaser-hl-5250dn | brlaser | https://macprinterdrivers.com/brother/hl-5250dn-series/
+Brother HL-5270DN | brps-hl-5270dn | Brother PostScript | https://macprinterdrivers.com/brother/hl-5270dn/
 Brother HL-5340D | brother-hl-5340d | Gutenprint | https://macprinterdrivers.com/brother/hl-5340d/
 Brother HL-5350DN series | brlaser-hl-5350dn | brlaser | https://macprinterdrivers.com/brother/hl-5350dn-series/
 Brother HL-5370DW series | brlaser-hl-5370dw | brlaser | https://macprinterdrivers.com/brother/hl-5370dw-series/
+Brother HL-5380DN | brps-hl-5380dn | Brother PostScript | https://macprinterdrivers.com/brother/hl-5380dn/
 Brother HL-5450DN series | brlaser-hl-5450dn | brlaser | https://macprinterdrivers.com/brother/hl-5450dn-series/
+Brother HL-6050 | brps-hl-6050 | Brother PostScript | https://macprinterdrivers.com/brother/hl-6050/
+Brother HL-6050D/DN | brps-hl-6050d-dn | Brother PostScript | https://macprinterdrivers.com/brother/hl-6050d-dn/
 Brother HL-630 | brother-hl-630 | Gutenprint | https://macprinterdrivers.com/brother/hl-630/
 Brother HL-660 | brother-hl-660 | Gutenprint | https://macprinterdrivers.com/brother/hl-660/
 Brother HL-7050 | brother-hl-7050 | Gutenprint | https://macprinterdrivers.com/brother/hl-7050/
 Brother HL-7050N | brother-hl-7050n | Gutenprint | https://macprinterdrivers.com/brother/hl-7050n/
 Brother HL-760 | brother-hl-760 | Gutenprint | https://macprinterdrivers.com/brother/hl-760/
+Brother HL-8050N | brps-hl-8050n | Brother PostScript | https://macprinterdrivers.com/brother/hl-8050n/
 Brother HL-960 | brother-hl-960 | Gutenprint | https://macprinterdrivers.com/brother/hl-960/
 Brother HL-L1232W | brlaser-hl-l1232w | brlaser | https://macprinterdrivers.com/brother/hl-l1232w/
 Brother HL-L2300D series | brlaser-hl-l2300d | brlaser | https://macprinterdrivers.com/brother/hl-l2300d-series/
@@ -137,6 +158,7 @@ Brother LJ2650DN | brlaser-lj2650dn | brlaser | https://macprinterdrivers.com/br
 Brother MFC-1810 series | brlaser-mfc-1810 | brlaser | https://macprinterdrivers.com/brother/mfc-1810-series/
 Brother MFC-1910W series | brlaser-mfc-1910w | brlaser | https://macprinterdrivers.com/brother/mfc-1910w-series/
 Brother MFC-6550MC | brother-mfc-6550mc | Gutenprint | https://macprinterdrivers.com/brother/mfc-6550mc/
+Brother MFC-7225N | brps-mfc-7225n | Brother PostScript | https://macprinterdrivers.com/brother/mfc-7225n/
 Brother MFC-7240 | brlaser-mfc-7240 | brlaser | https://macprinterdrivers.com/brother/mfc-7240/
 Brother MFC-7320 | brlaser-mfc-7320 | brlaser | https://macprinterdrivers.com/brother/mfc-7320/
 Brother MFC-7340 | brlaser-mfc-7340 | brlaser | https://macprinterdrivers.com/brother/mfc-7340/
@@ -144,15 +166,38 @@ Brother MFC-7360N | brlaser-mfc-7360n | brlaser | https://macprinterdrivers.com/
 Brother MFC-7365DN | brlaser-mfc-7365dn | brlaser | https://macprinterdrivers.com/brother/mfc-7365dn/
 Brother MFC-7420 | brlaser-mfc-7420 | brlaser | https://macprinterdrivers.com/brother/mfc-7420/
 Brother MFC-7440N | brlaser-mfc-7440n | brlaser | https://macprinterdrivers.com/brother/mfc-7440n/
+Brother MFC-7450 | brps-mfc-7450 | Brother PostScript | https://macprinterdrivers.com/brother/mfc-7450/
 Brother MFC-7460DN | brlaser-mfc-7460dn | brlaser | https://macprinterdrivers.com/brother/mfc-7460dn/
+Brother MFC-7820N | brps-mfc-7820n | Brother PostScript | https://macprinterdrivers.com/brother/mfc-7820n/
+Brother MFC-7840N | brps-mfc-7840n | Brother PostScript | https://macprinterdrivers.com/brother/mfc-7840n/
+Brother MFC-7840W | brps-mfc-7840w | Brother PostScript | https://macprinterdrivers.com/brother/mfc-7840w/
 Brother MFC-7860DW | brlaser-mfc-7860dw | brlaser | https://macprinterdrivers.com/brother/mfc-7860dw/
+Brother MFC-8220 | brps-mfc-8220 | Brother PostScript | https://macprinterdrivers.com/brother/mfc-8220/
 Brother MFC-8300 | brother-mfc-8300 | Gutenprint | https://macprinterdrivers.com/brother/mfc-8300/
+Brother MFC-8370DN | brps-mfc-8370dn | Brother PostScript | https://macprinterdrivers.com/brother/mfc-8370dn/
+Brother MFC-8380DN | brps-mfc-8380dn | Brother PostScript | https://macprinterdrivers.com/brother/mfc-8380dn/
+Brother MFC-8420 | brps-mfc-8420 | Brother PostScript | https://macprinterdrivers.com/brother/mfc-8420/
 Brother MFC-8440 | brlaser-mfc-8440 | brlaser | https://macprinterdrivers.com/brother/mfc-8440/
+Brother MFC-8480DN | brps-mfc-8480dn | Brother PostScript | https://macprinterdrivers.com/brother/mfc-8480dn/
+Brother MFC-8640D | brps-mfc-8640d | Brother PostScript | https://macprinterdrivers.com/brother/mfc-8640d/
+Brother MFC-8670DN | brps-mfc-8670dn | Brother PostScript | https://macprinterdrivers.com/brother/mfc-8670dn/
+Brother MFC-8680DN | brps-mfc-8680dn | Brother PostScript | https://macprinterdrivers.com/brother/mfc-8680dn/
 Brother MFC-8710DW | brlaser-mfc-8710dw | brlaser | https://macprinterdrivers.com/brother/mfc-8710dw/
+Brother MFC-8820D | brps-mfc-8820d | Brother PostScript | https://macprinterdrivers.com/brother/mfc-8820d/
+Brother MFC-8840D | brps-mfc-8840d | Brother PostScript | https://macprinterdrivers.com/brother/mfc-8840d/
 Brother MFC-8860DN | brlaser-mfc-8860dn | brlaser | https://macprinterdrivers.com/brother/mfc-8860dn/
+Brother MFC-8880DN | brps-mfc-8880dn | Brother PostScript | https://macprinterdrivers.com/brother/mfc-8880dn/
+Brother MFC-8890DW | brps-mfc-8890dw | Brother PostScript | https://macprinterdrivers.com/brother/mfc-8890dw/
+Brother MFC-9010CN | brps-mfc-9010cn | Brother PostScript | https://macprinterdrivers.com/brother/mfc-9010cn/
+Brother MFC-9120CN | brps-mfc-9120cn | Brother PostScript | https://macprinterdrivers.com/brother/mfc-9120cn/
 Brother MFC-9160 | brlaser-mfc-9160 | brlaser | https://macprinterdrivers.com/brother/mfc-9160/
+Brother MFC-9320CW | brps-mfc-9320cw | Brother PostScript | https://macprinterdrivers.com/brother/mfc-9320cw/
+Brother MFC-9420CN | brps-mfc-9420cn | Brother PostScript | https://macprinterdrivers.com/brother/mfc-9420cn/
+Brother MFC-9440CN | brps-mfc-9440cn | Brother PostScript | https://macprinterdrivers.com/brother/mfc-9440cn/
+Brother MFC-9450CDN | brps-mfc-9450cdn | Brother PostScript | https://macprinterdrivers.com/brother/mfc-9450cdn/
 Brother MFC-9500 | brother-mfc-9500 | Gutenprint | https://macprinterdrivers.com/brother/mfc-9500/
 Brother MFC-9600 | brother-mfc-9600 | Gutenprint | https://macprinterdrivers.com/brother/mfc-9600/
+Brother MFC-9840CDW | brps-mfc-9840cdw | Brother PostScript | https://macprinterdrivers.com/brother/mfc-9840cdw/
 Brother MFC-L2685DW | brlaser-mfc-l2685dw | brlaser | https://macprinterdrivers.com/brother/mfc-l2685dw/
 Brother MFC-L2690DW | brlaser-mfc-l2690dw | brlaser | https://macprinterdrivers.com/brother/mfc-l2690dw/
 Brother MFC-L2700DN series | brlaser-mfc-l2700dn | brlaser | https://macprinterdrivers.com/brother/mfc-l2700dn-series/
@@ -2214,6 +2259,8 @@ Gestetner Pro C5200S | gestetner-pro_c5200s | Gutenprint | https://macprinterdri
 Gestetner Pro C5210S | gestetner-pro_c5210s | Gutenprint | https://macprinterdrivers.com/gestetner/pro-c5210s/
 Honeywell RP2 | honeywell_rp2 | Gutenprint | https://macprinterdrivers.com/honeywell/rp2/
 Honeywell RP4 | honeywell_rp4 | Gutenprint | https://macprinterdrivers.com/honeywell/rp4/
+HP Business Inkjet 1000 | hplip-business-inkjet-1000 | hpcups | https://macprinterdrivers.com/hp/business-inkjet-1000/
+HP Business Inkjet 1200 | hplip-business-inkjet-1200 | hpcups | https://macprinterdrivers.com/hp/business-inkjet-1200/
 HP Business Inkjet 2200 | hp-bij_2200 | Gutenprint | https://macprinterdrivers.com/hp/business-inkjet-2200/
 HP Business Inkjet 2230 | hp-bij_2230 | Gutenprint | https://macprinterdrivers.com/hp/business-inkjet-2230/
 HP Business Inkjet 2250 | hp-bij_2250 | Gutenprint | https://macprinterdrivers.com/hp/business-inkjet-2250/
@@ -2329,43 +2376,89 @@ HP DesignJet 700 | pcl-desnj-700 | Gutenprint | https://macprinterdrivers.com/hp
 HP DesignJet 750C | pcl-750 | Gutenprint | https://macprinterdrivers.com/hp/designjet-750c/
 HP DesignJet 750C Plus | hp-desnj_750c_plus | Gutenprint | https://macprinterdrivers.com/hp/designjet-750c-plus/
 HP DesignJet ColorPro CAD | hp-desnj_cp_cad | Gutenprint | https://macprinterdrivers.com/hp/designjet-colorpro-cad/
+HP Deskjet 1000 j110 Series | hplip-deskjet-1000-j110 | hpcups | https://macprinterdrivers.com/hp/deskjet-1000-j110-series/
+HP Deskjet 1010 Series | hplip-deskjet-1010 | hpcups | https://macprinterdrivers.com/hp/deskjet-1010-series/
+HP Deskjet 1050 j410 Series | hplip-deskjet-1050-j410 | hpcups | https://macprinterdrivers.com/hp/deskjet-1050-j410-series/
 HP DeskJet 1100C | pcl-1100 | Gutenprint | https://macprinterdrivers.com/hp/deskjet-1100c/
+HP Deskjet 1110 Series | hplip-deskjet-1110 | hpcups | https://macprinterdrivers.com/hp/deskjet-1110-series/
 HP DeskJet 1120C | pcl-1120 | Gutenprint | https://macprinterdrivers.com/hp/deskjet-1120c/
 HP DeskJet 1125C | hp-dj_1125c | Gutenprint | https://macprinterdrivers.com/hp/deskjet-1125c/
+HP Deskjet 1200 Series | hplip-deskjet-1200 | hpcups | https://macprinterdrivers.com/hp/deskjet-1200-series/
 HP DeskJet 1200C | pcl-1200 | Gutenprint | https://macprinterdrivers.com/hp/deskjet-1200c/
 HP DeskJet 1220C | pcl-1220 | Gutenprint | https://macprinterdrivers.com/hp/deskjet-1220c/
+HP Deskjet 1280 | hplip-deskjet-1280 | hpcups | https://macprinterdrivers.com/hp/deskjet-1280/
+HP Deskjet 1510 Series | hplip-deskjet-1510 | hpcups | https://macprinterdrivers.com/hp/deskjet-1510-series/
 HP DeskJet 1600C | pcl-1600 | Gutenprint | https://macprinterdrivers.com/hp/deskjet-1600c/
 HP DeskJet 1600CM | hp-dj_1600cm | Gutenprint | https://macprinterdrivers.com/hp/deskjet-1600cm/
 HP DeskJet 2000 | pcl-2000 | Gutenprint | https://macprinterdrivers.com/hp/deskjet-2000/
+HP Deskjet 2000 j210 Series | hplip-deskjet-2000-j210 | hpcups | https://macprinterdrivers.com/hp/deskjet-2000-j210-series/
+HP Deskjet 2020 Series | hplip-deskjet-2020 | hpcups | https://macprinterdrivers.com/hp/deskjet-2020-series/
+HP Deskjet 2050 j510 Series | hplip-deskjet-2050-j510 | hpcups | https://macprinterdrivers.com/hp/deskjet-2050-j510-series/
+HP Deskjet 2130 Series | hplip-deskjet-2130 | hpcups | https://macprinterdrivers.com/hp/deskjet-2130-series/
+HP Deskjet 2200 Series | hplip-deskjet-2200 | hpcups | https://macprinterdrivers.com/hp/deskjet-2200-series/
+HP Deskjet 2300 Series | hplip-deskjet-2300 | hpcups | https://macprinterdrivers.com/hp/deskjet-2300-series/
 HP DeskJet 2500 | pcl-2500 | Gutenprint | https://macprinterdrivers.com/hp/deskjet-2500/
 HP DeskJet 2500CM | hp-2500cm | Gutenprint | https://macprinterdrivers.com/hp/deskjet-2500cm/
+HP Deskjet 2510 Series | hplip-deskjet-2510 | hpcups | https://macprinterdrivers.com/hp/deskjet-2510-series/
+HP Deskjet 2520 Series | hplip-deskjet-2520 | hpcups | https://macprinterdrivers.com/hp/deskjet-2520-series/
+HP Deskjet 2640 Series | hplip-deskjet-2640 | hpcups | https://macprinterdrivers.com/hp/deskjet-2640-series/
+HP Deskjet 3320 | hplip-deskjet-3320 | hpcups | https://macprinterdrivers.com/hp/deskjet-3320/
+HP Deskjet 3325 | hplip-deskjet-3325 | hpcups | https://macprinterdrivers.com/hp/deskjet-3325/
 HP DeskJet 340C | pcl-340 | Gutenprint | https://macprinterdrivers.com/hp/deskjet-340c/
+HP Deskjet 3420 | hplip-deskjet-3420 | hpcups | https://macprinterdrivers.com/hp/deskjet-3420/
+HP Deskjet 3425 | hplip-deskjet-3425 | hpcups | https://macprinterdrivers.com/hp/deskjet-3425/
+HP Deskjet 3450 | hplip-deskjet-3450 | hpcups | https://macprinterdrivers.com/hp/deskjet-3450/
+HP Deskjet 3500 | hplip-deskjet-3500 | hpcups | https://macprinterdrivers.com/hp/deskjet-3500/
+HP Deskjet 3550 | hplip-deskjet-3550 | hpcups | https://macprinterdrivers.com/hp/deskjet-3550/
+HP Deskjet 3740 | hplip-deskjet-3740 | hpcups | https://macprinterdrivers.com/hp/deskjet-3740/
 HP DeskJet 3810 | hp-dj_3810 | Gutenprint | https://macprinterdrivers.com/hp/deskjet-3810/
 HP DeskJet 3816 | hp-dj_3816 | Gutenprint | https://macprinterdrivers.com/hp/deskjet-3816/
+HP Deskjet 3819 | hplip-deskjet-3819 | hpcups | https://macprinterdrivers.com/hp/deskjet-3819/
 HP DeskJet 3820 | hp-dj_3820 | Gutenprint | https://macprinterdrivers.com/hp/deskjet-3820/
 HP DeskJet 3822 | hp-dj_3822 | Gutenprint | https://macprinterdrivers.com/hp/deskjet-3822/
+HP Deskjet 3840 | hplip-deskjet-3840 | hpcups | https://macprinterdrivers.com/hp/deskjet-3840/
+HP Deskjet 3870 | hplip-deskjet-3870 | hpcups | https://macprinterdrivers.com/hp/deskjet-3870/
+HP Deskjet 3900 | hplip-deskjet-3900 | hpcups | https://macprinterdrivers.com/hp/deskjet-3900/
+HP Deskjet 3910 | hplip-deskjet-3910 | hpcups | https://macprinterdrivers.com/hp/deskjet-3910/
+HP Deskjet 3920 | hplip-deskjet-3920 | hpcups | https://macprinterdrivers.com/hp/deskjet-3920/
+HP Deskjet 3940 | hplip-deskjet-3940 | hpcups | https://macprinterdrivers.com/hp/deskjet-3940/
 HP DeskJet 400 | pcl-400 | Gutenprint | https://macprinterdrivers.com/hp/deskjet-400/
 HP DeskJet 420C | hp-dj_420c | Gutenprint | https://macprinterdrivers.com/hp/deskjet-420c/
 HP DeskJet 450 | hp-dj_450 | Gutenprint | https://macprinterdrivers.com/hp/deskjet-450/
+HP Deskjet 460 | hplip-deskjet-460 | hpcups | https://macprinterdrivers.com/hp/deskjet-460/
+HP Deskjet 4610 Series | hplip-deskjet-4610 | hpcups | https://macprinterdrivers.com/hp/deskjet-4610-series/
 HP DeskJet 500 | pcl-500 | Gutenprint | https://macprinterdrivers.com/hp/deskjet-500/
 HP DeskJet 500C | pcl-501 | Gutenprint | https://macprinterdrivers.com/hp/deskjet-500c/
 HP DeskJet 505J Plus | hp-dj_505j_plus | Gutenprint | https://macprinterdrivers.com/hp/deskjet-505j-plus/
 HP DeskJet 510 | hp-dj_510 | Gutenprint | https://macprinterdrivers.com/hp/deskjet-510/
 HP DeskJet 520 | pcl-520 | Gutenprint | https://macprinterdrivers.com/hp/deskjet-520/
+HP Deskjet 5400 Series | hplip-deskjet-5400 | hpcups | https://macprinterdrivers.com/hp/deskjet-5400-series/
 HP DeskJet 540C | pcl-540 | Gutenprint | https://macprinterdrivers.com/hp/deskjet-540c/
 HP DeskJet 550C | pcl-550 | Gutenprint | https://macprinterdrivers.com/hp/deskjet-550c/
 HP DeskJet 5550 | hp-dj_5550 | Gutenprint | https://macprinterdrivers.com/hp/deskjet-5550/
 HP DeskJet 5551 | hp-dj_5551 | Gutenprint | https://macprinterdrivers.com/hp/deskjet-5551/
+HP Deskjet 5552 | hplip-deskjet-5552 | hpcups | https://macprinterdrivers.com/hp/deskjet-5552/
+HP Deskjet 5600 | hplip-deskjet-5600 | hpcups | https://macprinterdrivers.com/hp/deskjet-5600/
 HP DeskJet 560C | pcl-560 | Gutenprint | https://macprinterdrivers.com/hp/deskjet-560c/
+HP Deskjet 5650 | hplip-deskjet-5650 | hpcups | https://macprinterdrivers.com/hp/deskjet-5650/
+HP Deskjet 5652 | hplip-deskjet-5652 | hpcups | https://macprinterdrivers.com/hp/deskjet-5652/
+HP Deskjet 5700 | hplip-deskjet-5700 | hpcups | https://macprinterdrivers.com/hp/deskjet-5700/
+HP Deskjet 5810 Series | hplip-deskjet-5810 | hpcups | https://macprinterdrivers.com/hp/deskjet-5810-series/
+HP Deskjet 5900 Series | hplip-deskjet-5900 | hpcups | https://macprinterdrivers.com/hp/deskjet-5900-series/
 HP DeskJet 600 | pcl-600 | Gutenprint | https://macprinterdrivers.com/hp/deskjet-600/
 HP DeskJet 600C | pcl-601 | Gutenprint | https://macprinterdrivers.com/hp/deskjet-600c/
 HP DeskJet 610C | hp-dj_610c | Gutenprint | https://macprinterdrivers.com/hp/deskjet-610c/
 HP DeskJet 610CL | hp-dj_610cl | Gutenprint | https://macprinterdrivers.com/hp/deskjet-610cl/
+HP Deskjet 6120 | hplip-deskjet-6120 | hpcups | https://macprinterdrivers.com/hp/deskjet-6120/
 HP DeskJet 6122 | hp-dj_6122 | Gutenprint | https://macprinterdrivers.com/hp/deskjet-6122/
 HP DeskJet 6127 | hp-dj_6127 | Gutenprint | https://macprinterdrivers.com/hp/deskjet-6127/
 HP DeskJet 612C | hp-dj_612c | Gutenprint | https://macprinterdrivers.com/hp/deskjet-612c/
+HP Deskjet 630c | hplip-deskjet-630c | hpcups | https://macprinterdrivers.com/hp/deskjet-630c/
+HP Deskjet 632c | hplip-deskjet-632c | hpcups | https://macprinterdrivers.com/hp/deskjet-632c/
 HP DeskJet 640C | hp-dj_640c | Gutenprint | https://macprinterdrivers.com/hp/deskjet-640c/
 HP DeskJet 648C | hp-dj_648c | Gutenprint | https://macprinterdrivers.com/hp/deskjet-648c/
+HP Deskjet 6500 | hplip-deskjet-6500 | hpcups | https://macprinterdrivers.com/hp/deskjet-6500/
+HP Deskjet 656c | hplip-deskjet-656c | hpcups | https://macprinterdrivers.com/hp/deskjet-656c/
 HP DeskJet 660C | hp-dj_660c | Gutenprint | https://macprinterdrivers.com/hp/deskjet-660c/
 HP DeskJet 670C | hp-dj_670c | Gutenprint | https://macprinterdrivers.com/hp/deskjet-670c/
 HP DeskJet 670TV | hp-dj_670tv | Gutenprint | https://macprinterdrivers.com/hp/deskjet-670tv/
@@ -2412,13 +2505,41 @@ HP DeskJet 952C | hp-dj_952c | Gutenprint | https://macprinterdrivers.com/hp/des
 HP DeskJet 955C | hp-dj_955c | Gutenprint | https://macprinterdrivers.com/hp/deskjet-955c/
 HP DeskJet 957C | hp-dj_957c | Gutenprint | https://macprinterdrivers.com/hp/deskjet-957c/
 HP DeskJet 959C | hp-dj_959c | Gutenprint | https://macprinterdrivers.com/hp/deskjet-959c/
+HP Deskjet 9600 | hplip-deskjet-9600 | hpcups | https://macprinterdrivers.com/hp/deskjet-9600/
 HP DeskJet 960C | hp-dj_960c | Gutenprint | https://macprinterdrivers.com/hp/deskjet-960c/
 HP DeskJet 970C | hp-dj_970c | Gutenprint | https://macprinterdrivers.com/hp/deskjet-970c/
 HP DeskJet 975C | hp-dj_975c | Gutenprint | https://macprinterdrivers.com/hp/deskjet-975c/
+HP Deskjet 9800 | hplip-deskjet-9800 | hpcups | https://macprinterdrivers.com/hp/deskjet-9800/
 HP DeskJet 980C | hp-dj_980c | Gutenprint | https://macprinterdrivers.com/hp/deskjet-980c/
 HP DeskJet 990C | hp-dj_990c | Gutenprint | https://macprinterdrivers.com/hp/deskjet-990c/
 HP DeskJet 995C | hp-dj_995c | Gutenprint | https://macprinterdrivers.com/hp/deskjet-995c/
+HP Deskjet d1300 Series | hplip-deskjet-d1300 | hpcups | https://macprinterdrivers.com/hp/deskjet-d1300-series/
+HP Deskjet d1400 Series | hplip-deskjet-d1400 | hpcups | https://macprinterdrivers.com/hp/deskjet-d1400-series/
+HP Deskjet d1500 Series | hplip-deskjet-d1500 | hpcups | https://macprinterdrivers.com/hp/deskjet-d1500-series/
+HP Deskjet d1600 Series | hplip-deskjet-d1600 | hpcups | https://macprinterdrivers.com/hp/deskjet-d1600-series/
+HP Deskjet d2300 Series | hplip-deskjet-d2300 | hpcups | https://macprinterdrivers.com/hp/deskjet-d2300-series/
+HP Deskjet d2400 Series | hplip-deskjet-d2400 | hpcups | https://macprinterdrivers.com/hp/deskjet-d2400-series/
+HP Deskjet d2500 Series | hplip-deskjet-d2500 | hpcups | https://macprinterdrivers.com/hp/deskjet-d2500-series/
+HP Deskjet d2600 Series | hplip-deskjet-d2600 | hpcups | https://macprinterdrivers.com/hp/deskjet-d2600-series/
+HP Deskjet d4100 Series | hplip-deskjet-d4100 | hpcups | https://macprinterdrivers.com/hp/deskjet-d4100-series/
+HP Deskjet d4200 Series | hplip-deskjet-d4200 | hpcups | https://macprinterdrivers.com/hp/deskjet-d4200-series/
+HP Deskjet d4300 Series | hplip-deskjet-d4300 | hpcups | https://macprinterdrivers.com/hp/deskjet-d4300-series/
+HP Deskjet d730 | hplip-deskjet-d730 | hpcups | https://macprinterdrivers.com/hp/deskjet-d730/
+HP Deskjet f2100 Series | hplip-deskjet-f2100 | hpcups | https://macprinterdrivers.com/hp/deskjet-f2100-series/
+HP Deskjet f2200 Series | hplip-deskjet-f2200 | hpcups | https://macprinterdrivers.com/hp/deskjet-f2200-series/
+HP Deskjet f2400 Series | hplip-deskjet-f2400 | hpcups | https://macprinterdrivers.com/hp/deskjet-f2400-series/
+HP Deskjet f300 Series | hplip-deskjet-f300 | hpcups | https://macprinterdrivers.com/hp/deskjet-f300-series/
+HP Deskjet f4100 Series | hplip-deskjet-f4100 | hpcups | https://macprinterdrivers.com/hp/deskjet-f4100-series/
+HP Deskjet f4200 Series | hplip-deskjet-f4200 | hpcups | https://macprinterdrivers.com/hp/deskjet-f4200-series/
+HP Deskjet f4400 Series | hplip-deskjet-f4400 | hpcups | https://macprinterdrivers.com/hp/deskjet-f4400-series/
+HP Deskjet f735 | hplip-deskjet-f735 | hpcups | https://macprinterdrivers.com/hp/deskjet-f735/
+HP Deskjet Ink Adv 2010 k010 | hplip-deskjet-ink-adv-2010-k010 | hpcups | https://macprinterdrivers.com/hp/deskjet-ink-adv-2010-k010/
+HP Deskjet Ink Adv 2060 k110 | hplip-deskjet-ink-adv-2060-k110 | hpcups | https://macprinterdrivers.com/hp/deskjet-ink-adv-2060-k110/
+HP Deskjet Ink Advant k109a-z | hplip-deskjet-ink-advant-k109a-z | hpcups | https://macprinterdrivers.com/hp/deskjet-ink-advant-k109a-z/
+HP Deskjet Ink Advant k209a-z | hplip-deskjet-ink-advant-k209a-z | hpcups | https://macprinterdrivers.com/hp/deskjet-ink-advant-k209a-z/
 HP e-printer e20 | hp-e-printer_e20 | Gutenprint | https://macprinterdrivers.com/hp/e-printer-e20/
+HP Ink Tank 110 Series | hplip-ink-tank-110 | hpcups | https://macprinterdrivers.com/hp/ink-tank-110-series/
+HP Ink Tank 310 Series | hplip-ink-tank-310 | hpcups | https://macprinterdrivers.com/hp/ink-tank-310-series/
 HP Laser 10x Series | splix-hp-laser-10x | SpliX | https://macprinterdrivers.com/hp/laser-10x-series/
 HP Laser MFP 13x Series | splix-hp-laser-mfp-13x | SpliX | https://macprinterdrivers.com/hp/laser-mfp-13x-series/
 HP LaserJet 1000 | foo2-hp-laserjet-1000 | foo2zjs | https://macprinterdrivers.com/hp/laserjet-1000/
@@ -2558,14 +2679,29 @@ HP LaserJet Professional M1212nf MFP | foo2-hp-laserjet-professional-m1212nf-mfp
 HP Mopier 240 | hp-mopier_240 | Gutenprint | https://macprinterdrivers.com/hp/mopier-240/
 HP Mopier 320 | hp-mopier_320 | Gutenprint | https://macprinterdrivers.com/hp/mopier-320/
 HP OfficeJet | hp-oj | Gutenprint | https://macprinterdrivers.com/hp/officejet/
+HP Officejet 100 Mobile l411 | hplip-officejet-100-mobile-l411 | hpcups | https://macprinterdrivers.com/hp/officejet-100-mobile-l411/
+HP Officejet 150 Mobile l511 | hplip-officejet-150-mobile-l511 | hpcups | https://macprinterdrivers.com/hp/officejet-150-mobile-l511/
+HP Officejet 2620 Series | hplip-officejet-2620 | hpcups | https://macprinterdrivers.com/hp/officejet-2620-series/
 HP OfficeJet 300 | hp-oj_300 | Gutenprint | https://macprinterdrivers.com/hp/officejet-300/
 HP OfficeJet 330 | hp-oj_330 | Gutenprint | https://macprinterdrivers.com/hp/officejet-330/
 HP OfficeJet 350 | hp-oj_350 | Gutenprint | https://macprinterdrivers.com/hp/officejet-350/
+HP Officejet 4000 k210 | hplip-officejet-4000-k210 | hpcups | https://macprinterdrivers.com/hp/officejet-4000-k210/
+HP Officejet 4100 Series | hplip-officejet-4100 | hpcups | https://macprinterdrivers.com/hp/officejet-4100-series/
+HP Officejet 4105 | hplip-officejet-4105 | hpcups | https://macprinterdrivers.com/hp/officejet-4105/
+HP Officejet 4115 Series | hplip-officejet-4115 | hpcups | https://macprinterdrivers.com/hp/officejet-4115-series/
+HP Officejet 4200 Series | hplip-officejet-4200 | hpcups | https://macprinterdrivers.com/hp/officejet-4200-series/
+HP Officejet 4255 | hplip-officejet-4255 | hpcups | https://macprinterdrivers.com/hp/officejet-4255/
+HP Officejet 4300 Series | hplip-officejet-4300 | hpcups | https://macprinterdrivers.com/hp/officejet-4300-series/
+HP Officejet 4400 k410 | hplip-officejet-4400-k410 | hpcups | https://macprinterdrivers.com/hp/officejet-4400-k410/
+HP Officejet 4610 Series | hplip-officejet-4610 | hpcups | https://macprinterdrivers.com/hp/officejet-4610-series/
 HP OfficeJet 500 | hp-oj_500 | Gutenprint | https://macprinterdrivers.com/hp/officejet-500/
+HP Officejet 5100 Series | hplip-officejet-5100 | hpcups | https://macprinterdrivers.com/hp/officejet-5100-series/
 HP OfficeJet 5105 | hp-oj_5105 | Gutenprint | https://macprinterdrivers.com/hp/officejet-5105/
 HP OfficeJet 5110 | hp-oj_5110 | Gutenprint | https://macprinterdrivers.com/hp/officejet-5110/
 HP OfficeJet 5110xi | hp-oj_5110xi | Gutenprint | https://macprinterdrivers.com/hp/officejet-5110xi/
 HP OfficeJet 520 | hp-oj_520 | Gutenprint | https://macprinterdrivers.com/hp/officejet-520/
+HP Officejet 5500 Series | hplip-officejet-5500 | hpcups | https://macprinterdrivers.com/hp/officejet-5500-series/
+HP Officejet 5600 Series | hplip-officejet-5600 | hpcups | https://macprinterdrivers.com/hp/officejet-5600-series/
 HP OfficeJet 570 | hp-oj_570 | Gutenprint | https://macprinterdrivers.com/hp/officejet-570/
 HP OfficeJet 580 | hp-oj_580 | Gutenprint | https://macprinterdrivers.com/hp/officejet-580/
 HP OfficeJet 590 | hp-oj_590 | Gutenprint | https://macprinterdrivers.com/hp/officejet-590/
@@ -2573,6 +2709,8 @@ HP OfficeJet 600 | hp-oj_600 | Gutenprint | https://macprinterdrivers.com/hp/off
 HP OfficeJet 610 | hp-oj_610 | Gutenprint | https://macprinterdrivers.com/hp/officejet-610/
 HP OfficeJet 6105 | hp-oj_6105 | Gutenprint | https://macprinterdrivers.com/hp/officejet-6105/
 HP OfficeJet 6110 | hp-oj_6110 | Gutenprint | https://macprinterdrivers.com/hp/officejet-6110/
+HP Officejet 6150 Series | hplip-officejet-6150 | hpcups | https://macprinterdrivers.com/hp/officejet-6150-series/
+HP Officejet 6200 Series | hplip-officejet-6200 | hpcups | https://macprinterdrivers.com/hp/officejet-6200-series/
 HP OfficeJet 625 | hp-oj_625 | Gutenprint | https://macprinterdrivers.com/hp/officejet-625/
 HP OfficeJet 630 | hp-oj_630 | Gutenprint | https://macprinterdrivers.com/hp/officejet-630/
 HP OfficeJet 635 | hp-oj_635 | Gutenprint | https://macprinterdrivers.com/hp/officejet-635/
@@ -2590,14 +2728,20 @@ HP OfficeJet D155 | hp-oj_d155 | Gutenprint | https://macprinterdrivers.com/hp/o
 HP OfficeJet G55 | hp-oj_g55 | Gutenprint | https://macprinterdrivers.com/hp/officejet-g55/
 HP OfficeJet G85 | hp-oj_g85 | Gutenprint | https://macprinterdrivers.com/hp/officejet-g85/
 HP OfficeJet G95 | hp-oj_g95 | Gutenprint | https://macprinterdrivers.com/hp/officejet-g95/
+HP Officejet j3500 Series | hplip-officejet-j3500 | hpcups | https://macprinterdrivers.com/hp/officejet-j3500-series/
+HP Officejet j3600 Series | hplip-officejet-j3600 | hpcups | https://macprinterdrivers.com/hp/officejet-j3600-series/
+HP Officejet j5500 Series | hplip-officejet-j5500 | hpcups | https://macprinterdrivers.com/hp/officejet-j5500-series/
+HP Officejet j5700 Series | hplip-officejet-j5700 | hpcups | https://macprinterdrivers.com/hp/officejet-j5700-series/
 HP OfficeJet K60 | hp-oj_k60 | Gutenprint | https://macprinterdrivers.com/hp/officejet-k60/
 HP OfficeJet K60xi | hp-oj_k60xi | Gutenprint | https://macprinterdrivers.com/hp/officejet-k60xi/
+HP Officejet k7100 | hplip-officejet-k7100 | hpcups | https://macprinterdrivers.com/hp/officejet-k7100/
 HP OfficeJet K80 | hp-oj_k80 | Gutenprint | https://macprinterdrivers.com/hp/officejet-k80/
 HP OfficeJet K80xi | hp-oj_k80xi | Gutenprint | https://macprinterdrivers.com/hp/officejet-k80xi/
 HP OfficeJet LX | hp-oj_lx | Gutenprint | https://macprinterdrivers.com/hp/officejet-lx/
 HP OfficeJet Pro 1150C | hp-oj_pro_1150c | Gutenprint | https://macprinterdrivers.com/hp/officejet-pro-1150c/
 HP OfficeJet Pro 1170C | hp-oj_pro_1170c | Gutenprint | https://macprinterdrivers.com/hp/officejet-pro-1170c/
 HP OfficeJet Pro 1175C | hp-oj_pro_1175c | Gutenprint | https://macprinterdrivers.com/hp/officejet-pro-1175c/
+HP Officejet Pro l7400 | hplip-officejet-pro-l7400 | hpcups | https://macprinterdrivers.com/hp/officejet-pro-l7400/
 HP OfficeJet R40 | hp-oj_r40 | Gutenprint | https://macprinterdrivers.com/hp/officejet-r40/
 HP OfficeJet R45 | hp-oj_r45 | Gutenprint | https://macprinterdrivers.com/hp/officejet-r45/
 HP OfficeJet R60 | hp-oj_r60 | Gutenprint | https://macprinterdrivers.com/hp/officejet-r60/
@@ -2605,12 +2749,63 @@ HP OfficeJet R65 | hp-oj_r65 | Gutenprint | https://macprinterdrivers.com/hp/off
 HP OfficeJet R80 | hp-oj_r80 | Gutenprint | https://macprinterdrivers.com/hp/officejet-r80/
 HP OfficeJet T45 | hp-oj_t45 | Gutenprint | https://macprinterdrivers.com/hp/officejet-t45/
 HP OfficeJet T65 | hp-oj_t65 | Gutenprint | https://macprinterdrivers.com/hp/officejet-t65/
+HP Officejet v30 | hplip-officejet-v30 | hpcups | https://macprinterdrivers.com/hp/officejet-v30/
 HP OfficeJet V40 | hp-oj_v40 | Gutenprint | https://macprinterdrivers.com/hp/officejet-v40/
 HP OfficeJet V40xi | hp-oj_v40xi | Gutenprint | https://macprinterdrivers.com/hp/officejet-v40xi/
+HP Officejet v45 | hplip-officejet-v45 | hpcups | https://macprinterdrivers.com/hp/officejet-v45/
+HP Photosmart 100 | hplip-photosmart-100 | hpcups | https://macprinterdrivers.com/hp/photosmart-100/
+HP Photosmart 1215 | hplip-photosmart-1215 | hpcups | https://macprinterdrivers.com/hp/photosmart-1215/
+HP Photosmart 1218 | hplip-photosmart-1218 | hpcups | https://macprinterdrivers.com/hp/photosmart-1218/
+HP Photosmart 130 | hplip-photosmart-130 | hpcups | https://macprinterdrivers.com/hp/photosmart-130/
+HP Photosmart 1315 | hplip-photosmart-1315 | hpcups | https://macprinterdrivers.com/hp/photosmart-1315/
+HP Photosmart 140 Series | hplip-photosmart-140 | hpcups | https://macprinterdrivers.com/hp/photosmart-140-series/
+HP Photosmart 230 | hplip-photosmart-230 | hpcups | https://macprinterdrivers.com/hp/photosmart-230/
+HP Photosmart 240 Series | hplip-photosmart-240 | hpcups | https://macprinterdrivers.com/hp/photosmart-240-series/
+HP Photosmart 3100 Series | hplip-photosmart-3100 | hpcups | https://macprinterdrivers.com/hp/photosmart-3100-series/
+HP Photosmart 320 Series | hplip-photosmart-320 | hpcups | https://macprinterdrivers.com/hp/photosmart-320-series/
+HP Photosmart 330 Series | hplip-photosmart-330 | hpcups | https://macprinterdrivers.com/hp/photosmart-330-series/
+HP Photosmart 370 Series | hplip-photosmart-370 | hpcups | https://macprinterdrivers.com/hp/photosmart-370-series/
+HP Photosmart 380 Series | hplip-photosmart-380 | hpcups | https://macprinterdrivers.com/hp/photosmart-380-series/
+HP Photosmart 420 Series | hplip-photosmart-420 | hpcups | https://macprinterdrivers.com/hp/photosmart-420-series/
+HP Photosmart 470 Series | hplip-photosmart-470 | hpcups | https://macprinterdrivers.com/hp/photosmart-470-series/
 HP PhotoSmart 7150 | hp-psc_7150 | Gutenprint | https://macprinterdrivers.com/hp/photosmart-7150/
+HP Photosmart 7200 Series | hplip-photosmart-7200 | hpcups | https://macprinterdrivers.com/hp/photosmart-7200-series/
 HP PhotoSmart 7345 | hp-psc_7345 | Gutenprint | https://macprinterdrivers.com/hp/photosmart-7345/
 HP PhotoSmart 7350 | hp-psc_7350 | Gutenprint | https://macprinterdrivers.com/hp/photosmart-7350/
+HP Photosmart 7400 Series | hplip-photosmart-7400 | hpcups | https://macprinterdrivers.com/hp/photosmart-7400-series/
 HP PhotoSmart 7550 | hp-psc_7550 | Gutenprint | https://macprinterdrivers.com/hp/photosmart-7550/
+HP Photosmart 7600 Series | hplip-photosmart-7600 | hpcups | https://macprinterdrivers.com/hp/photosmart-7600-series/
+HP Photosmart 7700 Series | hplip-photosmart-7700 | hpcups | https://macprinterdrivers.com/hp/photosmart-7700-series/
+HP Photosmart 7800 Series | hplip-photosmart-7800 | hpcups | https://macprinterdrivers.com/hp/photosmart-7800-series/
+HP Photosmart 8000 Series | hplip-photosmart-8000 | hpcups | https://macprinterdrivers.com/hp/photosmart-8000-series/
+HP Photosmart 8100 Series | hplip-photosmart-8100 | hpcups | https://macprinterdrivers.com/hp/photosmart-8100-series/
+HP Photosmart 8200 Series | hplip-photosmart-8200 | hpcups | https://macprinterdrivers.com/hp/photosmart-8200-series/
+HP Photosmart a310 Series | hplip-photosmart-a310 | hpcups | https://macprinterdrivers.com/hp/photosmart-a310-series/
+HP Photosmart a320 Series | hplip-photosmart-a320 | hpcups | https://macprinterdrivers.com/hp/photosmart-a320-series/
+HP Photosmart a430 Series | hplip-photosmart-a430 | hpcups | https://macprinterdrivers.com/hp/photosmart-a430-series/
+HP Photosmart a440 Series | hplip-photosmart-a440 | hpcups | https://macprinterdrivers.com/hp/photosmart-a440-series/
+HP Photosmart a510 Series | hplip-photosmart-a510 | hpcups | https://macprinterdrivers.com/hp/photosmart-a510-series/
+HP Photosmart a520 Series | hplip-photosmart-a520 | hpcups | https://macprinterdrivers.com/hp/photosmart-a520-series/
+HP Photosmart a610 Series | hplip-photosmart-a610 | hpcups | https://macprinterdrivers.com/hp/photosmart-a610-series/
+HP Photosmart a620 Series | hplip-photosmart-a620 | hpcups | https://macprinterdrivers.com/hp/photosmart-a620-series/
+HP Photosmart a710 Series | hplip-photosmart-a710 | hpcups | https://macprinterdrivers.com/hp/photosmart-a710-series/
+HP Photosmart a820 Series | hplip-photosmart-a820 | hpcups | https://macprinterdrivers.com/hp/photosmart-a820-series/
+HP Photosmart b010 Series | hplip-photosmart-b010 | hpcups | https://macprinterdrivers.com/hp/photosmart-b010-series/
+HP Photosmart b109a Series | hplip-photosmart-b109a | hpcups | https://macprinterdrivers.com/hp/photosmart-b109a-series/
+HP Photosmart b8500 Series | hplip-photosmart-b8500 | hpcups | https://macprinterdrivers.com/hp/photosmart-b8500-series/
+HP Photosmart c3100 Series | hplip-photosmart-c3100 | hpcups | https://macprinterdrivers.com/hp/photosmart-c3100-series/
+HP Photosmart c4100 Series | hplip-photosmart-c4100 | hpcups | https://macprinterdrivers.com/hp/photosmart-c4100-series/
+HP Photosmart c4200 Series | hplip-photosmart-c4200 | hpcups | https://macprinterdrivers.com/hp/photosmart-c4200-series/
+HP Photosmart c4340 Series | hplip-photosmart-c4340 | hpcups | https://macprinterdrivers.com/hp/photosmart-c4340-series/
+HP Photosmart c4400 Series | hplip-photosmart-c4400 | hpcups | https://macprinterdrivers.com/hp/photosmart-c4400-series/
+HP Photosmart c4600 Series | hplip-photosmart-c4600 | hpcups | https://macprinterdrivers.com/hp/photosmart-c4600-series/
+HP Photosmart c5300 Series | hplip-photosmart-c5300 | hpcups | https://macprinterdrivers.com/hp/photosmart-c5300-series/
+HP Photosmart d5060 Series | hplip-photosmart-d5060 | hpcups | https://macprinterdrivers.com/hp/photosmart-d5060-series/
+HP Photosmart d5100 Series | hplip-photosmart-d5100 | hpcups | https://macprinterdrivers.com/hp/photosmart-d5100-series/
+HP Photosmart d5400 Series | hplip-photosmart-d5400 | hpcups | https://macprinterdrivers.com/hp/photosmart-d5400-series/
+HP Photosmart d6100 Series | hplip-photosmart-d6100 | hpcups | https://macprinterdrivers.com/hp/photosmart-d6100-series/
+HP Photosmart d7100 Series | hplip-photosmart-d7100 | hpcups | https://macprinterdrivers.com/hp/photosmart-d7100-series/
+HP Photosmart d7500 Series | hplip-photosmart-d7500 | hpcups | https://macprinterdrivers.com/hp/photosmart-d7500-series/
 HP PhotoSmart P100 | hp-psc_p100 | Gutenprint | https://macprinterdrivers.com/hp/photosmart-p100/
 HP PhotoSmart P1000 | pcl-P1000 | Gutenprint | https://macprinterdrivers.com/hp/photosmart-p1000/
 HP PhotoSmart P1100 | pcl-P1100 | Gutenprint | https://macprinterdrivers.com/hp/photosmart-p1100/
@@ -2620,15 +2815,42 @@ HP PhotoSmart P1218 | hp-psc_p1218 | Gutenprint | https://macprinterdrivers.com/
 HP PhotoSmart P130 | hp-psc_p130 | Gutenprint | https://macprinterdrivers.com/hp/photosmart-p130/
 HP PhotoSmart P1315 | hp-psc_p1315 | Gutenprint | https://macprinterdrivers.com/hp/photosmart-p1315/
 HP PhotoSmart P230 | hp-psc_p230 | Gutenprint | https://macprinterdrivers.com/hp/photosmart-p230/
+HP Photosmart Pro b8300 Series | hplip-photosmart-pro-b8300 | hpcups | https://macprinterdrivers.com/hp/photosmart-pro-b8300-series/
+HP Photosmart Pro b8800 Series | hplip-photosmart-pro-b8800 | hpcups | https://macprinterdrivers.com/hp/photosmart-pro-b8800-series/
+HP PSC 1000 Series | hplip-psc-1000 | hpcups | https://macprinterdrivers.com/hp/psc-1000-series/
+HP PSC 1100 Series | hplip-psc-1100 | hpcups | https://macprinterdrivers.com/hp/psc-1100-series/
+HP PSC 1200 Series | hplip-psc-1200 | hpcups | https://macprinterdrivers.com/hp/psc-1200-series/
+HP PSC 1300 Series | hplip-psc-1300 | hpcups | https://macprinterdrivers.com/hp/psc-1300-series/
+HP PSC 1310 Series | hplip-psc-1310 | hpcups | https://macprinterdrivers.com/hp/psc-1310-series/
+HP PSC 1358 Series | hplip-psc-1358 | hpcups | https://macprinterdrivers.com/hp/psc-1358-series/
+HP PSC 1400 Series | hplip-psc-1400 | hpcups | https://macprinterdrivers.com/hp/psc-1400-series/
+HP PSC 1500 Series | hplip-psc-1500 | hpcups | https://macprinterdrivers.com/hp/psc-1500-series/
+HP PSC 1600 Series | hplip-psc-1600 | hpcups | https://macprinterdrivers.com/hp/psc-1600-series/
+HP PSC 2100 Series | hplip-psc-2100 | hpcups | https://macprinterdrivers.com/hp/psc-2100-series/
 HP PSC 2110 | hp-psc_2110 | Gutenprint | https://macprinterdrivers.com/hp/psc-2110/
 HP PSC 2150 | hp-psc_2150 | Gutenprint | https://macprinterdrivers.com/hp/psc-2150/
+HP PSC 2170 Series | hplip-psc-2170 | hpcups | https://macprinterdrivers.com/hp/psc-2170-series/
+HP PSC 2200 Series | hplip-psc-2200 | hpcups | https://macprinterdrivers.com/hp/psc-2200-series/
 HP PSC 2210 | hp-psc_2210 | Gutenprint | https://macprinterdrivers.com/hp/psc-2210/
+HP PSC 2350 Series | hplip-psc-2350 | hpcups | https://macprinterdrivers.com/hp/psc-2350-series/
+HP PSC 2400 Series | hplip-psc-2400 | hpcups | https://macprinterdrivers.com/hp/psc-2400-series/
 HP PSC 370 | hp-psc_370 | Gutenprint | https://macprinterdrivers.com/hp/psc-370/
 HP PSC 380 | hp-psc_380 | Gutenprint | https://macprinterdrivers.com/hp/psc-380/
 HP PSC 500 | hp-psc_500 | Gutenprint | https://macprinterdrivers.com/hp/psc-500/
+HP PSC 720 | hplip-psc-720 | hpcups | https://macprinterdrivers.com/hp/psc-720/
 HP PSC 750 | hp-psc_750 | Gutenprint | https://macprinterdrivers.com/hp/psc-750/
+HP PSC 750xi | hplip-psc-750xi | hpcups | https://macprinterdrivers.com/hp/psc-750xi/
+HP PSC 760 | hplip-psc-760 | hpcups | https://macprinterdrivers.com/hp/psc-760/
+HP PSC 780 | hplip-psc-780 | hpcups | https://macprinterdrivers.com/hp/psc-780/
+HP PSC 780xi | hplip-psc-780xi | hpcups | https://macprinterdrivers.com/hp/psc-780xi/
+HP PSC 900 Series | hplip-psc-900 | hpcups | https://macprinterdrivers.com/hp/psc-900-series/
+HP PSC 920 | hplip-psc-920 | hpcups | https://macprinterdrivers.com/hp/psc-920/
 HP PSC 950 | hp-psc_950 | Gutenprint | https://macprinterdrivers.com/hp/psc-950/
+HP PSC 950vr | hplip-psc-950vr | hpcups | https://macprinterdrivers.com/hp/psc-950vr/
 HP PSC 950xi | hp-psc_950xi | Gutenprint | https://macprinterdrivers.com/hp/psc-950xi/
+HP Smart Tank 350 Series | hplip-smart-tank-350 | hpcups | https://macprinterdrivers.com/hp/smart-tank-350-series/
+HP Smart Tank 500 Series | hplip-smart-tank-500 | hpcups | https://macprinterdrivers.com/hp/smart-tank-500-series/
+HP Smart Tank 520 540 Series | hplip-smart-tank-520-540 | hpcups | https://macprinterdrivers.com/hp/smart-tank-520-540-series/
 IBM 4019 | ibm-4019 | Gutenprint | https://macprinterdrivers.com/ibm/4019/
 IBM 4029 030 LaserPrinter 10 | ibm-4029_030_lp_10 | Gutenprint | https://macprinterdrivers.com/ibm/4029-030-laserprinter-10/
 IBM 4312 | ibm-4312 | Gutenprint | https://macprinterdrivers.com/ibm/4312/

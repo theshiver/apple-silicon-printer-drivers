@@ -221,7 +221,7 @@
   ]
  ],
  "brands_title": "Unterstützte Druckermarken: Mac-Druckertreiber für Apple Silicon",
- "brands_desc": "{n} Druckermodelle von {brands} Marken, unterstützt durch {engine_count} native arm64-Treiber (Gutenprint, brlaser, SpliX, foo2zjs und HBPL v1) für macOS.",
+ "brands_desc": "{n} Druckermodelle von {brands} Marken, unterstützt durch {engine_count} native arm64-Treiber (Gutenprint, brlaser, SpliX, foo2zjs, HBPL v1 und hpcups) für macOS.",
  "brands_h1": "Unterstützte Marken",
  "brands_lead": "{n} Modelle. Klicke auf eine Marke für die ganze Modellliste.",
  "help_title": "Drucker am Mac druckt nach der Installation nicht? Hilfe",
@@ -370,11 +370,11 @@
   ]
  ],
  "brands_home_h2": "{n} unterstützte Drucker von {brands} Marken",
- "brands_home_sub": "Angetrieben von {engine_count} nativen arm64-Open-Source-Treibern: Gutenprint, brlaser, SpliX, foo2zjs und HBPL v1.",
+ "brands_home_sub": "Angetrieben von {engine_count} nativen arm64-Open-Source-Treibern: Gutenprint, brlaser, SpliX, foo2zjs, HBPL v1 und hpcups.",
  "airprint_badge": "Kostenlos ab v2.0 enthalten",
  "airprint_hint": "Schalter zur Vorschau anklicken",
  "trust_title": "Gepflegt von einem unabhängigen Mac-Entwickler",
- "trust_body": "Gebaut aus unveränderten Open-Source-Treibern (Gutenprint, brlaser, SpliX, foo2zjs, HBPL v1), mit einer Apple Developer ID signiert und notarisiert von <a href=\"https://cancetin.com/\">Can Çetin</a>. Jede Änderung ist in <a href=\"{repo}/blob/main/SECURITY.md\">SECURITY.md</a> und offen auf <a href=\"{repo}\">GitHub</a> dokumentiert.",
+ "trust_body": "Gebaut aus Open-Source-Treibern (Gutenprint, brlaser, SpliX, foo2zjs, HBPL v1, hpcups), mit einer Apple Developer ID signiert und notarisiert von <a href=\"https://cancetin.com/\">Can Çetin</a>. Jede Änderung ist in <a href=\"{repo}/blob/main/SECURITY.md\">SECURITY.md</a> und offen auf <a href=\"{repo}\">GitHub</a> dokumentiert.",
  "faq_gutenprint": [
   "Ich habe Gutenprint früher probiert und es ging nicht. Was ist hier anders?",
   "Offizielle Gutenprint-Builds auf SourceForge endeten vor Jahren als Intel-Pakete. Dieses Paket kompiliert Gutenprint 5.3.5 nativ für Apple Silicon (arm64) und ergänzt brlaser, SpliX und foo2zjs für Brother, Samsung, Xerox und HP, vollständig von Apple signiert und notarisiert."
