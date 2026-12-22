@@ -333,7 +333,7 @@ FIX_GUIDES = [
                 "<tbody><tr><td><strong>Native arm64 open-source driver package</strong></td><td>Yes (native arm64 filters)</td><td>Yes ({n} models)</td><td>Free, no Rosetta needed</td></tr>"
                 "<tr><td>Built-in AirPrint</td><td>Yes (native to macOS)</td><td>Wi-Fi/Ethernet AirPrint models (~2015+) only</td><td>Free, no driver needed</td></tr>"
                 "<tr><td>Manufacturer driver update</td><td>Only if vendor compiled arm64/Universal</td><td>Legacy/discontinued models rarely updated</td><td>Free, often dropped by makers</td></tr></tbody></table>"
-                "<p>Note: Our native <code>arm64</code> package is built from unmodified upstream open-source engines (Gutenprint, brlaser, SpliX, and foo2zjs) and has no Rosetta dependency, so it is built to keep working across macOS updates into macOS 28.</p>",
+                "<p>Note: Our native <code>arm64</code> package is built from upstream open-source engines (Gutenprint, brlaser, SpliX, foo2zjs and hpcups) and has no Rosetta dependency, so it is built to keep working across macOS updates into macOS 28.</p>",
             ),
             (
                 "4. Printers hit hardest when Rosetta 2 ends",

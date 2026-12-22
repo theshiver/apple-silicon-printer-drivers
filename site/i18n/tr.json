@@ -221,7 +221,7 @@
   ]
  ],
  "brands_title": "Desteklenen yazıcı markaları — Apple Silicon Mac sürücüleri",
- "brands_desc": "{brands} markanın {n} yazıcı modeli, macOS için {engine_count} yerel arm64 sürücü motoruyla (Gutenprint, brlaser, SpliX, foo2zjs ve HBPL v1) destekleniyor.",
+ "brands_desc": "{brands} markanın {n} yazıcı modeli, macOS için {engine_count} yerel arm64 sürücü motoruyla (Gutenprint, brlaser, SpliX, foo2zjs, HBPL v1 ve hpcups) destekleniyor.",
  "brands_h1": "Desteklenen markalar",
  "brands_lead": "{n} model. Tam model listesi için bir markaya tıklayın.",
  "help_title": "Kurulumdan Sonra Mac Yazıcı Hâlâ Çalışmıyor mu? Sorun Giderme",
@@ -370,11 +370,11 @@
   ]
  ],
  "brands_home_h2": "{brands} markada {n} desteklenen yazıcı",
- "brands_home_sub": "{engine_count} yerel arm64 açık kaynak motoruyla çalışır: Gutenprint, brlaser, SpliX, foo2zjs ve HBPL v1.",
+ "brands_home_sub": "{engine_count} yerel arm64 açık kaynak motoruyla çalışır: Gutenprint, brlaser, SpliX, foo2zjs, HBPL v1 ve hpcups.",
  "airprint_badge": "v2.0+ ile ücretsiz dahil",
  "airprint_hint": "Önizlemek için anahtara tıklayın",
  "trust_title": "Bağımsız bir Mac geliştiricisi tarafından sürdürülür",
- "trust_body": "Değiştirilmemiş açık kaynak sürücülerden (Gutenprint, brlaser, SpliX, foo2zjs, HBPL v1) derlenir; <a href=\"https://cancetin.com/tr/\">Can Çetin</a> tarafından Apple Developer ID ile imzalanır ve onaylanır. Yükleyicinin yaptığı her değişiklik <a href=\"{repo}/blob/main/SECURITY.md\">SECURITY.md</a> ve <a href=\"{repo}\">GitHub</a> üzerinde açıktır.",
+ "trust_body": "Açık kaynak sürücülerden (Gutenprint, brlaser, SpliX, foo2zjs, HBPL v1, hpcups) derlenir; <a href=\"https://cancetin.com/tr/\">Can Çetin</a> tarafından Apple Developer ID ile imzalanır ve onaylanır. Yükleyicinin yaptığı her değişiklik <a href=\"{repo}/blob/main/SECURITY.md\">SECURITY.md</a> ve <a href=\"{repo}\">GitHub</a> üzerinde açıktır.",
  "faq_gutenprint": [
   "Daha önce Gutenprint denedim ama çalışmadı. Bunun farkı ne?",
   "SourceForge'daki resmi Gutenprint Mac derlemeleri yıllar önce yalnızca Intel olarak durdu. Bu paket Gutenprint 5.3.5'i Apple Silicon (arm64) için yerel olarak derler ve Brother, Samsung, Xerox ve HP lazerler için brlaser, SpliX ile foo2zjs'yi ekler; tümü Apple tarafından imzalı ve onaylıdır."

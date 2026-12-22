@@ -221,7 +221,7 @@
   ]
  ],
  "brands_title": "Marcas de impresora compatibles: drivers para Mac con Apple Silicon",
- "brands_desc": "{n} modelos de impresora de {brands} marcas, compatibles con los {engine_count} drivers nativos arm64 de Gutenprint, brlaser, SpliX, foo2zjs y HBPL v1 para macOS.",
+ "brands_desc": "{n} modelos de impresora de {brands} marcas, compatibles con los {engine_count} drivers nativos arm64 de Gutenprint, brlaser, SpliX, foo2zjs, HBPL v1 y hpcups para macOS.",
  "brands_h1": "Marcas compatibles",
  "brands_lead": "{n} modelos. Haz clic en una marca para ver la lista completa de modelos.",
  "help_title": "¿Tu impresora sigue sin ir en el Mac tras instalar? Soluciones",
@@ -370,11 +370,11 @@
   ]
  ],
  "brands_home_h2": "{n} impresoras compatibles en {brands} marcas",
- "brands_home_sub": "Basado en {engine_count} motores de código abierto nativos arm64: Gutenprint, brlaser, SpliX, foo2zjs y HBPL v1.",
+ "brands_home_sub": "Basado en {engine_count} motores de código abierto nativos arm64: Gutenprint, brlaser, SpliX, foo2zjs, HBPL v1 y hpcups.",
  "airprint_badge": "Incluido gratis desde v2.0",
  "airprint_hint": "Pulsa un interruptor para probar",
  "trust_title": "Mantenido por un desarrollador independiente de Mac",
- "trust_body": "Compilado desde controladores de código abierto sin modificar (Gutenprint, brlaser, SpliX, foo2zjs, HBPL v1), firmado y notarizado con Apple Developer ID por <a href=\"https://cancetin.com/\">Can Çetin</a>. Todo cambio está documentado en <a href=\"{repo}/blob/main/SECURITY.md\">SECURITY.md</a> en <a href=\"{repo}\">GitHub</a>.",
+ "trust_body": "Compilado desde controladores de código abierto (Gutenprint, brlaser, SpliX, foo2zjs, HBPL v1, hpcups), firmado y notarizado con Apple Developer ID por <a href=\"https://cancetin.com/\">Can Çetin</a>. Todo cambio está documentado en <a href=\"{repo}/blob/main/SECURITY.md\">SECURITY.md</a> en <a href=\"{repo}\">GitHub</a>.",
  "faq_gutenprint": [
   "Probé Gutenprint antes y no funcionó. ¿En qué se diferencia?",
   "Las compilaciones oficiales de Gutenprint para Mac en SourceForge se detuvieron hace años solo para Intel. Este paquete compila Gutenprint 5.3.5 nativamente para Apple Silicon (arm64) y añade brlaser, SpliX y foo2zjs para Brother, Samsung, Xerox y HP, todo firmado y notarizado por Apple."

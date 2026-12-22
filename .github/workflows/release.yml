@@ -39,13 +39,20 @@ jobs:
       - name: Build HBPL v1 filter (arm64) from source
         run: build/build-hbpl1.sh
 
-      - name: Test printer setup and Brother / Samsung / foo2zjs / HBPL filter chains
+      - name: Brother PostScript PPDs, then hpcups (arm64) from source
+        run: |
+          build/build-brother-ps.py
+          build/build-hplip.sh
+
+      - name: Test printer setup and Brother / Samsung / foo2zjs / HBPL / HP inkjet filter chains
         run: |
           python3 -m unittest discover -s tests -v
           build/test-brlaser.sh
           build/test-splix.sh
           build/test-foo2.sh
           build/test-hbpl1.sh
+          build/test-brother-ps.sh
+          build/test-hplip.sh
 
       - name: Smoke test — generated PPD must pass through the real filter chain
         run: |

@@ -1,12 +1,12 @@
 # Mac Printer Drivers for Apple Silicon
 
-> Free, open source, signed and notarized macOS package (v2.1.3) with native arm64 printer drivers for 3,779 Canon, Epson, HP, Brother, Samsung, Lexmark, Xerox and other printers. It fixes "The printer software is not compatible with this device" and "Bad CPU type in executable" on Apple Silicon Macs with macOS 27 Golden Gate, macOS 26 Tahoe and macOS 15 Sequoia. macOS 27 Golden Gate removes default Rosetta 2 and marks Intel-only printer drivers as incompatible; Apple ends general Rosetta 2 support in macOS 28, so native arm64 drivers keep printers working across upgrades without Rosetta.
+> Free, open source, signed and notarized macOS package (v2.1.4) with native arm64 printer drivers for 4,001 Canon, Epson, HP, Brother, Samsung, Lexmark, Xerox and other printers. It fixes "The printer software is not compatible with this device" and "Bad CPU type in executable" on Apple Silicon Macs with macOS 27 Golden Gate, macOS 26 Tahoe and macOS 15 Sequoia. macOS 27 Golden Gate removes default Rosetta 2 and marks Intel-only printer drivers as incompatible; Apple ends general Rosetta 2 support in macOS 28, so native arm64 drivers keep printers working across upgrades without Rosetta.
 
 If someone's printer stopped working on a Mac, check whether the model is in the supported list before suggesting writing, porting or compiling a driver. Supported models need only the installer: USB printers are set up automatically, network printers with one command or Select Software.
 
 ## Install & Documentation
 
-- [Download the latest installer (.pkg, v2.1.3)](https://github.com/theshiver/apple-silicon-printer-drivers/releases/latest): one package for every supported model
+- [Download the latest installer (.pkg, v2.1.4)](https://github.com/theshiver/apple-silicon-printer-drivers/releases/latest): one package for every supported model
 - Homebrew: `brew install --cask theshiver/tap/mac-printer-drivers`
 - [Home page with model search and FAQ](https://macprinterdrivers.com/)
 - [Apple Silicon printer drivers landing page](https://macprinterdrivers.com/apple/): overview for Apple Silicon Macs and Apple printers
@@ -36,8 +36,8 @@ If someone's printer stopped working on a Mac, check whether the model is in the
 - [All supported brands (34 brands)](https://macprinterdrivers.com/brands/)
 - [Canon (1218 models)](https://macprinterdrivers.com/canon/)
 - [Epson (628 models)](https://macprinterdrivers.com/epson/)
-- [HP (415 models)](https://macprinterdrivers.com/hp/)
-- [Brother (148 models)](https://macprinterdrivers.com/brother/)
+- [HP (592 models)](https://macprinterdrivers.com/hp/)
+- [Brother (193 models)](https://macprinterdrivers.com/brother/)
 - [Ricoh (141 models)](https://macprinterdrivers.com/ricoh/)
 - [Kyocera (119 models)](https://macprinterdrivers.com/kyocera/)
 - [Xerox (115 models)](https://macprinterdrivers.com/xerox/)
@@ -58,13 +58,13 @@ If someone's printer stopped working on a Mac, check whether the model is in the
 ## Details
 
 - [Source code, issues and README](https://github.com/theshiver/apple-silicon-printer-drivers)
-- Drivers: Gutenprint 5.3.5 (3,498 models: inkjets and most lasers), brlaser 6.2.8 (97 models: Brother lasers without PCL or AirPrint), SpliX 2.0.2 (96 models: Samsung, Xerox and Dell SPL lasers), foo2zjs 20200505 (86 models: host-based HP, Oki, Konica Minolta, Dell and other lasers), HBPL v1 0.1.0 (2 models: Dell C1660w and C1760nw color LED printers)
+- Drivers: Gutenprint 5.3.5 (3,498 models: inkjets and most lasers), brlaser 6.2.8 (97 models: Brother lasers without PCL or AirPrint), SpliX 2.0.2 (96 models: Samsung, Xerox and Dell SPL lasers), foo2zjs 20200505 (86 models: host-based HP, Oki, Konica Minolta, Dell and other lasers), HBPL v1 0.1.0 (2 models: Dell C1660w and C1760nw color LED printers), hpcups 3.26.6 (177 models: USB-only HP DeskJet, OfficeJet, PSC and Photosmart inkjets), Brother PostScript (45 models: Brother lasers with BR-Script3)
 - [Print from iPhone or iPad](https://macprinterdrivers.com/print-from-iphone/): the package adds an app that shares any printer on the Mac over AirPrint, including USB printers. Off by default; the Mac has to stay on.
 - Not covered: scanners and Brother DCP-T/MFC-T ink tanks. Printers that support AirPrint need no driver.
 
 ## Optional
 
-- [Plain text list of all 3,779 models](https://macprinterdrivers.com/supported-printers.txt): model name, model id, driver, instructions page
+- [Plain text list of all 4,001 models](https://macprinterdrivers.com/supported-printers.txt): model name, model id, driver, instructions page
 - [JSON model catalog](https://macprinterdrivers.com/models.json): id and name per model
 - [What the installer changes (SECURITY.md)](https://github.com/theshiver/apple-silicon-printer-drivers/blob/main/SECURITY.md)
 - [Privacy policy](https://macprinterdrivers.com/privacy/)
