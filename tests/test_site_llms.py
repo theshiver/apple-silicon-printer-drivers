@@ -77,7 +77,7 @@ class SiteLlmsTest(unittest.TestCase):
         self.assertIn("Select Software", text)
         self.assertIn("AirPrint", text)
         self.assertIn("Mac Printer Drivers AirPrint", text)
-        for engine in ("Gutenprint 5.3.5", "brlaser 6.2.8", "SpliX 2.0.2", "foo2zjs 20200505", "HBPL v1 0.1.0"):
+        for engine in ("Gutenprint 5.3.5", "brlaser 6.2.8", "SpliX 2.0.2", "foo2zjs 20200505", "HBPL v1 0.1.0", "hpcups 3.26.6", "Brother PostScript"):
             self.assertIn(engine, text)
         for g in FIX_GUIDES:
             self.assertIn(g["h1"], text)
@@ -132,7 +132,7 @@ class SiteLlmsTest(unittest.TestCase):
 
     def test_models_json_schema_unchanged(self):
         models = json.loads((DOCS / "models.json").read_text())
-        self.assertEqual(len(models), 3779)
+        self.assertEqual(len(models), 4001)
         for m in models:
             self.assertEqual(set(m.keys()), {"id", "name"})
 

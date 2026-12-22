@@ -14,7 +14,7 @@ DOCS = ROOT / "docs"
 BASE = "https://macprinterdrivers.com"
 REPO = "https://github.com/theshiver/apple-silicon-printer-drivers"
 RELEASE = f"{REPO}/releases/latest"
-PKG = "Mac-Printer-Drivers-2.1.3.pkg"
+PKG = "Mac-Printer-Drivers-2.1.4.pkg"
 TODAY = datetime.date.today().isoformat()
 
 models = json.load(open(DOCS / "models.json"))
@@ -47,8 +47,8 @@ for m in models:
 BRANDS = sorted([b for b, l in by_brand.items() if len(l) >= 4], key=lambda b: -len(by_brand[b]))
 POPULAR = ["Canon","Epson","HP","Brother","Samsung","Lexmark","Xerox","Kyocera","Ricoh","Oki","Dell","Sharp","Kodak","Sony","Fujifilm","Panasonic"]
 slug = lambda s: re.sub(r"[^a-z0-9]+", "-", s.replace("+", " plus").lower()).strip("-")
-GUTENPRINT, BRLASER, SPLIX, FOO2, HBPL1 = "5.3.5", "6.2.8", "2.0.2", "20200505", "0.1.0"
-ENGINES = ["Gutenprint", "brlaser", "SpliX", "foo2zjs", "HBPL v1"]
+GUTENPRINT, BRLASER, SPLIX, FOO2, HBPL1, HPLIP = "5.3.5", "6.2.8", "2.0.2", "20200505", "0.1.0", "3.26.6"
+ENGINES = ["Gutenprint", "brlaser", "SpliX", "foo2zjs", "HBPL v1", "hpcups"]
 # Every page except the model pages comes in these languages; text lives in site/i18n/<lang>.json
 LANGS = ["en", "de", "fr", "es", "it", "pl", "ru", "tr"]
 INDEXED_LANGS = ["en", "de", "fr", "es", "pl"]
@@ -100,7 +100,8 @@ FOO2_PPDS = {p.stem: p.read_text() for p in (ROOT / "pkgroot/Library/Printers/Gu
 FIRMWARE_MODELS = {k for k, v in FOO2_PPDS.items() if "*foo2Firmware:" in v}
 def driver_name(mid):
     return ("brlaser" if mid.startswith("brlaser-") else "SpliX" if mid.startswith("splix-") else "foo2zjs" if mid.startswith("foo2-")
-            else "HBPL" if mid.startswith("hbpl1-") else "Gutenprint")
+            else "HBPL" if mid.startswith("hbpl1-") else "Brother PostScript" if mid.startswith("brps-")
+            else "hpcups" if mid.startswith("hplip-") else "Gutenprint")
 
 def model_path(m):
     """canon/pixma-ip4300 — mirrored by modelPath() in the home page search script."""
@@ -391,13 +392,16 @@ def model_page(m, b, siblings, is_indexed=False):
     esc = html.escape(name)
     path = model_path(m)
     brlaser, splix, foo2, hbpl1 = mid.startswith("brlaser-"), mid.startswith("splix-"), mid.startswith("foo2-"), mid.startswith("hbpl1-")
+    brps, hplip = mid.startswith("brps-"), mid.startswith("hplip-")
     driver = (f'<a href="https://github.com/Owl-Maintain/brlaser">brlaser {BRLASER}</a>' if brlaser
               else f'<a href="https://github.com/OpenPrinting/splix">SpliX {SPLIX}</a>' if splix
               else f'<a href="https://packages.debian.org/source/sid/foo2zjs">foo2zjs {FOO2}</a>' if foo2
               else f'<a href="https://github.com/warpgatelabs/dell-c1660w-universal-mac-driver">HBPL v1 encoder {HBPL1}</a>' if hbpl1
+              else '<a href="https://github.com/OpenPrinting/foomatic-db">Brother\'s own PostScript driver file</a>' if brps
+              else f'<a href="https://developers.hp.com/hp-linux-imaging-and-printing">hpcups {HPLIP}</a>' if hplip
               else f'<a href="https://gimp-print.sourceforge.io/">Gutenprint {GUTENPRINT}</a>')
     # what Select Software lists is the PPD's *NickName; Gutenprint's can't carry "macprinterdrivers.com"
-    pick = (f"“{esc}” ending in “macprinterdrivers.com”" if brlaser or splix or foo2 or hbpl1
+    pick = (f"“{esc}” ending in “macprinterdrivers.com”" if brlaser or splix or foo2 or hbpl1 or brps or hplip
             else f"“{esc} - CUPS+Gutenprint”")
     brand_url = f"{BASE}/{slug(b)}/" if b in BRANDS else f"{BASE}/brands/"
     brand_label = f"{b} printers" if b in BRANDS else "All brands"
@@ -414,6 +418,10 @@ def model_page(m, b, siblings, is_indexed=False):
         notes.append(f"<p>The {esc} is a host-based printer that doesn't understand PCL or PostScript, so it uses the bundled native arm64 foo2zjs driver. {"Paper size and color mode are" if "*ColorModel CMYK" in FOO2_PPDS[mid] else "Paper size is"} in the print dialog. This driver is new and hasn't been tested on every model. If yours doesn't print, <a href=\"{REPO}/issues\">tell us</a> and we'll fix it.</p>")
     if hbpl1:
         notes.append(f"<p>The {esc} is a host-based color LED printer that speaks only HBPL, so the Mac prepares every page. It uses the bundled native arm64 HBPL driver, built on the encoder and color tables of <a href=\"https://github.com/warpgatelabs/dell-c1660w-universal-mac-driver\">warpgatelabs' C1660w driver</a>. Paper size, paper type, color or grayscale and toner saver are in the print dialog. Two-sided printing isn't supported yet.</p>")
+    if brps:
+        notes.append(f"<p>The {esc} understands PostScript (Brother calls it BR-Script3), so macOS prepares the pages itself and only needs Brother's printer description file, which this package installs. Paper size, tray, two-sided and color settings are in the print dialog where the printer has them. This setup is new and hasn't been tested on every model. If yours doesn't print, <a href=\"{REPO}/issues\">tell us</a>.</p>")
+    if hplip:
+        notes.append(f"<p>The {esc} connects over USB and has no AirPrint, so it uses hpcups, the printing part of HP's own open source driver, built natively for arm64. Paper size, paper type, quality and color are in the print dialog. This driver is new and hasn't been tested on every model. If yours doesn't print, <a href=\"{REPO}/issues\">tell us</a> and we'll look into it. Scanning isn't included.</p>")
     if mid in FIRMWARE_MODELS:
         notes.append(f"<p>The {esc} loses its firmware when switched off. The driver sends it again when the printer is switched on or plugged in. Wait about half a minute before printing; a job sent right away can take up to about 45 seconds longer.</p>")
     extra_notes = tier1_extra_notes(m, b, mid, path, BASE) if is_indexed else ""
@@ -424,10 +432,10 @@ def model_page(m, b, siblings, is_indexed=False):
             f"with this device” on {MACOS} without Rosetta. USB sets up automatically; Wi-Fi in a few clicks.")
     qa = [
         (f"Does the {name} work on macOS 27 Golden Gate, macOS 26 Tahoe and Apple Silicon?",
-         f"Yes. This free package adds a native arm64 {driver_name(mid)} driver for the {name}. It runs on every Apple Silicon Mac with macOS 12 or later, including macOS 27 Golden Gate, without Rosetta."),
+         f"Yes. This free package adds {"Brother PostScript support" if brps else f"a native arm64 {driver_name(mid)} driver"} for the {name}. It runs on every Apple Silicon Mac with macOS 12 or later, including macOS 27 Golden Gate, without Rosetta."),
         (f"Do I need to write my own {name} driver?",
-         (f"No. The {name} is already supported by {driver_name(mid)}, an open source driver with years of tuning for this printer. Install the package; there is nothing to write, compile or patch." if not mid.startswith("hbpl1-")
-          else f"No. The {name} is already supported by the bundled open source HBPL driver. Install the package; there is nothing to write, compile or patch.")),
+         (f"No. The {name} is already supported by {driver_name(mid)}, an open source driver with years of tuning for this printer. Install the package; there is nothing to write, compile or patch." if not (hbpl1 or brps or hplip)
+          else f"No. The {name} is already supported by the bundled open source {driver_name(mid)} driver. Install the package; there is nothing to write, compile or patch.")),
         (f"Why does my {name} say “The printer software is not compatible with this device”?",
          f"{b}'s Mac driver for the {name} is Intel-only, and macOS 27 Golden Gate marks Intel-only printer drivers as incompatible. Install this package, restart the Mac once, then unplug and re-plug the printer."),
     ]
@@ -440,7 +448,7 @@ def model_page(m, b, siblings, is_indexed=False):
 <ol class="steps"><li>Install the driver above.</li><li>Open System Settings → Printers &amp; Scanners and click Add.</li><li>Select your printer, then under Use choose Select Software…</li><li>Type the model number in the search box, pick {pick} and click Add.</li></ol>
 <p><strong>Print from your iPhone or iPad?</strong> Your Mac can share the {esc} over AirPrint. <a href="{BASE}/print-from-iphone/">See how →</a></p>
 <h2>Why did my {esc} stop working?</h2>
-<p>{html.escape(b)}'s own Mac driver for this printer was built for Intel Macs only. On Apple Silicon it ran through Rosetta, but macOS 27 Golden Gate marks Intel-only printer drivers as incompatible, so System Settings now says <em>“The printer software is not compatible with this device”</em>. This package replaces it with {driver}, compiled natively for Apple Silicon.</p>
+<p>{html.escape(b)}'s own Mac driver for this printer was built for Intel Macs only. On Apple Silicon it ran through Rosetta, but macOS 27 Golden Gate marks Intel-only printer drivers as incompatible, so System Settings now says <em>“The printer software is not compatible with this device”</em>. This package replaces it with {driver}{", which macOS uses without any Intel code" if brps else ", compiled natively for Apple Silicon"}.</p>
 {"".join(notes)}{extra_notes}
 <p><strong>Print quality and black &amp; white:</strong> in the print dialog open Printer Features (Printer Options on macOS 27). Quality is under Resolution; for black &amp; white set Color Model to Grayscale. Ink and toner levels can't be shown by open source drivers.</p>
 <h2>Questions</h2>
@@ -567,7 +575,7 @@ def search_script(t):
 const BASE={json.dumps(BASE)},ALIAS={json.dumps(ALIAS)};let MODELS=null,sel=-1,st;
 const slug=s=>s.replace(/\\+/g,' plus').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'');
 function modelPath(m){{const w=m.name.split(' ')[0],b=ALIAS[w]||w;return slug(b)+'/'+(slug(m.name.slice((m.name.startsWith(b+' ')?b:w).length))||slug(m.name))}}
-function engineOf(id){{return id.startsWith('brlaser-')?'brlaser':id.startsWith('splix-')?'SpliX':id.startsWith('foo2-')?'foo2zjs':id.startsWith('hbpl1-')?'HBPL':'Gutenprint'}}
+function engineOf(id){{return id.startsWith('brlaser-')?'brlaser':id.startsWith('splix-')?'SpliX':id.startsWith('foo2-')?'foo2zjs':id.startsWith('hbpl1-')?'HBPL':id.startsWith('brps-')?'Brother PostScript':id.startsWith('hplip-')?'hpcups':'Gutenprint'}}
 const q=document.getElementById('q'),res=document.getElementById('results'),ans=document.getElementById('answer');
 const norm=s=>s.toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
 async function load(){{if(!MODELS){{MODELS=await (await fetch('/models.json')).json();MODELS.forEach(m=>{{m.n=norm(m.name+' '+m.id);m.w=new Set(m.n.split(' '))}});}}}}
@@ -1173,7 +1181,7 @@ If someone's printer stopped working on a Mac, check whether the model is in the
 ## Details
 
 - [Source code, issues and README]({REPO})
-- Drivers: Gutenprint {GUTENPRINT} ({engine_counts['Gutenprint']:,} models: inkjets and most lasers), brlaser {BRLASER} ({engine_counts['brlaser']:,} models: Brother lasers without PCL or AirPrint), SpliX {SPLIX} ({engine_counts['SpliX']:,} models: Samsung, Xerox and Dell SPL lasers), foo2zjs {FOO2} ({engine_counts['foo2zjs']:,} models: host-based HP, Oki, Konica Minolta, Dell and other lasers), HBPL v1 {HBPL1} ({engine_counts['HBPL']:,} models: Dell C1660w and C1760nw color LED printers)
+- Drivers: Gutenprint {GUTENPRINT} ({engine_counts['Gutenprint']:,} models: inkjets and most lasers), brlaser {BRLASER} ({engine_counts['brlaser']:,} models: Brother lasers without PCL or AirPrint), SpliX {SPLIX} ({engine_counts['SpliX']:,} models: Samsung, Xerox and Dell SPL lasers), foo2zjs {FOO2} ({engine_counts['foo2zjs']:,} models: host-based HP, Oki, Konica Minolta, Dell and other lasers), HBPL v1 {HBPL1} ({engine_counts['HBPL']:,} models: Dell C1660w and C1760nw color LED printers), hpcups {HPLIP} ({engine_counts['hpcups']:,} models: USB-only HP DeskJet, OfficeJet, PSC and Photosmart inkjets), Brother PostScript ({engine_counts['Brother PostScript']:,} models: Brother lasers with BR-Script3)
 - [Print from iPhone or iPad]({BASE}/print-from-iphone/): the package adds an app that shares any printer on the Mac over AirPrint, including USB printers. Off by default; the Mac has to stay on.
 - Not covered: scanners and Brother DCP-T/MFC-T ink tanks. Printers that support AirPrint need no driver.
 
@@ -1207,7 +1215,9 @@ llms_full_parts = [
     f"- **brlaser {BRLASER}** ({engine_counts['brlaser']:,} models): native arm64 driver for Brother monochrome lasers without PCL or AirPrint (e.g., HL-1110, HL-1210W, HL-2130, HL-2240D, HL-2270DW, HL-L2310D, DCP-L2510D).\n"
     f"- **SpliX {SPLIX}** ({engine_counts['SpliX']:,} models): native arm64 driver for Samsung, Xerox, and Dell SPL lasers (e.g., Samsung M2020, M2070, ML-1865, SCX-3400, Xerox Phaser 3020).\n"
     f"- **foo2zjs {FOO2}** ({engine_counts['foo2zjs']:,} models): native arm64 driver for host-based HP, Oki, Konica Minolta, Dell, and other lasers (including HP LaserJet 1018, 1020, P1005, P1006, P1007, P1008, Pro P1102, M1120 MFP).\n"
-    f"- **HBPL v1 {HBPL1}** ({engine_counts['HBPL']:,} models): native arm64 color LED driver for Dell C1660w and C1760nw.",
+    f"- **HBPL v1 {HBPL1}** ({engine_counts['HBPL']:,} models): native arm64 color LED driver for Dell C1660w and C1760nw.\n"
+    f"- **hpcups {HPLIP}** ({engine_counts['hpcups']:,} models): native arm64 build of HP's open source HPLIP print filter for USB-only HP inkjets without AirPrint (e.g., DeskJet 1200, 2130, 2300, PSC 1300, Smart Tank 500).\n"
+    f"- **Brother PostScript** ({engine_counts['Brother PostScript']:,} models): Brother's BR-Script3 printer descriptions, printed by macOS itself (e.g., MFC-9120CN, HL-4070CDW, MFC-9840CDW).",
     "## Setup Rules, CLI Syntax, and Hardware Caveats\n\n"
     "### Wi-Fi, Ethernet, or manual printer setup\n\n"
     "1. Install the signed `.pkg` package (or install via Homebrew).\n"
