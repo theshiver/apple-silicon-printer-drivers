@@ -185,9 +185,9 @@
    "Tested on macOS 27 Golden Gate on Apple Silicon, and works on macOS 12 or later (including macOS 26 Tahoe and macOS 15 Sequoia). Because every driver is compiled natively for arm64 with no Rosetta dependency, it is built to keep working when Apple ends general Rosetta 2 support in macOS 28."
   ]
  ],
- "brand_title": "{b} Printer Driver for Mac (macOS 27, Apple Silicon) – Free",
- "brand_title_short": "{b} Printer Driver for Mac (macOS 27, Apple Silicon)",
- "brand_desc": "Free {b} printer driver for Mac: native Apple Silicon driver for {n} {b} printers on {macos}. Fixes “The printer software is not compatible with this device” without Rosetta.",
+ "brand_title": "{b} Printer Drivers for Mac (macOS 27 & Apple Silicon)",
+ "brand_title_short": "{b} Printer Drivers for Mac (macOS 27)",
+ "brand_desc": "Free {b} printer drivers for Mac ({n} models) on Apple Silicon (M1/M2/M3/M4) and {macos}. Fixes “The printer software is not compatible with this device” without Rosetta.",
  "brand_keywords": "{b} printer driver mac, {b} driver macos 27, {b} driver mac tahoe, {b} driver macos 26, {b} apple silicon, printer software not compatible with this device",
  "brand_h1": "{b} printer driver for Mac (Apple Silicon, macOS 27)",
  "brand_lead": "{n} {b} printers work again on Apple Silicon Macs with {macos}. One free installer for all of them, no Rosetta.",
@@ -221,7 +221,7 @@
   ]
  ],
  "brands_title": "Supported printer brands — Mac printer drivers for Apple Silicon",
- "brands_desc": "{n} printer models from {brands} brands supported by {engine_count} native arm64 drivers: Gutenprint, brlaser, SpliX, foo2zjs and HBPL v1 for macOS.",
+ "brands_desc": "{n} printer models from {brands} brands supported by {engine_count} native arm64 drivers: Gutenprint, brlaser, SpliX, foo2zjs, HBPL v1 and hpcups for macOS.",
  "brands_h1": "Supported brands",
  "brands_lead": "{n} models. Click a brand for the full model list.",
  "help_title": "Mac Printer Still Not Working After Installing? Troubleshooting",
@@ -374,11 +374,11 @@
   ]
  ],
  "brands_home_h2": "{n} supported printers across {brands} brands",
- "brands_home_sub": "Powered by {engine_count} native arm64 open-source engines: Gutenprint, brlaser, SpliX, foo2zjs and HBPL v1.",
+ "brands_home_sub": "Powered by {engine_count} native arm64 open-source engines: Gutenprint, brlaser, SpliX, foo2zjs, HBPL v1 and hpcups.",
  "airprint_badge": "Included free in v2.0+",
  "airprint_hint": "Click a switch to preview",
  "trust_title": "Maintained by an independent Mac developer",
- "trust_body": "Built from {engine_count} unmodified upstream open-source drivers (Gutenprint, brlaser, SpliX, foo2zjs, HBPL v1), signed and notarized with an Apple Developer ID by <a href=\"https://cancetin.com/\">Can Çetin</a>. Every change in the installer is documented in <a href=\"{repo}/blob/main/SECURITY.md\">SECURITY.md</a> and <a href=\"{repo}\">open on GitHub</a>.",
+ "trust_body": "Built from {engine_count} upstream open-source drivers (Gutenprint, brlaser, SpliX, foo2zjs, HBPL v1, hpcups), signed and notarized with an Apple Developer ID by <a href=\"https://cancetin.com/\">Can Çetin</a>. Every change in the installer is documented in <a href=\"{repo}/blob/main/SECURITY.md\">SECURITY.md</a> and <a href=\"{repo}\">open on GitHub</a>.",
  "faq_gutenprint": [
   "I tried Gutenprint before and it didn't work. How is this different?",
   "Official Gutenprint Mac builds on SourceForge stopped years ago as Intel-only binaries. This package compiles Gutenprint 5.3.5 natively for Apple Silicon (arm64) and adds brlaser, SpliX and foo2zjs for Brother, Samsung, Xerox and HP host-based lasers, all signed and notarized by Apple."

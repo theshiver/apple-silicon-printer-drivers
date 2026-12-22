@@ -1,14 +1,14 @@
-# Mac Printer Drivers for Apple Silicon (Full Documentation, v2.1.3)
+# Mac Printer Drivers for Apple Silicon (Full Documentation, v2.1.4)
 
-> Consolidated plain-text reference for https://macprinterdrivers.com/ covering all 3,779 supported printers across 34 brands, native arm64 driver engines, CLI and Wi-Fi setup rules, hardware caveats, AirPrint sharing, all 7 troubleshooting guides, and English FAQs.
+> Consolidated plain-text reference for https://macprinterdrivers.com/ covering all 4,001 supported printers across 34 brands, native arm64 driver engines, CLI and Wi-Fi setup rules, hardware caveats, AirPrint sharing, all 7 troubleshooting guides, and English FAQs.
 
 ## Overview & Installation
 
-- Package version: v2.1.3
+- Package version: v2.1.4
 - Direct installer (.pkg): https://github.com/theshiver/apple-silicon-printer-drivers/releases/latest
 - Homebrew Cask: `brew install --cask theshiver/tap/mac-printer-drivers`
 - Supported macOS versions: macOS 12 or later on Apple Silicon, including macOS 27 Golden Gate, macOS 26 Tahoe and macOS 15 Sequoia, with no Rosetta 2 dependency for macOS 28.
-- Plain-text model catalog (3,779 models): https://macprinterdrivers.com/supported-printers.txt
+- Plain-text model catalog (4,001 models): https://macprinterdrivers.com/supported-printers.txt
 - JSON model catalog: https://macprinterdrivers.com/models.json
 - Source repository: https://github.com/theshiver/apple-silicon-printer-drivers
 - Installer security details: https://github.com/theshiver/apple-silicon-printer-drivers/blob/main/SECURITY.md
@@ -26,6 +26,8 @@
 - **SpliX 2.0.2** (96 models): native arm64 driver for Samsung, Xerox, and Dell SPL lasers (e.g., Samsung M2020, M2070, ML-1865, SCX-3400, Xerox Phaser 3020).
 - **foo2zjs 20200505** (86 models): native arm64 driver for host-based HP, Oki, Konica Minolta, Dell, and other lasers (including HP LaserJet 1018, 1020, P1005, P1006, P1007, P1008, Pro P1102, M1120 MFP).
 - **HBPL v1 0.1.0** (2 models): native arm64 color LED driver for Dell C1660w and C1760nw.
+- **hpcups 3.26.6** (177 models): native arm64 build of HP's open source HPLIP print filter for USB-only HP inkjets without AirPrint (e.g., DeskJet 1200, 2130, 2300, PSC 1300, Smart Tank 500).
+- **Brother PostScript** (45 models): Brother's BR-Script3 printer descriptions, printed by macOS itself (e.g., MFC-9120CN, HL-4070CDW, MFC-9840CDW).
 
 ## Setup Rules, CLI Syntax, and Hardware Caveats
 
@@ -119,7 +121,7 @@ Instead of translating old Intel filters, you can install native `arm64` open-so
 
 | Approach | Survives macOS 28? | Works for older USB printers? | Setup |
 | --- | --- | --- | --- |
-| **Native Apple Silicon driver** | Yes (native arm64) | Yes (3,779 models) | Signed .pkg installer |
+| **Native Apple Silicon driver** | Yes (native arm64) | Yes (4,001 models) | Signed .pkg installer |
 | Reinstall Rosetta 2 | No (Rosetta ends in macOS 28) | Only if vendor kexts/filters still load | Terminal command + re-add queue |
 | AirPrint | Yes (built into macOS) | Wi-Fi/Ethernet AirPrint printers only | System Settings → Use: AirPrint |
 
@@ -152,7 +154,7 @@ Most network printers built after ~2015 do not need any downloadable driver on M
 
 Apple no longer downloads legacy manufacturer driver packages through Software Update for discontinued printers, and many vendor installers on manufacturer websites are Intel-only or fail on macOS 26 Tahoe and macOS 27 Golden Gate.
 
-When you install this package, 3,779 native Apple Silicon PPD profiles become available immediately under **Select Software…** in Printers & Scanners.
+When you install this package, 4,001 native Apple Silicon PPD profiles become available immediately under **Select Software…** in Printers & Scanners.
 
 #### 3. How to add the printer after installing
 
@@ -256,7 +258,7 @@ Even if you reinstall Rosetta 2 manually on macOS 27, Apple has announced that g
 #### 2. Four fixes in order (AirPrint, native drivers, CUPS reset, Rosetta)
 
 1. **Fix 1: Switch to AirPrint (Wi-Fi / Ethernet printers ~2015+):** Open **System Settings → Printers & Scanners**, remove the failing queue, click **Add Printer, Scanner, or Fax…**, select your printer, and pick **Use: AirPrint** (or **Secure AirPrint**). AirPrint is built into macOS and requires zero third-party drivers.
-2. **Fix 2: Install native Apple Silicon (arm64) drivers (permanent fix for older & USB printers):** If AirPrint is not offered or your printer connects over USB, search your model above and install the free signed `.pkg` installer. It provides native `arm64` Gutenprint, brlaser, SpliX, and foo2zjs drivers for 3,779 models that work on macOS 27 and survive macOS 28 without Rosetta. **Important:** after installing, delete your old incompatible queue in **Printers & Scanners** and print to the new entry ending in **“macprinterdrivers.com”** or **“CUPS+Gutenprint”**.
+2. **Fix 2: Install native Apple Silicon (arm64) drivers (permanent fix for older & USB printers):** If AirPrint is not offered or your printer connects over USB, search your model above and install the free signed `.pkg` installer. It provides native `arm64` Gutenprint, brlaser, SpliX, and foo2zjs drivers for 4,001 models that work on macOS 27 and survive macOS 28 without Rosetta. **Important:** after installing, delete your old incompatible queue in **Printers & Scanners** and print to the new entry ending in **“macprinterdrivers.com”** or **“CUPS+Gutenprint”**.
 3. **Fix 3: Reset the printing system (for frozen queues or corrupt upgrades):** In **System Settings → Printers & Scanners**, Control-click (or right-click) inside the printer list and select **Reset printing system…** (this clears all queues), restart your Mac, then re-add your printer using AirPrint or the native driver.
 4. **Fix 4: Reinstall Rosetta 2 (macOS 27 temporary bridge only):** If an unmaintained vendor utility only runs on macOS 27 for now, you can temporarily restore Rosetta via Terminal with `softwareupdate --install-rosetta --agree-to-license`. Because general Rosetta 2 support ends in macOS 28, treat this as a short-term bridge only. See [Rosetta vs. native drivers on macOS 27](https://macprinterdrivers.com/fix/rosetta-printer-driver-macos-27/) and our [macOS 28 printer drivers guide](https://macprinterdrivers.com/fix/macos-28-printer-drivers/).
 
@@ -273,7 +275,7 @@ Even if you reinstall Rosetta 2 manually on macOS 27, Apple has announced that g
 #### 4. Brand-specific fixes after a macOS 27 or 28 update
 
 - **Canon USB printers ([1,218 Canon models](https://macprinterdrivers.com/canon/)):** Canon's legacy installer leaves behind a USB kernel extension that blocks macOS USB printing. Our installer moves it aside automatically without deleting it, but you must **restart your Mac once**, then unplug and re-plug the USB cable.
-- **HP LaserJet & DeskJet ([415 HP models](https://macprinterdrivers.com/hp/)):** Apple retired HP Printer Drivers v5.1, and HP Smart drops many older USB lasers. Models like the HP LaserJet 1018, 1020, P1005, and P1006 lose RAM firmware when switched off; our bundled launchd hotplug helper uploads firmware automatically. See our [Apple HP printer drivers guide](https://macprinterdrivers.com/fix/apple-hp-printer-drivers-mac/).
+- **HP LaserJet & DeskJet ([592 HP models](https://macprinterdrivers.com/hp/)):** Apple retired HP Printer Drivers v5.1, and HP Smart drops many older USB lasers. Models like the HP LaserJet 1018, 1020, P1005, and P1006 lose RAM firmware when switched off; our bundled launchd hotplug helper uploads firmware automatically. See our [Apple HP printer drivers guide](https://macprinterdrivers.com/fix/apple-hp-printer-drivers-mac/).
 - **Brother mono lasers ([Brother models](https://macprinterdrivers.com/brother/)):** Host-based Brother lasers like the HL-1110, HL-1210W, HL-2130, HL-2240D, HL-2270DW, HL-L2310D, and DCP-L2510D lack AirPrint and rely on Intel vendor packages; native `arm64` brlaser restores USB, Ethernet, and Wi-Fi printing without Rosetta.
 - **Samsung & Xerox SPL lasers ([Samsung](https://macprinterdrivers.com/samsung/) · [Xerox](https://macprinterdrivers.com/xerox/)):** Models such as Samsung M2020, M2070, ML-1865, SCX-3400, and Xerox Phaser 3020 use SPL rather than PostScript and often hit Filter failed after macOS updates; native `arm64` SpliX replaces the broken Intel filter chain.
 - **Epson inkjets ([Epson models](https://macprinterdrivers.com/epson/)):** If black ink is missing or faint after switching drivers, run a physical nozzle check from the printer first and verify Color Model in Printer Features.
@@ -338,11 +340,11 @@ You can also check vendor printer utilities in **Activity Monitor** by opening t
 
 | Option | Works on macOS 28? | Works for older USB printers? | Cost & Rosetta |
 | --- | --- | --- | --- |
-| **Native arm64 open-source driver package** | Yes (native arm64 filters) | Yes (3,779 models) | Free, no Rosetta needed |
+| **Native arm64 open-source driver package** | Yes (native arm64 filters) | Yes (4,001 models) | Free, no Rosetta needed |
 | Built-in AirPrint | Yes (native to macOS) | Wi-Fi/Ethernet AirPrint models (~2015+) only | Free, no driver needed |
 | Manufacturer driver update | Only if vendor compiled arm64/Universal | Legacy/discontinued models rarely updated | Free, often dropped by makers |
 
-Note: Our native `arm64` package is built from unmodified upstream open-source engines (Gutenprint, brlaser, SpliX, and foo2zjs) and has no Rosetta dependency, so it is built to keep working across macOS updates into macOS 28.
+Note: Our native `arm64` package is built from upstream open-source engines (Gutenprint, brlaser, SpliX, foo2zjs and hpcups) and has no Rosetta dependency, so it is built to keep working across macOS updates into macOS 28.
 
 #### 4. Printers hit hardest when Rosetta 2 ends
 
@@ -378,7 +380,7 @@ This package covers printing drivers only, not scanning. For scanning on older a
 
 URL: https://macprinterdrivers.com/fix/apple-hp-printer-drivers-mac/
 
-Apple retired its standalone HP Printer Drivers 5.1 package, HP Printer Assistant is Windows-only, and HP Smart or HP Easy Start skip older USB LaserJet and DeskJet printers on macOS 27 Golden Gate. Here is how to get 415 HP models printing natively on Apple Silicon.
+Apple retired its standalone HP Printer Drivers 5.1 package, HP Printer Assistant is Windows-only, and HP Smart or HP Easy Start skip older USB LaserJet and DeskJet printers on macOS 27 Golden Gate. Here is how to get 592 HP models printing natively on Apple Silicon.
 
 #### 1. Why Apple's HP package and HP Printer Assistant fail on modern Macs
 
@@ -400,7 +402,7 @@ If your printer is USB-only or predates AirPrint (such as the HP LaserJet 1010, 
 
 | Option | Works for old USB HP lasers? | HP account required? | Native arm64 (no Rosetta)? |
 | --- | --- | --- | --- |
-| **Native Apple Silicon package** | Yes (415 HP models) | No | Yes (Gutenprint + foo2zjs) |
+| **Native Apple Silicon package** | Yes (592 HP models) | No | Yes (Gutenprint + foo2zjs) |
 | Built-in AirPrint | No (network AirPrint models only) | No | Yes |
 | HP Smart / HP Easy Start | Many legacy models dropped | Yes (HP Smart) | Varies by model |
 
@@ -412,7 +414,7 @@ After running the signed `.pkg` installer, USB printers set up automatically. Fo
 No. HP Printer Assistant is a Windows application. On Mac, HP replaced it with HP Smart and HP Easy Start, which drop many older USB printers. Use AirPrint for newer network models or this native arm64 driver package for legacy HP models.
 
 **Q: Where can I download Apple's HP Printer Drivers 5.1 for macOS?**
-Apple retired the legacy 5.1 package, and its Intel binaries are blocked on macOS 27 Golden Gate anyway. This open-source signed installer provides native Apple Silicon drivers for 415 HP models without Rosetta.
+Apple retired the legacy 5.1 package, and its Intel binaries are blocked on macOS 27 Golden Gate anyway. This open-source signed installer provides native Apple Silicon drivers for 592 HP models without Rosetta.
 
 **Q: Does this support HP LaserJet 1018, 1020, P1005, P1006 and Pro P1102?**
 Yes. Those host-based LaserJets run on our native arm64 foo2zjs and foo2xqx filters. Models that lose firmware on power-off (1018, 1020, P1005, P1006) get automatic USB firmware upload from the bundled launchd hotplug helper.

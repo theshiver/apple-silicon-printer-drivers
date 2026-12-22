@@ -150,6 +150,8 @@ esac
         (self.cups_ppd / "Canon_MP250.ppd").write_text('*cupsFilter: "application/vnd.cups-raster 100 rastertogutenprint.5.3"\n')
         (self.cups_ppd / "Brother_HL.ppd").write_text('*cupsFilter: "application/vnd.cups-raster 0 /Library/Printers/Gutenprint/libexec/rastertobrlaser"\n')
         (self.cups_ppd / "Dell_HBPL.ppd").write_text('*cupsFilter: "application/vnd.cups-raster 0 /Library/Printers/Gutenprint/libexec/rastertohbpl1"\n')
+        (self.cups_ppd / "HP_DeskJet.ppd").write_text('*cupsFilter: "application/vnd.cups-raster 0 /Library/Printers/Gutenprint/libexec/hpcups"\n')
+        (self.cups_ppd / "Brother_PS.ppd").write_text('*NickName: "Brother HL-L2340D BR-Script3 - macprinterdrivers.com"\n')
         (self.cups_ppd / "Office_AirPrint.ppd").write_text('*cupsFilter: "application/pdf 0 -"\n')
 
         (self.daemons / "com.macprinterdrivers.foo2-firmware.plist").write_text("fw")
@@ -206,6 +208,8 @@ esac
         self.assertIn("-x Canon_MP250", lpadmin_calls)
         self.assertIn("-x Brother_HL", lpadmin_calls)
         self.assertIn("-x Dell_HBPL", lpadmin_calls)
+        self.assertIn("-x HP_DeskJet", lpadmin_calls)
+        self.assertIn("-x Brother_PS", lpadmin_calls)
         self.assertNotIn("-x Office_AirPrint", lpadmin_calls)
 
         # LaunchDaemons, logs, helpers, app, Gutenprint dir, bundled PPDs, receipts removed

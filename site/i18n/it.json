@@ -221,7 +221,7 @@
   ]
  ],
  "brands_title": "Marche di stampanti supportate: driver per Mac con Apple Silicon",
- "brands_desc": "{n} modelli di stampante di {brands} marche, supportati da {engine_count} driver arm64 nativi Gutenprint, brlaser, SpliX, foo2zjs e HBPL v1 per macOS.",
+ "brands_desc": "{n} modelli di stampante di {brands} marche, supportati da {engine_count} driver arm64 nativi Gutenprint, brlaser, SpliX, foo2zjs, HBPL v1 e hpcups per macOS.",
  "brands_h1": "Marche supportate",
  "brands_lead": "{n} modelli. Clicca su una marca per vedere l'elenco completo dei modelli.",
  "help_title": "La stampante non funziona ancora su Mac dopo l'installazione?",
@@ -374,11 +374,11 @@
   ]
  ],
  "brands_home_h2": "{n} stampanti supportate di {brands} marche",
- "brands_home_sub": "Basato su {engine_count} motori open source nativi arm64: Gutenprint, brlaser, SpliX, foo2zjs e HBPL v1.",
+ "brands_home_sub": "Basato su {engine_count} motori open source nativi arm64: Gutenprint, brlaser, SpliX, foo2zjs, HBPL v1 e hpcups.",
  "airprint_badge": "Incluso gratis dalla v2.0",
  "airprint_hint": "Clicca un interruttore per provare",
  "trust_title": "Mantenuto da uno sviluppatore Mac indipendente",
- "trust_body": "Compilato da driver open source originali (Gutenprint, brlaser, SpliX, foo2zjs, HBPL v1), firmato e notarizzato con Apple Developer ID da <a href=\"https://cancetin.com/\">Can Çetin</a>. Ogni modifica è documentata in <a href=\"{repo}/blob/main/SECURITY.md\">SECURITY.md</a> su <a href=\"{repo}\">GitHub</a>.",
+ "trust_body": "Compilato da driver open source (Gutenprint, brlaser, SpliX, foo2zjs, HBPL v1, hpcups), firmato e notarizzato con Apple Developer ID da <a href=\"https://cancetin.com/\">Can Çetin</a>. Ogni modifica è documentata in <a href=\"{repo}/blob/main/SECURITY.md\">SECURITY.md</a> su <a href=\"{repo}\">GitHub</a>.",
  "faq_gutenprint": [
   "Ho già provato Gutenprint in passato senza successo. Cosa cambia?",
   "Le build ufficiali di Gutenprint per Mac su SourceForge si sono fermate anni fa solo per Intel. Questo pacchetto compila Gutenprint 5.3.5 nativamente per Apple Silicon (arm64) e include brlaser, SpliX e foo2zjs per Brother, Samsung, Xerox e HP, tutto firmato e notarizzato da Apple."

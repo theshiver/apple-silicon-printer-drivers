@@ -1,5 +1,5 @@
 #!/bin/sh
-# Removes the Gutenprint and bundled brlaser, SpliX, foo2zjs and HBPL drivers, its PPDs, queues, AirPrint agents and the gutenprint-add helper.
+# Removes the Gutenprint and bundled brlaser, SpliX, foo2zjs, HBPL, hpcups and Brother PostScript drivers, its PPDs, queues, AirPrint agents and the gutenprint-add helper.
 # Pass --user <username> to clean up AirPrint LaunchAgents when invoked without SUDO_USER.
 # Pass --restore-backup to safely restore vendor files from /Library/Printers/printer-driver-backup.
 set -u
@@ -232,7 +232,7 @@ fi
 for f in "$CUPS_PPD_DIR"/*.ppd; do
   [ -f "$f" ] || continue
   q=$(basename "$f" .ppd)
-  if grep -qsE 'rastertogutenprint|/Library/Printers/Gutenprint/libexec/rastertobrlaser|/Library/Printers/Gutenprint/libexec/rastertoqpdl|/Library/Printers/Gutenprint/libexec/rastertofoo-|/Library/Printers/Gutenprint/libexec/rastertohbpl1' "$f"; then
+  if grep -qsE 'rastertogutenprint|/Library/Printers/Gutenprint/libexec/rastertobrlaser|/Library/Printers/Gutenprint/libexec/rastertoqpdl|/Library/Printers/Gutenprint/libexec/rastertofoo-|/Library/Printers/Gutenprint/libexec/rastertohbpl1|/Library/Printers/Gutenprint/libexec/hpcups|BR-Script3 - macprinterdrivers\.com' "$f"; then
     lpadmin -x "$q" && echo "removed queue $q"
   fi
 done
