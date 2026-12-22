@@ -30,6 +30,8 @@ class PrinterSetupTest(unittest.TestCase):
         shutil.copytree(PAYLOAD / "share/splix/ppd", self.gp / "share/splix/ppd")
         shutil.copytree(PAYLOAD / "share/foo2zjs/ppd", self.gp / "share/foo2zjs/ppd")
         shutil.copytree(PAYLOAD / "share/hbpl1/ppd", self.gp / "share/hbpl1/ppd")
+        shutil.copytree(PAYLOAD / "share/brotherps/ppd", self.gp / "share/brotherps/ppd")
+        shutil.copytree(PAYLOAD / "share/hplip/ppd", self.gp / "share/hplip/ppd")
         shutil.copy(PAYLOAD / "share/dyesub-backend-only.txt", self.gp / "share")
         self.helper = self.gp / "bin/gutenprint-add"
         self.helper.write_text((PAYLOAD / "bin/gutenprint-add").read_text().replace(
@@ -63,6 +65,7 @@ fi
         self.script(self.gp / "libexec/rastertobrlaser", "exit 0")
         self.script(self.gp / "libexec/rastertoqpdl", "exit 0")
         self.script(self.gp / "libexec/rastertohbpl1", "exit 0")
+        self.script(self.gp / "libexec/hpcups", "exit 0")
         self.script(self.bin / "id", "echo 0")
         self.script(self.bin / "lpinfo", 'printf "%s\\n" "$*" >> "$TEST_LPINFO_LOG"\nprintf "%s\\n" "$TEST_DEVICES"')
         self.script(self.bin / "lpadmin", 'printf "%s\\n" "$@" > "$TEST_LOG"; exit "${TEST_FAIL:-0}"')
@@ -100,11 +103,13 @@ fi
             ("splix", "ShortNickName"),
             ("foo2zjs", "ModelName"),
             ("hbpl1", "ModelName"),
+            ("brotherps", "ModelName"),
+            ("hplip", "ModelName"),
         ):
             ppds = sorted((self.gp / "share" / family / "ppd").glob("*.ppd"))
             self.assertTrue(ppds, family)
             for ppd in ppds:
-                m = re.search(rf'^\*{key}: "(.*)"$', ppd.read_text(), re.M)
+                m = re.search(rf'^\*{key}: "(.*)"\s*$', ppd.read_text("latin-1"), re.M)
                 self.assertIsNotNone(m, ppd.name)
                 expected.append(f"{ppd.stem} {m.group(1)}")
         lines = self.run_helper("--list").splitlines()
@@ -172,6 +177,11 @@ fi
             ("usb://Dell/Dell%201355?serial=123", "foo2-dell-1355"),
             ("usb://Dell/C1660w%20Color%20Printer?serial=123", "hbpl1-dell-c1660w"),
             ("usb://Dell/C1760nw%20Color%20Printer?serial=123", "hbpl1-dell-c1760nw"),
+            ("usb://Brother/MFC-9120CN?serial=123", "brps-mfc-9120cn"),
+            ("usb://HP/DeskJet%201200%20series?serial=123", "hplip-deskjet-1200"),
+            ("usb://HP/PSC%201300%20series?serial=123", "hplip-psc-1300"),
+            # networked HP: AirPrint covers it, so hpcups must not claim it
+            ("usb://HP/OfficeJet%20Pro%208120%20series?serial=123", ""),
             ("usb://Brother/HL-1212W?serial=123", ""),
             ("usb://Other/HL-1210W?serial=123", ""),
         ]:
@@ -240,6 +250,37 @@ fi
         (self.gp / "libexec/rastertohbpl1").unlink()
         self.run_helper("hbpl1-dell-c1660w", "Dell", "socket://192.168.1.60", success=False)
         self.assertFalse((self.root / "lpadmin.log").exists())
+
+    def test_brother_postscript_queue_needs_no_filter(self):
+        self.run_helper("brps-mfc-9120cn", "Brother", "socket://192.168.1.70")
+        args = (self.root / "lpadmin.log").read_text().splitlines()
+        self.assertEqual(args[args.index("-D") + 1], "Brother MFC-9120CN, BR-Script3 - macprinterdrivers.com")
+        for p in (PAYLOAD / "share/brotherps/ppd").glob("*.ppd"):
+            self.assertNotIn("*cupsFilter", p.read_text("latin-1"), p.name)
+
+    def test_hplip_queue_uses_absolute_filter(self):
+        uri = "usb://HP/DeskJet%201200%20series?serial=target"
+        self.env["TEST_DEVICES"] = f"direct usb://HP/DeskJet%201000?serial=other\ndirect {uri}"
+        self.run_helper("hplip-deskjet-1200")
+        args = (self.root / "lpadmin.log").read_text().splitlines()
+        self.assertEqual(args[args.index("-v") + 1], uri)
+        for p in (PAYLOAD / "share/hplip/ppd").glob("*.ppd"):
+            text = p.read_text("latin-1")
+            self.assertIn('"application/vnd.cups-raster 0 /Library/Printers/Gutenprint/libexec/hpcups"', text, p.name)
+            # RGBW loses pure black in color mode
+            self.assertNotIn("cupsColorSpace 17/", text, p.name)
+
+    def test_missing_hpcups_filter_fails_before_queue_creation(self):
+        (self.gp / "libexec/hpcups").unlink()
+        self.run_helper("hplip-deskjet-1200", "HP", "usb://HP/DeskJet%201200%20series", success=False)
+        self.assertFalse((self.root / "lpadmin.log").exists())
+
+    def test_new_families_never_take_a_device_from_an_existing_driver(self):
+        for family, ident in (("brotherps", "brps-hl-5040"), ("hplip", "hplip-lj-p2015")):
+            name = {"brotherps": "Brother HL-5040", "hplip": "HP LaserJet P2015"}[family]
+            (self.gp / f"share/{family}/ppd/{ident}.ppd").write_text(f'*ModelName: "{name}"\n')
+        self.assertEqual(self.run_helper("--match-usb", "usb://Brother/HL-5040?serial=1").strip(), "brother-hl-5040")
+        self.assertEqual(self.run_helper("--match-usb", "usb://HP/LaserJet%20P2015?serial=1").strip(), "hp-lj_p2015")
 
     def test_missing_splix_filter_fails_before_queue_creation(self):
         (self.gp / "libexec/rastertoqpdl").unlink()
@@ -420,7 +461,7 @@ esac
         (ppds / "HP LaserJet.gz").write_text("vendor")  # not ours
         ppds, output = self.install_all()
         names = {p.name for p in ppds.iterdir()}
-        shipped = {f"Gutenprint-{p.stem}.ppd.gz" for d in ("brlaser", "splix", "foo2zjs", "hbpl1")
+        shipped = {f"Gutenprint-{p.stem}.ppd.gz" for d in ("brlaser", "splix", "foo2zjs", "hbpl1", "brotherps", "hplip")
                    for p in (self.gp / "share" / d / "ppd").glob("*.ppd")}
         expected = shipped | {"Gutenprint-bjc-MP250-series.ppd.gz", "Gutenprint-hp-lj_p2015.ppd.gz", "HP LaserJet.gz"}
         self.assertEqual(names, expected)  # no dye-sub that can't print, no stale files
@@ -497,7 +538,7 @@ esac
 
         with self.subTest(failure="empty-staging"):
             self.script(self.gp / "libexec/cups-genppd.5.3", "exit 0")
-            for d in ("brlaser", "splix", "foo2zjs", "hbpl1"):
+            for d in ("brlaser", "splix", "foo2zjs", "hbpl1", "brotherps", "hplip"):
                 for p in (self.gp / "share" / d / "ppd").glob("*.ppd"):
                     p.unlink()
             output = self.run_helper("--install-all-ppds", success=False)
@@ -565,6 +606,12 @@ esac
         hbpl1 = {p.stem: re.search(r'\*ModelName: "(.*)"', p.read_text()).group(1)
                  for p in (PAYLOAD / "share/hbpl1/ppd").glob("*.ppd")}
         self.assertEqual({m["id"]: m["name"] for m in models if m["id"].startswith("hbpl1-")}, hbpl1)
+        for family, prefix in (("brotherps", "brps-"), ("hplip", "hplip-")):
+            shipped = {p.stem: re.search(r'\*ModelName: "(.*)"', p.read_text("latin-1")).group(1)
+                       for p in (PAYLOAD / f"share/{family}/ppd").glob("*.ppd")}
+            self.assertEqual({m["id"]: m["name"] for m in models if m["id"].startswith(prefix)}, shipped)
+        self.assertIn("brps-mfc-9120cn", (ROOT / "docs/brother/mfc-9120cn/index.html").read_text())
+        self.assertIn("hplip-deskjet-1200", (ROOT / "docs/hp/deskjet-1200-series/index.html").read_text())
         # brand aliases must not move pages that are already published
         listed = (ROOT / "docs/supported-printers.txt").read_text()
         for rel in ("minolta/pagepro-6", "konica-minolta/magicolor-1600w"):

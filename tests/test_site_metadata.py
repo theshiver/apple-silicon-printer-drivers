@@ -161,7 +161,7 @@ class SiteMetadataTest(unittest.TestCase):
             self.assertNotIn('<h4 class="js-ba-name">', text, msg=str(p))
             self.assertIn(".printer-row .js-ba-name{margin:0;font-size:15px;font-weight:700}", text, msg=str(p))
 
-    def test_five_engines_and_hbpl_v1_copy_across_locales(self):
+    def test_engines_copy_across_locales(self):
         stale_four_engine_phrases = [
             "four native arm64",
             "vier nativen arm64",
@@ -182,11 +182,11 @@ class SiteMetadataTest(unittest.TestCase):
                 self.assertNotIn("{engine_count}", text, msg=f"{page_path} has uninterpolated {{engine_count}}")
 
         en_home = (DOCS / "index.html").read_text()
-        self.assertIn("Powered by 5 native arm64 open-source engines: Gutenprint, brlaser, SpliX, foo2zjs and HBPL v1.", en_home)
-        self.assertIn("Built from 5 unmodified upstream open-source drivers (Gutenprint, brlaser, SpliX, foo2zjs, HBPL v1)", en_home)
+        self.assertIn("Powered by 6 native arm64 open-source engines: Gutenprint, brlaser, SpliX, foo2zjs, HBPL v1 and hpcups.", en_home)
+        self.assertIn("Built from 6 upstream open-source drivers (Gutenprint, brlaser, SpliX, foo2zjs, HBPL v1, hpcups)", en_home)
 
         en_brands = (DOCS / "brands" / "index.html").read_text()
-        self.assertIn("supported by 5 native arm64 drivers: Gutenprint, brlaser, SpliX, foo2zjs and HBPL v1 for macOS.", en_brands)
+        self.assertIn("supported by 6 native arm64 drivers: Gutenprint, brlaser, SpliX, foo2zjs, HBPL v1 and hpcups for macOS.", en_brands)
 
 
 if __name__ == "__main__":

@@ -17,15 +17,15 @@ all_models() {
   # ("bjc-Pro9000mk2-seriesCanon ..."); take the ids from -M, same order.
   "$GEN" -M -v 2>/dev/null | awk -v ids="\"$GEN\" -M 2>/dev/null" '
     (ids | getline id) > 0 { name = substr($0, length(id) + 1); sub(/^ +/, "", name); print id " " name }'
-  # ShortNickName stops at 31 characters, and some foo2zjs/hbpl1 names are longer, so they use ModelName.
+  # ShortNickName stops at 31 characters, and some names in the newer families are longer, so they use ModelName.
   set --
-  for p in "$GP"/share/brlaser/ppd/*.ppd "$GP"/share/splix/ppd/*.ppd "$GP"/share/foo2zjs/ppd/*.ppd "$GP"/share/hbpl1/ppd/*.ppd; do
+  for p in "$GP"/share/brlaser/ppd/*.ppd "$GP"/share/splix/ppd/*.ppd "$GP"/share/foo2zjs/ppd/*.ppd "$GP"/share/hbpl1/ppd/*.ppd "$GP"/share/brotherps/ppd/*.ppd "$GP"/share/hplip/ppd/*.ppd; do
     [ -f "$p" ] && set -- "$@" "$p"
   done
   if [ $# -gt 0 ]; then
     awk '
       FNR == 1 {
-        key = (FILENAME ~ /\/(foo2zjs|hbpl1)\/ppd\/[^\/]+$/) ? "*ModelName: \"" : "*ShortNickName: \""
+        key = (FILENAME ~ /\/(foo2zjs|hbpl1|brotherps|hplip)\/ppd\/[^\/]+$/) ? "*ModelName: \"" : "*ShortNickName: \""
         id = FILENAME
         sub(/^.*\//, "", id)
         sub(/\.ppd$/, "", id)
@@ -77,8 +77,9 @@ match_device_name() {
     nd == 0 { exit }
     { id=$1; name=$0; sub(/^[^ ]+ +/,"",name); n=norm(name); m=split(n,nt," "); delete have; for(i=1;i<=m;i++) have[nt[i]]=1
       ok=1; for(i=1;i<=nd;i++) if(!(dt[i] in have)) { ok=0; break }
-      # brlaser wins over a Gutenprint entry for the same device (e.g. HL-5030)
-      b=(id ~ /^brlaser-/)
+      # brlaser wins over a Gutenprint entry for the same device (e.g. HL-5030);
+      # Brother PostScript and hpcups only get devices nothing else covers
+      b=(id ~ /^brlaser-/) ? 2 : (id ~ /^(brps|hplip)-/) ? 0 : 1
       if(ok && (best=="" || b>bestb || (b==bestb && length(n)<length(bestn)))) { best=id; bestn=n; bestb=b }
     }
     END{ if(best!="") print best }'
@@ -95,7 +96,7 @@ case "${1:-}" in
     LC_ALL=C "$GEN" -Z -p "$O" >/dev/null 2>&1 || { echo "PPD generation failed"; exit 1; }
     sed 's#^\(.*\)$#'"$O"'/stp-\1.5.3.ppd#' "$NOBACKEND" | tr '\n' '\0' | xargs -0 rm -f
     find "$O" -name '*.ppd' -exec perl -pi -e "$FIX" {} + || { echo "PPD preparation failed"; exit 1; }
-    for d in brlaser splix foo2zjs hbpl1; do
+    for d in brlaser splix foo2zjs hbpl1 brotherps hplip; do
       for f in "$GP/share/$d/ppd"/*.ppd; do [ -f "$f" ] && cp "$GP/share/$d/ppd"/*.ppd "$O"/; break; done
     done
     [ -n "$(find "$O" -name '*.ppd' | head -n 1)" ] || { echo "no PPDs generated"; exit 1; }
@@ -161,6 +162,14 @@ case "$MODEL" in
     SRC="$GP/share/hbpl1/ppd/$MODEL.ppd"
     [ -f "$SRC" ] || { echo "unknown model id: $MODEL (try --list)"; exit 1; }
     [ -x "$GP/libexec/rastertohbpl1" ] || { echo "HBPL filter missing; reinstall the package"; exit 1; };;
+  brps-*)
+    # PostScript printers: macOS makes the PostScript itself, no filter needed
+    SRC="$GP/share/brotherps/ppd/$MODEL.ppd"
+    [ -f "$SRC" ] || { echo "unknown model id: $MODEL (try --list)"; exit 1; };;
+  hplip-*)
+    SRC="$GP/share/hplip/ppd/$MODEL.ppd"
+    [ -f "$SRC" ] || { echo "unknown model id: $MODEL (try --list)"; exit 1; }
+    [ -x "$GP/libexec/hpcups" ] || { echo "hpcups filter missing; reinstall the package"; exit 1; };;
   *)
     # LC_ALL=C: genppd honors LC_NUMERIC, and a comma-decimal locale writes "PageSize[612,000 ..." (CUPS: Unknown operator)
     LC_ALL=C "$GEN" -p "$T" "$MODEL" >/dev/null 2>&1 || { echo "unknown model id: $MODEL (try --list)"; exit 1; }
@@ -174,14 +183,14 @@ chmod 644 "$OUT"
 rm -f "$OUT.gz"
 # The friendly name goes into the queue description, which is what Printers & Scanners shows.
 NICK="$(grep '^\*ShortNickName' "$OUT" | cut -d'"' -f2) - macprinterdrivers.com"
-case "$MODEL" in foo2-*|hbpl1-*) NICK=$(grep '^\*NickName' "$OUT" | cut -d'"' -f2);; esac
+case "$MODEL" in foo2-*|hbpl1-*|brps-*|hplip-*) NICK=$(grep '^\*NickName' "$OUT" | cut -d'"' -f2);; esac
 echo "PPD installed: $OUT"
 echo "  ($NICK)"
 if [ -z "$URI" ]; then
   # try to auto-match a USB printer by manufacturer word of the model id
   BRAND=$(grep '^\*Manufacturer' "$OUT" | cut -d'"' -f2 | awk '{print $1}')
   case "$MODEL" in
-    brlaser-*|splix-*|foo2-*|hbpl1-*)
+    brlaser-*|splix-*|foo2-*|hbpl1-*|brps-*|hplip-*)
       URI=$(lpinfo --include-schemes usb -v 2>/dev/null | awk '$2 ~ /^usb:\/\//{print $2}' | while read -r device; do
         if [ "$("$0" --match-usb "$device")" = "$MODEL" ]; then printf '%s\n' "$device"; break; fi
       done);;
