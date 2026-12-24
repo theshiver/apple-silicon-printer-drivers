@@ -26,27 +26,46 @@ body{margin:0;background:var(--bg);color:var(--fg);font:16.5px/1.6 -apple-system
 a{color:var(--accent)}button{font:inherit;cursor:pointer}
 .wrap{max-width:1100px;margin:0 auto;padding:0 20px}.wrap.narrow{max-width:940px}.page-pad{padding:28px 20px 52px}
 .band{background:var(--band);border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:54px 0}.sec{padding:54px 0}
+html{scroll-padding-top:76px}
 header.site-nav{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-bottom:1px solid var(--line)}
-.header-in{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;min-height:62px;padding:8px 0}
-.brand-logo{display:inline-flex;align-items:center;gap:9px;color:var(--fg);text-decoration:none;font-weight:750;font-size:16px;letter-spacing:-.01em;margin-right:auto}
+.header-in{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;min-height:62px;padding-block:8px}
+.brand-logo{display:inline-flex;align-items:center;gap:9px;color:var(--fg);text-decoration:none;font-weight:750;font-size:16px;letter-spacing:-.01em;margin-right:auto;min-width:0}
+.brand-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .brand-icon{width:30px;height:30px;border-radius:8px;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;flex:none}
-header nav{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px}
-header nav a{color:var(--muted);text-decoration:none;font-size:.92rem;font-weight:500}
-header nav a:hover{color:var(--fg)}
-header nav a.nav-coffee{background:var(--band);color:var(--fg);border:1px solid var(--line);padding:5px 11px;border-radius:999px;font-size:.86rem;font-weight:550;white-space:nowrap}
-header nav a.nav-coffee:hover{border-color:var(--accent);color:var(--accent)}
-header nav a.nav-cta{background:var(--btn-bg);color:var(--btn-fg);padding:7px 15px;border-radius:999px;font-weight:650;font-size:.88rem;white-space:nowrap}
-header nav a.nav-cta:hover{filter:brightness(1.08);color:var(--btn-fg)}
+.nav-desktop{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px}
+.nav-desktop a{color:var(--muted);text-decoration:none;font-size:.92rem;font-weight:500}
+.nav-desktop a:hover{color:var(--fg)}
+header a.nav-coffee{background:var(--band);color:var(--fg);border:1px solid var(--line);padding:5px 11px;border-radius:999px;font-size:.86rem;font-weight:550;white-space:nowrap;text-decoration:none}
+header a.nav-coffee:hover{border-color:var(--accent);color:var(--accent)}
+header a.nav-cta{background:var(--btn-bg);color:var(--btn-fg);padding:7px 15px;border-radius:999px;font-weight:650;font-size:.88rem;white-space:nowrap;text-decoration:none;display:inline-flex;align-items:center;gap:5px}
+header a.nav-cta:hover{filter:brightness(1.08);color:var(--btn-fg)}
+.nav-mobile{display:none}
+.nav-menu-btn{list-style:none;display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--fg);cursor:pointer;flex:none}
+.nav-menu-btn::-webkit-details-marker{display:none}
+.nav-menu-btn .ic-close{display:none}
+.nav-menu[open] .nav-menu-btn{border-color:var(--accent);background:var(--accent-soft);color:var(--accent)}
+.nav-menu[open] .nav-menu-btn .ic-open{display:none}
+.nav-menu[open] .nav-menu-btn .ic-close{display:block}
+.nav-drawer{position:absolute;left:0;right:0;top:100%;z-index:60;background:var(--card);border-bottom:1px solid var(--line);box-shadow:var(--shadow);padding:8px 20px 16px;display:flex;flex-direction:column;max-height:calc(100vh - 60px);overflow-y:auto}
+.nav-drawer>a{display:flex;align-items:center;min-height:44px;padding:10px 4px;color:var(--fg);text-decoration:none;font-size:1rem;font-weight:550;border-bottom:1px solid var(--line)}
+.nav-drawer>a:hover{color:var(--accent)}
+.nav-drawer>a.nav-coffee{margin-top:12px;padding:10px 16px;justify-content:center;border-radius:12px;border:1px solid var(--line);font-size:.95rem}
+.nav-langs{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+.nav-langs a,.nav-langs-cur{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--band);color:var(--fg);font-size:.9rem;font-weight:500;text-decoration:none}
+.nav-langs-cur{background:var(--accent-soft);border-color:color-mix(in srgb,var(--accent) 35%,transparent);color:var(--accent);font-weight:650}
+.nav-langs a:hover{border-color:var(--accent);color:var(--accent)}
+@media(max-width:1099px){.header-in{flex-wrap:nowrap;gap:8px;min-height:56px;padding-block:6px}.nav-desktop{display:none}.nav-mobile{display:flex;align-items:center;gap:8px;flex:none}}
+@media(max-width:479px){.header-in{padding-inline:14px}.brand-logo{font-size:14px;gap:7px}.brand-icon{width:26px;height:26px}.nav-mobile a.nav-cta{padding:8px 11px;font-size:.82rem}}
 h1{font-size:clamp(1.95rem,4vw,2.8rem);line-height:1.1;letter-spacing:-.025em;margin:.2em 0 .4em;font-weight:750}
 h2{font-size:clamp(1.4rem,2.6vw,1.9rem);line-height:1.2;letter-spacing:-.02em;margin:0 0 .35em}
 .page-pad h2{margin-top:2em}
 h3{font-size:1.05rem;margin:0 0 .35em}
 p.lead{font-size:1.12rem;color:var(--muted);margin-top:0;max-width:58ch}.sub{color:var(--muted);margin:0 0 24px;max-width:64ch}.note{color:var(--muted);font-size:.92rem}
 .eyebrow{display:inline-flex;align-items:center;gap:8px;background:var(--accent-soft);color:var(--accent);font-size:12px;font-weight:700;padding:5px 12px;border-radius:999px;letter-spacing:.01em;margin-bottom:12px}
-.hero{display:grid;gap:34px;align-items:center;padding:42px 0 48px}@media(min-width:900px){.hero{grid-template-columns:1.22fr 1fr}}
+.hero{display:grid;gap:34px;align-items:center;padding-block:42px 48px}@media(min-width:900px){.hero{grid-template-columns:1.22fr 1fr}}
 .cta-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:14px 0}
 a.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--btn-bg);color:var(--btn-fg);font-size:1.05rem;font-weight:650;text-decoration:none;padding:13px 24px;border-radius:12px}
-a.btn:hover{filter:brightness(1.08)}a.btn:focus-visible,summary:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+a.btn:hover{filter:brightness(1.08)}a.btn:focus-visible,header a:focus-visible,summary:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .brew-chip{display:inline-flex;align-items:center;gap:8px;background:var(--code);border:1px solid var(--line);border-radius:10px;padding:8px 11px;font:12.5px ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--fg);max-width:100%;overflow:auto}
 .brew-chip button{background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:3px 8px;font-family:-apple-system,sans-serif;font-size:11.5px;font-weight:600;flex:none}
 .trust-strip{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:.88rem;color:var(--muted);margin-top:8px}
@@ -72,16 +91,6 @@ input[type=search]{width:100%;font-size:1.05rem;padding:13px 15px;border:1.5px s
 #results li:hover,#results li.sel{border-color:var(--accent);background:var(--accent-soft)}
 .search-result{background:var(--ok-soft);border:1px solid color-mix(in srgb,var(--ok) 35%,transparent);border-radius:12px;padding:14px 16px;margin-top:10px;font-size:.95rem}
 .search-result h3{margin:0 0 6px;color:var(--ok)}
-.search-empty{background:var(--band);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin-top:10px;font-size:.9rem;line-height:1.5}
-.search-empty-title{margin:0 0 6px;font-size:.98rem;font-weight:650;color:var(--fg);line-height:1.35;overflow-wrap:anywhere}
-.search-empty-desc{margin:0 0 10px;color:var(--muted);font-size:.88rem;line-height:1.55}
-.search-empty-tips{margin:0 0 12px;padding-left:18px;font-size:.85rem;color:var(--fg);line-height:1.55}
-.search-empty-tips li{margin:4px 0}.search-empty-tips strong{font-weight:600}
-.search-empty-foot{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding-top:2px}
-.search-req-btn{display:inline-flex;align-items:center;padding:7px 13px;border-radius:8px;background:var(--accent-soft);color:var(--accent);font-weight:600;font-size:.85rem;text-decoration:none;overflow-wrap:anywhere}
-.search-req-btn:hover{background:color-mix(in srgb,var(--accent) 18%,transparent);text-decoration:none}
-.search-req-btn:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
-.search-empty-hint{font-size:.8rem;color:var(--muted)}
 .dl{background:var(--band);border:1px solid var(--line);border-radius:16px;padding:20px 22px;margin:20px 0}.hero .dl{background:none;border:0;padding:0;margin:0}
 .dl .ok{font-size:1.05rem;font-weight:600;margin:0 0 12px;color:var(--ok)}.dl .trust{color:var(--muted);font-size:.9rem;margin:10px 0 12px}
 .rev-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:12px;margin-bottom:18px}
@@ -130,7 +139,7 @@ button.toggle.on{background:var(--btn-bg)}button.toggle.on::after{transform:tran
 .pill-links a{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:5px 12px;text-decoration:none;font-size:.88rem;color:var(--fg)}
 .pill-links a:hover{border-color:var(--accent);color:var(--accent)}
 .table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:14px;background:var(--card)}
-table{border-collapse:collapse;width:100%;font-size:.93rem}td,th{text-align:left;padding:11px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+table{border-collapse:collapse;width:100%;font-size:.93rem}@media(max-width:600px){table:not(.stack){display:block;overflow-x:auto}}td,th{text-align:left;padding:11px 14px;border-bottom:1px solid var(--line);vertical-align:top}
 th{font-size:.8rem;color:var(--muted);text-transform:uppercase;letter-spacing:.03em;background:var(--elevated)}
 tbody tr:first-child{background:var(--ok-soft);font-weight:600}tbody tr:last-child td{border-bottom:0}
 .langs{position:relative;font-size:.9rem;color:var(--muted)}.langs summary{list-style:none;cursor:pointer}.langs summary::after{content:" ▾"}.langs summary::-webkit-details-marker{display:none}
@@ -149,8 +158,9 @@ footer{color:var(--muted);font-size:.88rem;margin-top:36px;border-top:1px solid 
 </style>
 </head>
 <body data-track="{&quot;page_type&quot;: &quot;home&quot;}">
-<header class="site-nav"><div class="wrap header-in"><a class="brand-logo" href="https://macprinterdrivers.com/it/"><span class="brand-icon"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg></span>Mac Printer Drivers</a>
-<nav><a href="https://macprinterdrivers.com/it/#search">Controlla la mia stampante</a><a href="https://macprinterdrivers.com/it/print-from-iphone/">iPhone &amp; iPad</a><a href="https://macprinterdrivers.com/it/troubleshooting/">Aiuto</a><a href="https://github.com/theshiver/apple-silicon-printer-drivers">GitHub</a><a class="nav-coffee" href="https://buymeacoffee.com/cancetin" data-loc="header">☕ Offrimi un caffè</a><details class="langs"><summary>Italiano</summary><div><a href="https://macprinterdrivers.com/" lang="en">English</a><a href="https://macprinterdrivers.com/de/" lang="de">Deutsch</a><a href="https://macprinterdrivers.com/fr/" lang="fr">Français</a><a href="https://macprinterdrivers.com/es/" lang="es">Español</a><a href="https://macprinterdrivers.com/pl/" lang="pl">Polski</a><a href="https://macprinterdrivers.com/ru/" lang="ru">Русский</a><a href="https://macprinterdrivers.com/tr/" lang="tr">Türkçe</a></div></details><a class="nav-cta" href="https://github.com/theshiver/apple-silicon-printer-drivers/releases/download/v2.1.4/Mac-Printer-Drivers-2.1.4.pkg" data-loc="header">⬇ Scarica v2.1.4</a></nav></div></header>
+<header class="site-nav"><div class="wrap header-in"><a class="brand-logo" href="https://macprinterdrivers.com/it/"><span class="brand-icon"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg></span><span class="brand-name">Mac Printer Drivers</span></a>
+<nav class="nav-desktop"><a href="https://macprinterdrivers.com/it/#search">Controlla la mia stampante</a><a href="https://macprinterdrivers.com/it/print-from-iphone/">iPhone &amp; iPad</a><a href="https://macprinterdrivers.com/it/troubleshooting/">Aiuto</a><a href="https://github.com/theshiver/apple-silicon-printer-drivers">GitHub</a><a class="nav-coffee" href="https://buymeacoffee.com/cancetin" data-loc="header">☕ Offrimi un caffè</a><details class="langs"><summary>Italiano</summary><div><a href="https://macprinterdrivers.com/" lang="en">English</a><a href="https://macprinterdrivers.com/de/" lang="de">Deutsch</a><a href="https://macprinterdrivers.com/fr/" lang="fr">Français</a><a href="https://macprinterdrivers.com/es/" lang="es">Español</a><a href="https://macprinterdrivers.com/pl/" lang="pl">Polski</a><a href="https://macprinterdrivers.com/ru/" lang="ru">Русский</a><a href="https://macprinterdrivers.com/tr/" lang="tr">Türkçe</a></div></details><a class="nav-cta" href="https://github.com/theshiver/apple-silicon-printer-drivers/releases/download/v2.1.4/Mac-Printer-Drivers-2.1.4.pkg" data-loc="header">⬇ Scarica v2.1.4</a></nav>
+<div class="nav-mobile"><a class="nav-cta" href="https://github.com/theshiver/apple-silicon-printer-drivers/releases/download/v2.1.4/Mac-Printer-Drivers-2.1.4.pkg" data-loc="header">⬇ Scarica</a><details class="nav-menu"><summary class="nav-menu-btn" aria-label="Menu"><svg class="ic-open" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg><svg class="ic-close" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg></summary><nav class="nav-drawer" aria-label="Menu"><a href="https://macprinterdrivers.com/it/#search">Controlla la mia stampante</a><a href="https://macprinterdrivers.com/it/print-from-iphone/">iPhone &amp; iPad</a><a href="https://macprinterdrivers.com/it/troubleshooting/">Aiuto</a><a href="https://github.com/theshiver/apple-silicon-printer-drivers">GitHub</a><a class="nav-coffee" href="https://buymeacoffee.com/cancetin" data-loc="header">☕ Offrimi un caffè</a><div class="nav-langs"><span class="nav-langs-cur">Italiano</span><a href="https://macprinterdrivers.com/" lang="en">English</a><a href="https://macprinterdrivers.com/de/" lang="de">Deutsch</a><a href="https://macprinterdrivers.com/fr/" lang="fr">Français</a><a href="https://macprinterdrivers.com/es/" lang="es">Español</a><a href="https://macprinterdrivers.com/pl/" lang="pl">Polski</a><a href="https://macprinterdrivers.com/ru/" lang="ru">Русский</a><a href="https://macprinterdrivers.com/tr/" lang="tr">Türkçe</a></div></nav></details></div></div></header>
 <main>
 
 <section class="wrap hero"><div>
@@ -160,7 +170,7 @@ footer{color:var(--muted);font-size:.88rem;margin-top:36px;border-top:1px solid 
 <div id="search">
 <form id="qf" onsubmit="return false"><input type="search" id="q" aria-label="Modello della stampante" placeholder="Scrivi il modello della stampante, ad esempio Canon MP250" autocomplete="off"></form>
 <ul id="results"></ul>
-<div id="empty" class="search-empty hidden" role="status"></div>
+<style>.search-empty{background:var(--band);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin-top:10px;font-size:.9rem;line-height:1.5}.search-empty-title{margin:0 0 6px;font-size:.98rem;font-weight:650;color:var(--fg);line-height:1.35;overflow-wrap:anywhere}.search-empty-desc{margin:0 0 10px;color:var(--muted);font-size:.88rem;line-height:1.55}.search-empty-tips{margin:0 0 12px;padding-left:18px;font-size:.85rem;color:var(--fg);line-height:1.55}.search-empty-tips li{margin:4px 0}.search-empty-tips strong{font-weight:600}.search-empty-foot{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding-top:2px}.search-req-btn{display:inline-flex;align-items:center;padding:7px 13px;border-radius:8px;background:var(--accent-soft);color:var(--accent);font-weight:600;font-size:.85rem;text-decoration:none;overflow-wrap:anywhere}.search-req-btn:hover{background:color-mix(in srgb,var(--accent) 18%,transparent);text-decoration:none}.search-req-btn:focus-visible{outline:3px solid var(--accent);outline-offset:2px}.search-empty-hint{font-size:.8rem;color:var(--muted)}.search-empty:not(.hidden)~.note{display:none}</style><div id="empty" class="search-empty hidden" role="status"></div>
 <div id="answer" class="search-result hidden"></div>
 <noscript><p class="note" style="margin:.45em 0 .8em">JavaScript is disabled. Browse <a href="/it/brands/">all supported brands</a> or view the <a href="/supported-printers.txt">plain-text list of all supported printers</a>.</p></noscript>
 <p class="note" style="margin:.45em 0 .8em">Non c'è? Prova solo con il numero del modello. Se non compare lo stesso, questo driver non supporta quella stampante. E se macOS configura già la stampante da solo (AirPrint), non ti serve niente di tutto questo.</p>
@@ -169,7 +179,7 @@ footer{color:var(--muted);font-size:.88rem;margin-top:36px;border-top:1px solid 
 <a class="btn" href="https://github.com/theshiver/apple-silicon-printer-drivers/releases/download/v2.1.4/Mac-Printer-Drivers-2.1.4.pkg" data-loc="card">⬇ Scarica il driver gratuito</a>
 <span class="brew-chip"><code>brew install --cask theshiver/tap/mac-printer-drivers</code><button type="button" class="js-copy" data-copy="brew install --cask theshiver/tap/mac-printer-drivers" data-done="Copiato">Copia</button></span>
 </div>
-<div class="trust-strip"><span>Gratuito · Firmato e autenticato da Apple · Qualsiasi Mac con Apple Silicon, macOS 12 o successivo</span><span>· Oltre 16.400 download · 126 stelle su <a href="https://github.com/theshiver/apple-silicon-printer-drivers">GitHub</a> · Nessun account necessario</span></div>
+<div class="trust-strip"><span>Gratuito · Firmato e autenticato da Apple · Qualsiasi Mac con Apple Silicon, macOS 12 o successivo</span><span>· Oltre 16.900 download · 127 stelle su <a href="https://github.com/theshiver/apple-silicon-printer-drivers">GitHub</a> · Nessun account necessario</span></div>
 
 </div><div class="mac-win" data-sub-bad="Inattiva · Driver Intel del produttore" data-sub-good="Inattiva · Gutenprint 5.3.5 nativo arm64" data-msg-bad="Software non compatibile" data-msg-good="Pronta per la stampa" data-foot-bad="Bloccata da macOS 27 senza driver nativo ARM64" data-foot-good="Configurata automaticamente via USB · Pronta per AirPrint">
 <div class="mac-titlebar"><div class="dots"><i></i><i></i><i></i></div><div class="mac-title">Stampanti e scanner</div>
@@ -181,7 +191,7 @@ footer{color:var(--muted);font-size:.88rem;margin-top:36px;border-top:1px solid 
 </div></div></section>
 
 <section class="band" id="reviews"><div class="wrap">
-<div class="rev-head"><div><h2>Scelto da oltre 16.400 utenti Mac</h2><p class="sub">Commenti reali su r/MacOS di chi ha rimesso in funzione stampanti date per spacciate.</p></div>
+<div class="rev-head"><div><h2>Scelto da oltre 16.900 utenti Mac</h2><p class="sub">Commenti reali su r/MacOS di chi ha rimesso in funzione stampanti date per spacciate.</p></div>
 <div class="rev-nav"><button type="button" id="rev-prev" aria-label="Recensioni precedenti">←</button><button type="button" id="rev-next" aria-label="Recensioni successive">→</button></div></div>
 <div class="spotlight-quote"><div><blockquote lang="en">“Apple breaks the printer, random guy fixes 3670 of them. Classic”</blockquote><div class="qmeta">u/SoulfulDeer · 42 upvotes on r/MacOS</div></div>
 <a class="mpill" href="https://www.reddit.com/r/MacOS/comments/1xpa11l/update_on_the_free_fix_for_software_is_not/" rel="noopener">Leggi su r/MacOS (225 voti) →</a></div>
@@ -234,7 +244,62 @@ const slug=s=>s.replace(/\+/g,' plus').toLowerCase().replace(/[^a-z0-9]+/g,'-').
 function modelPath(m){const w=m.name.split(' ')[0],b=ALIAS[w]||w;return slug(b)+'/'+(slug(m.name.slice((m.name.startsWith(b+' ')?b:w).length))||slug(m.name))}
 function engineOf(id){return id.startsWith('brlaser-')?'brlaser':id.startsWith('splix-')?'SpliX':id.startsWith('foo2-')?'foo2zjs':id.startsWith('hbpl1-')?'HBPL':id.startsWith('brps-')?'Brother PostScript':id.startsWith('hplip-')?'hpcups':'Gutenprint'}
 const q=document.getElementById('q'),res=document.getElementById('results'),ans=document.getElementById('answer'),empty=document.getElementById('empty');
+// Printer search, inlined into every page with a search box by build-site.py. tests/test_site_search.py runs it in Node.
 const norm=s=>s.toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+const splitNum=s=>s.replace(/([a-z])(?=\d)|(\d)(?=[a-z])/g,'$1$2 ');
+const NOISE=new Set('driver drivers printer printers series for mac macos the my'.split(' '));
+let WORDS;
+// aliases: {id: ["F4280", ...]}, the printers an "HP Deskjet f4200 Series" entry covers
+function prepare(models,aliases){
+ WORDS=new Set();
+ for(const m of models){
+  m.a=aliases[m.id]||[];m.n=norm([m.name,m.id,...m.a].join(' '));m.w=new Set(m.n.split(' '));m.s=' '+splitNum(norm([m.name,...m.a].join(' ')));
+  for(const w of norm(m.name).split(' '))if(/^[a-z]{5,}$/.test(w)&&!NOISE.has(w))WORDS.add(w);
+ }
+}
+// true when a and b differ by one typed, missing, extra or swapped letter
+function oneOff(a,b){
+ if(Math.abs(a.length-b.length)>1)return false;
+ let i=0;while(i<a.length&&a[i]===b[i])i++;
+ const x=a.slice(i),y=b.slice(i);
+ return x.slice(1)===y.slice(1)||x===y.slice(1)||x.slice(1)===y||(x[0]===y[1]&&x[1]===y[0]&&x.slice(2)===y.slice(2));
+}
+function score(m,terms,has){let s=0;for(const t of terms){if(!has(m,t))return 0;s+=m.w.has(t)?3:1}return s+Math.max(0,20-m.name.length)/20}
+function best(models,terms,has){
+ const hits=[];
+ for(const m of models){const s=score(m,terms,has);if(s<=0||(hits.length===8&&s<=hits[7][0]))continue;let i=hits.length<8?hits.length:7;while(i>0&&s>hits[i-1][0]){hits[i]=hits[i-1];i--}hits[i]=[s,m]}
+ return hits.map(h=>h[1]);
+}
+// "CanonMP495" -> canon mp495, "Epsom" -> epson, "laser jet1022" -> laserjet 1022, "driver for mac" -> nothing
+function repair(query,models){
+ const out=[];
+ for(let t of norm(query).replace(/\b(laser|desk|office) jet/g,'$1jet').split(' ')){
+  if(/^hp[a-z]{4}/.test(t)){out.push('hp');t=t.slice(2)}
+  const w=[...WORDS].filter(w=>t.startsWith(w)).sort((a,b)=>b.length-a.length)[0];
+  if(w){out.push(w);t=t.slice(w.length)}
+  if(!t||NOISE.has(t))continue;
+  if(/^[a-z]{4,}$/.test(t)&&!models.some(m=>m.n.includes(t)))t=[...WORDS].find(w=>oneOff(t,w))||t;
+  out.push(t);
+ }
+ return out;
+}
+function findModels(query,models){
+ const terms=norm(query).split(' ').filter(Boolean);
+ if(!terms.length)return[];
+ const hits=best(models,terms,(m,t)=>m.n.includes(t));
+ if(hits.length)return hits;
+ // nothing as typed: repair it, and let "hl1110" match "HL-1110" but not "CP900" match "SC-P9000"
+ const fixed=repair(query,models);
+ if(!fixed.length)return[];
+ // the last word may still be half typed ("hl11"); an earlier number is complete, so "PRO100 S" isn't "Pro 10000"
+ const res=new Map(fixed.map((t,i)=>[t,new RegExp(' '+splitNum(t)+(i<fixed.length-1&&/\d$/.test(t)?'(?!\\d)':''))]));
+ return best(models,fixed,(m,t)=>res.get(t).test(m.s));
+}
+// the covered printer the query names, when the entry's own name doesn't show it
+function alias(m,query){
+ const own=norm(m.name),ts=norm(query).split(' ').filter(t=>/\d{3}/.test(t)&&!own.includes(t));
+ return m.a.find(a=>ts.includes(norm(a)))||m.a.find(a=>ts.some(t=>norm(a).includes(t)))||'';
+}
 function clearEmpty(){if(empty){empty.classList.add('hidden');empty.textContent='';delete empty.dataset.category}}
 function classifyUnsupported(qn){
  const qc=qn.replace(/ /g,''),qw=new Set(qn.split(' '));
@@ -279,13 +344,11 @@ function showEmpty(raw,qn){
  const hint=document.createElement('span');hint.className='search-empty-hint';hint.textContent=EMPTY.wrong_model;foot.appendChild(hint);
  empty.appendChild(foot);empty.classList.remove('hidden');
 }
-async function load(){if(!MODELS){MODELS=await (await fetch('/models.json')).json();MODELS.forEach(m=>{m.n=norm(m.name+' '+m.id);m.w=new Set(m.n.split(' '))});}}
-function score(m,terms){let s=0;for(const t of terms){if(!m.n.includes(t))return 0;s+=(m.w.has(t)?3:1)}return s+Math.max(0,20-m.name.length)/20}
-async function search(){await load();const raw=q.value.trim(),qn=norm(raw),terms=qn.split(' ').filter(Boolean);res.innerHTML='';sel=-1;clearEmpty();if(!terms.length)return;
- const hits=[];for(const m of MODELS){const s=score(m,terms);if(s<=0||(hits.length===8&&s<=hits[7][0]))continue;let i=hits.length<8?hits.length:7;while(i>0&&s>hits[i-1][0]){hits[i]=hits[i-1];i--}hits[i]=[s,m]}
+async function load(){if(!MODELS){const get=u=>fetch(u).then(r=>r.json()),[m,a]=await Promise.all([get('/models.json'),get('/search-aliases.json').catch(()=>({}))]);prepare(m,a);MODELS=m}}
+async function search(){await load();const raw=q.value.trim(),qn=norm(raw),hits=findModels(raw,MODELS);res.innerHTML='';sel=-1;clearEmpty();if(!qn)return;
  clearTimeout(st);st=setTimeout(()=>window.track&&track('printer_search',{search_term:raw.slice(0,60),result_count:hits.length}),1500);
  if(!hits.length){showEmpty(raw,qn);return}
- for(const [,m] of hits){const li=document.createElement('li');li.innerHTML=`<strong>${m.name}</strong><span>${engineOf(m.id)}</span>`;li.onclick=()=>show(m);res.appendChild(li)}}
+ for(const m of hits){const li=document.createElement('li'),a=alias(m,raw);li.innerHTML=`<strong>${m.name}${a?` (${a})`:''}</strong><span>${engineOf(m.id)}</span>`;li.onclick=()=>show(m);res.appendChild(li)}}
 function show(m){res.innerHTML='';clearEmpty();q.value=m.name; ans.classList.remove('hidden');window.track&&track('printer_select',{printer_model:m.name});
  ans.innerHTML=`<h3>✅ ${m.name} è supportata · Native arm64 ${engineOf(m.id)}</h3>
  <p><a class="btn" href="https://github.com/theshiver/apple-silicon-printer-drivers/releases/download/v2.1.4/Mac-Printer-Drivers-2.1.4.pkg" data-loc="search">⬇ Scarica il driver gratuito</a></p>
@@ -315,6 +378,8 @@ d.querySelectorAll('.js-copy').forEach(function(btn){btn.addEventListener('click
 d.querySelectorAll('button.copy').forEach(function(b){b.onclick=async function(){try{await navigator.clipboard.writeText(b.nextElementSibling.textContent);b.textContent='Copied';setTimeout(function(){b.textContent='Copy'},1500)}catch(e){}}});
 var trk=d.getElementById('reviews-track');
 if(trk){var prev=d.getElementById('rev-prev'),next=d.getElementById('rev-next');if(prev)prev.onclick=function(){trk.scrollBy({left:-350,behavior:'smooth'})};if(next)next.onclick=function(){trk.scrollBy({left:350,behavior:'smooth'})}}
+// close the mobile menu after a tap on one of its links (#search stays on the page) or outside it
+d.addEventListener('click',function(e){var m=d.querySelector('.nav-menu[open]');if(m&&(!m.contains(e.target)||e.target.closest('a')))m.open=false});
 d.querySelectorAll('.js-ba').forEach(function(btn){btn.addEventListener('click',function(){d.querySelectorAll('.js-ba').forEach(function(b){b.classList.remove('active')});btn.classList.add('active');var after=btn.dataset.mode==='after',w=btn.closest('.mac-win');if(!w)return;w.querySelector('.js-ba-name').textContent=after?'Canon MP250 series - macprinterdrivers.com':'Canon MP250 series';w.querySelector('.js-ba-sub').textContent=after?w.dataset.subGood:w.dataset.subBad;var bn=w.querySelector('.js-ba-banner');bn.className='status-banner js-ba-banner '+(after?'good':'bad');bn.textContent=(after?'✓ ':'✕ ')+(after?w.dataset.msgGood:w.dataset.msgBad);w.querySelector('.js-ba-foot').textContent=after?w.dataset.footGood:w.dataset.footBad})});
 })();</script>
 </body></html>
