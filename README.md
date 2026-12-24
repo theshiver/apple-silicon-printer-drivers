@@ -50,9 +50,21 @@ Not covered: scanners on all-in-ones, Brother DCP-T and MFC-T ink tanks, and dye
 - `gutenprint-add --list "iP4300"` finds a model id, and `sudo gutenprint-add <model-id>` adds the printer by hand.
 - For a network printer: `sudo gutenprint-add <model-id> MyPrinter socket://<printer-ip>`
 - `grep printer-drivers /var/log/install.log` shows what the installer did.
-- To uninstall: `sudo ./uninstall.sh`
 
 </details>
+
+## Uninstall
+
+This removes the drivers and every printer that was added with them. To remove a single printer only, use **System Settings > Printers & Scanners** instead.
+
+Open the Terminal app, paste these two lines and press Return:
+
+```bash
+curl -fsSLO https://raw.githubusercontent.com/theshiver/apple-silicon-printer-drivers/main/uninstall.sh
+sudo sh uninstall.sh
+```
+
+Type your Mac password when asked (nothing shows while you type). It prints `removed` when it is done.
 
 ## Is it safe?
 
