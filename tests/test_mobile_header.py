@@ -73,6 +73,11 @@ class MobileHeaderTest(unittest.TestCase):
                 self.assertNotIn('<details class="langs">', header)
                 self.assertNotIn('<div class="nav-langs">', header)
 
+    def test_menu_closes_and_anchor_clears_the_sticky_header(self):
+        html_text = (DOCS / "index.html").read_text(encoding="utf-8")
+        self.assertIn("d.querySelector('.nav-menu[open]')", html_text)
+        self.assertIn("html{scroll-padding-top:", html_text)
+
     def test_faq_open_analytics_stays_scoped_to_main(self):
         html_text = (DOCS / "index.html").read_text(encoding="utf-8")
         self.assertIn("e.target.closest('main')", html_text)

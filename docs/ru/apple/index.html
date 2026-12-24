@@ -26,8 +26,9 @@ body{margin:0;background:var(--bg);color:var(--fg);font:16.5px/1.6 -apple-system
 a{color:var(--accent)}button{font:inherit;cursor:pointer}
 .wrap{max-width:1100px;margin:0 auto;padding:0 20px}.wrap.narrow{max-width:940px}.page-pad{padding:28px 20px 52px}
 .band{background:var(--band);border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:54px 0}.sec{padding:54px 0}
+html{scroll-padding-top:76px}
 header.site-nav{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-bottom:1px solid var(--line)}
-.header-in{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;min-height:62px;padding:8px 0}
+.header-in{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;min-height:62px;padding-block:8px}
 .brand-logo{display:inline-flex;align-items:center;gap:9px;color:var(--fg);text-decoration:none;font-weight:750;font-size:16px;letter-spacing:-.01em;margin-right:auto;min-width:0}
 .brand-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .brand-icon{width:30px;height:30px;border-radius:8px;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;flex:none}
@@ -53,14 +54,15 @@ header a.nav-cta:hover{filter:brightness(1.08);color:var(--btn-fg)}
 .nav-langs a,.nav-langs-cur{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--band);color:var(--fg);font-size:.9rem;font-weight:500;text-decoration:none}
 .nav-langs-cur{background:var(--accent-soft);border-color:color-mix(in srgb,var(--accent) 35%,transparent);color:var(--accent);font-weight:650}
 .nav-langs a:hover{border-color:var(--accent);color:var(--accent)}
-@media(max-width:767px){.header-in{flex-wrap:nowrap;gap:8px;min-height:56px;padding:6px 0}.brand-logo{font-size:15px;gap:8px}.nav-desktop{display:none}.nav-mobile{display:flex;align-items:center;gap:8px;flex:none}.nav-mobile a.nav-cta{padding:8px 13px;font-size:.85rem}}
+@media(max-width:1099px){.header-in{flex-wrap:nowrap;gap:8px;min-height:56px;padding-block:6px}.nav-desktop{display:none}.nav-mobile{display:flex;align-items:center;gap:8px;flex:none}}
+@media(max-width:479px){.header-in{padding-inline:14px}.brand-logo{font-size:14px;gap:7px}.brand-icon{width:26px;height:26px}.nav-mobile a.nav-cta{padding:8px 11px;font-size:.82rem}}
 h1{font-size:clamp(1.95rem,4vw,2.8rem);line-height:1.1;letter-spacing:-.025em;margin:.2em 0 .4em;font-weight:750}
 h2{font-size:clamp(1.4rem,2.6vw,1.9rem);line-height:1.2;letter-spacing:-.02em;margin:0 0 .35em}
 .page-pad h2{margin-top:2em}
 h3{font-size:1.05rem;margin:0 0 .35em}
 p.lead{font-size:1.12rem;color:var(--muted);margin-top:0;max-width:58ch}.sub{color:var(--muted);margin:0 0 24px;max-width:64ch}.note{color:var(--muted);font-size:.92rem}
 .eyebrow{display:inline-flex;align-items:center;gap:8px;background:var(--accent-soft);color:var(--accent);font-size:12px;font-weight:700;padding:5px 12px;border-radius:999px;letter-spacing:.01em;margin-bottom:12px}
-.hero{display:grid;gap:34px;align-items:center;padding:42px 0 48px}@media(min-width:900px){.hero{grid-template-columns:1.22fr 1fr}}
+.hero{display:grid;gap:34px;align-items:center;padding-block:42px 48px}@media(min-width:900px){.hero{grid-template-columns:1.22fr 1fr}}
 .cta-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:14px 0}
 a.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--btn-bg);color:var(--btn-fg);font-size:1.05rem;font-weight:650;text-decoration:none;padding:13px 24px;border-radius:12px}
 a.btn:hover{filter:brightness(1.08)}a.btn:focus-visible,header a:focus-visible,summary:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
@@ -137,7 +139,7 @@ button.toggle.on{background:var(--btn-bg)}button.toggle.on::after{transform:tran
 .pill-links a{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:5px 12px;text-decoration:none;font-size:.88rem;color:var(--fg)}
 .pill-links a:hover{border-color:var(--accent);color:var(--accent)}
 .table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:14px;background:var(--card)}
-table{border-collapse:collapse;width:100%;font-size:.93rem}td,th{text-align:left;padding:11px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+table{border-collapse:collapse;width:100%;font-size:.93rem}@media(max-width:600px){table:not(.stack){display:block;overflow-x:auto}}td,th{text-align:left;padding:11px 14px;border-bottom:1px solid var(--line);vertical-align:top}
 th{font-size:.8rem;color:var(--muted);text-transform:uppercase;letter-spacing:.03em;background:var(--elevated)}
 tbody tr:first-child{background:var(--ok-soft);font-weight:600}tbody tr:last-child td{border-bottom:0}
 .langs{position:relative;font-size:.9rem;color:var(--muted)}.langs summary{list-style:none;cursor:pointer}.langs summary::after{content:" ▾"}.langs summary::-webkit-details-marker{display:none}
@@ -168,6 +170,8 @@ footer{color:var(--muted);font-size:.88rem;margin-top:36px;border-top:1px solid 
 <div id="search">
 <form id="qf" onsubmit="return false"><input type="search" id="q" aria-label="Модель принтера" placeholder="Введите модель принтера, например Canon MP250" autocomplete="off"></form>
 <ul id="results"></ul>
+<style>.search-empty{background:var(--band);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-top:10px;font-size:.95rem}.search-empty strong{overflow-wrap:anywhere}.search-empty ul{margin:6px 0 0;padding-left:20px}.search-empty li{margin:4px 0}.search-empty:not(.hidden)~.note{display:none}</style><div id="empty" class="search-empty hidden" role="status"><strong>«<span id="empty-q"></span>» нет в списке.</strong>
+<ul><li>Введите только номер модели, например «MP250».</li><li>Если принтер поддерживает AirPrint, этот драйвер не нужен. Добавьте принтер в Системные настройки → Принтеры и сканеры.</li><li><a id="empty-ask" href="https://github.com/theshiver/apple-silicon-printer-drivers/issues/new" target="_blank" rel="noopener">Запросить этот принтер на GitHub</a></li></ul></div>
 <div id="answer" class="search-result hidden"></div>
 <noscript><p class="note" style="margin:.45em 0 .8em">JavaScript is disabled. Browse <a href="/ru/brands/">all supported brands</a> or view the <a href="/supported-printers.txt">plain-text list of all supported printers</a>.</p></noscript>
 <p class="note" style="margin:.45em 0 .8em">Не нашли? Введите только номер модели. Если его всё равно нет, этот драйвер такой принтер не поддерживает. А если macOS сама настраивает ваш принтер (AirPrint), всё это вам не нужно.</p>
@@ -176,7 +180,7 @@ footer{color:var(--muted);font-size:.88rem;margin-top:36px;border-top:1px solid 
 <a class="btn" href="https://github.com/theshiver/apple-silicon-printer-drivers/releases/download/v2.1.4/Mac-Printer-Drivers-2.1.4.pkg" data-loc="card">⬇ Скачать бесплатный драйвер</a>
 <span class="brew-chip"><code>brew install --cask theshiver/tap/mac-printer-drivers</code><button type="button" class="js-copy" data-copy="brew install --cask theshiver/tap/mac-printer-drivers" data-done="Скопировано">Копировать</button></span>
 </div>
-<div class="trust-strip"><span>Бесплатно · Подписан и проверен Apple · Любой Mac с Apple Silicon, macOS 12 или новее</span><span>· Более 16 400 скачиваний · 126 звёзд на <a href="https://github.com/theshiver/apple-silicon-printer-drivers">GitHub</a> · Без регистрации</span></div>
+<div class="trust-strip"><span>Бесплатно · Подписан и проверен Apple · Любой Mac с Apple Silicon, macOS 12 или новее</span><span>· Более 16 900 скачиваний · 127 звёзд на <a href="https://github.com/theshiver/apple-silicon-printer-drivers">GitHub</a> · Без регистрации</span></div>
 
 </div><div class="mac-win" data-sub-bad="Ожидание · Intel-драйвер производителя" data-sub-good="Ожидание · Нативный arm64 Gutenprint 5.3.5" data-msg-bad="ПО несовместимо" data-msg-good="Готов к печати" data-foot-bad="Заблокирован в macOS 27 без нативного ARM64-драйвера" data-foot-good="Настроен по USB автоматически · Готов к AirPrint">
 <div class="mac-titlebar"><div class="dots"><i></i><i></i><i></i></div><div class="mac-title">Принтеры и сканеры</div>
@@ -188,7 +192,7 @@ footer{color:var(--muted);font-size:.88rem;margin-top:36px;border-top:1px solid 
 </div></div></section>
 
 <section class="band" id="reviews"><div class="wrap">
-<div class="rev-head"><div><h2>Более 16 400 установок пользователями Mac</h2><p class="sub">Реальные отзывы с r/MacOS от людей, которые вернули к жизни старые домашние и офисные принтеры.</p></div>
+<div class="rev-head"><div><h2>Более 16 900 установок пользователями Mac</h2><p class="sub">Реальные отзывы с r/MacOS от людей, которые вернули к жизни старые домашние и офисные принтеры.</p></div>
 <div class="rev-nav"><button type="button" id="rev-prev" aria-label="Предыдущие отзывы">←</button><button type="button" id="rev-next" aria-label="Следующие отзывы">→</button></div></div>
 <div class="spotlight-quote"><div><blockquote lang="en">“Apple breaks the printer, random guy fixes 3670 of them. Classic”</blockquote><div class="qmeta">u/SoulfulDeer · 42 upvotes on r/MacOS</div></div>
 <a class="mpill" href="https://www.reddit.com/r/MacOS/comments/1xpa11l/update_on_the_free_fix_for_software_is_not/" rel="noopener">Открыть ветку r/MacOS (225 голосов) →</a></div>
@@ -234,20 +238,76 @@ const slug=s=>s.replace(/\+/g,' plus').toLowerCase().replace(/[^a-z0-9]+/g,'-').
 function modelPath(m){const w=m.name.split(' ')[0],b=ALIAS[w]||w;return slug(b)+'/'+(slug(m.name.slice((m.name.startsWith(b+' ')?b:w).length))||slug(m.name))}
 function engineOf(id){return id.startsWith('brlaser-')?'brlaser':id.startsWith('splix-')?'SpliX':id.startsWith('foo2-')?'foo2zjs':id.startsWith('hbpl1-')?'HBPL':id.startsWith('brps-')?'Brother PostScript':id.startsWith('hplip-')?'hpcups':'Gutenprint'}
 const q=document.getElementById('q'),res=document.getElementById('results'),ans=document.getElementById('answer');
+// Printer search, inlined into every page with a search box by build-site.py. tests/test_site_search.py runs it in Node.
 const norm=s=>s.toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
-async function load(){if(!MODELS){MODELS=await (await fetch('/models.json')).json();MODELS.forEach(m=>{m.n=norm(m.name+' '+m.id);m.w=new Set(m.n.split(' '))});}}
-function score(m,terms){let s=0;for(const t of terms){if(!m.n.includes(t))return 0;s+=(m.w.has(t)?3:1)}return s+Math.max(0,20-m.name.length)/20}
-async function search(){await load();const terms=norm(q.value).split(' ').filter(Boolean);res.innerHTML='';sel=-1;if(!terms.length)return;
- const hits=[];for(const m of MODELS){const s=score(m,terms);if(s<=0||(hits.length===8&&s<=hits[7][0]))continue;let i=hits.length<8?hits.length:7;while(i>0&&s>hits[i-1][0]){hits[i]=hits[i-1];i--}hits[i]=[s,m]}
- clearTimeout(st);st=setTimeout(()=>window.track&&track('printer_search',{search_term:q.value.trim().slice(0,60),result_count:hits.length}),1500);
- if(!hits.length){res.innerHTML='<li style="cursor:default">'+"\u041d\u0438\u0447\u0435\u0433\u043e \u043d\u0435 \u043d\u0430\u0439\u0434\u0435\u043d\u043e. \u0412\u0432\u0435\u0434\u0438\u0442\u0435 \u0442\u043e\u043b\u044c\u043a\u043e \u043d\u043e\u043c\u0435\u0440 \u043c\u043e\u0434\u0435\u043b\u0438 (\u043d\u0430\u043f\u0440\u0438\u043c\u0435\u0440, \u00abMP250\u00bb)."+'</li>';return}
- for(const [,m] of hits){const li=document.createElement('li');li.innerHTML=`<strong>${m.name}</strong><span>${engineOf(m.id)}</span>`;li.onclick=()=>show(m);res.appendChild(li)}}
-function show(m){res.innerHTML='';q.value=m.name; ans.classList.remove('hidden');window.track&&track('printer_select',{printer_model:m.name});
+const splitNum=s=>s.replace(/([a-z])(?=\d)|(\d)(?=[a-z])/g,'$1$2 ');
+const NOISE=new Set('driver drivers printer printers series for mac macos the my'.split(' '));
+let WORDS;
+// aliases: {id: ["F4280", ...]}, the printers an "HP Deskjet f4200 Series" entry covers
+function prepare(models,aliases){
+ WORDS=new Set();
+ for(const m of models){
+  m.a=aliases[m.id]||[];m.n=norm([m.name,m.id,...m.a].join(' '));m.w=new Set(m.n.split(' '));m.s=' '+splitNum(norm([m.name,...m.a].join(' ')));
+  for(const w of norm(m.name).split(' '))if(/^[a-z]{5,}$/.test(w)&&!NOISE.has(w))WORDS.add(w);
+ }
+}
+// true when a and b differ by one typed, missing, extra or swapped letter
+function oneOff(a,b){
+ if(Math.abs(a.length-b.length)>1)return false;
+ let i=0;while(i<a.length&&a[i]===b[i])i++;
+ const x=a.slice(i),y=b.slice(i);
+ return x.slice(1)===y.slice(1)||x===y.slice(1)||x.slice(1)===y||(x[0]===y[1]&&x[1]===y[0]&&x.slice(2)===y.slice(2));
+}
+function score(m,terms,has){let s=0;for(const t of terms){if(!has(m,t))return 0;s+=m.w.has(t)?3:1}return s+Math.max(0,20-m.name.length)/20}
+function best(models,terms,has){
+ const hits=[];
+ for(const m of models){const s=score(m,terms,has);if(s<=0||(hits.length===8&&s<=hits[7][0]))continue;let i=hits.length<8?hits.length:7;while(i>0&&s>hits[i-1][0]){hits[i]=hits[i-1];i--}hits[i]=[s,m]}
+ return hits.map(h=>h[1]);
+}
+// "CanonMP495" -> canon mp495, "Epsom" -> epson, "laser jet1022" -> laserjet 1022, "driver for mac" -> nothing
+function repair(query,models){
+ const out=[];
+ for(let t of norm(query).replace(/\b(laser|desk|office) jet/g,'$1jet').split(' ')){
+  if(/^hp[a-z]{4}/.test(t)){out.push('hp');t=t.slice(2)}
+  const w=[...WORDS].filter(w=>t.startsWith(w)).sort((a,b)=>b.length-a.length)[0];
+  if(w){out.push(w);t=t.slice(w.length)}
+  if(!t||NOISE.has(t))continue;
+  if(/^[a-z]{4,}$/.test(t)&&!models.some(m=>m.n.includes(t)))t=[...WORDS].find(w=>oneOff(t,w))||t;
+  out.push(t);
+ }
+ return out;
+}
+function findModels(query,models){
+ const terms=norm(query).split(' ').filter(Boolean);
+ if(!terms.length)return[];
+ const hits=best(models,terms,(m,t)=>m.n.includes(t));
+ if(hits.length)return hits;
+ // nothing as typed: repair it, and let "hl1110" match "HL-1110" but not "CP900" match "SC-P9000"
+ const fixed=repair(query,models);
+ if(!fixed.length)return[];
+ // the last word may still be half typed ("hl11"); an earlier number is complete, so "PRO100 S" isn't "Pro 10000"
+ const res=new Map(fixed.map((t,i)=>[t,new RegExp(' '+splitNum(t)+(i<fixed.length-1&&/\d$/.test(t)?'(?!\\d)':''))]));
+ return best(models,fixed,(m,t)=>res.get(t).test(m.s));
+}
+// the covered printer the query names, when the entry's own name doesn't show it
+function alias(m,query){
+ const own=norm(m.name),ts=norm(query).split(' ').filter(t=>/\d{3}/.test(t)&&!own.includes(t));
+ return m.a.find(a=>ts.includes(norm(a)))||m.a.find(a=>ts.some(t=>norm(a).includes(t)))||'';
+}
+async function load(){if(!MODELS){const get=u=>fetch(u).then(r=>r.json()),[m,a]=await Promise.all([get('/models.json'),get('/search-aliases.json').catch(()=>({}))]);prepare(m,a);MODELS=m}}
+const empty=document.getElementById('empty'),ask=document.getElementById('empty-ask');
+async function search(){await load();const raw=q.value.trim(),hits=findModels(raw,MODELS);res.innerHTML='';sel=-1;empty.classList.toggle('hidden',!norm(raw)||hits.length>0);if(!norm(raw))return;
+ clearTimeout(st);st=setTimeout(()=>window.track&&track('printer_search',{search_term:raw.slice(0,60),result_count:hits.length}),1500);
+ if(!hits.length){ans.classList.add('hidden');const s=raw.slice(0,60);document.getElementById('empty-q').textContent=s;
+  // only something that looks like a model number is worth a request
+  ask.parentNode.classList.toggle('hidden',!/\d{2}/.test(s));ask.href="https://github.com/theshiver/apple-silicon-printer-drivers"+'/issues/new?title='+encodeURIComponent('Printer request: '+s)+'&body='+encodeURIComponent('Printer model: '+s+'\nConnection (USB or Wi-Fi): \nmacOS version: \n');return}
+ for(const m of hits){const li=document.createElement('li'),a=alias(m,raw);li.innerHTML=`<strong>${m.name}${a?` (${a})`:''}</strong><span>${engineOf(m.id)}</span>`;li.onclick=()=>show(m);res.appendChild(li)}}
+function show(m){res.innerHTML='';empty.classList.add('hidden');q.value=m.name; ans.classList.remove('hidden');window.track&&track('printer_select',{printer_model:m.name});
  ans.innerHTML=`<h3>✅ ${m.name} поддерживается · Native arm64 ${engineOf(m.id)}</h3>
  <p><a class="btn" href="https://github.com/theshiver/apple-silicon-printer-drivers/releases/download/v2.1.4/Mac-Printer-Drivers-2.1.4.pkg" data-loc="search">⬇ Скачать бесплатный драйвер</a></p>
  <p>Подключён по USB? Установщик настроит его сам. <a href="${BASE}/${modelPath(m)}/">Wi-Fi и другая помощь для ${m.name} →</a></p>`;
  history.replaceState(null,'','#'+encodeURIComponent(m.id));ans.scrollIntoView({behavior:'smooth',block:'center'})}
-q.addEventListener('input',search);q.addEventListener('keydown',e=>{const items=[...res.children];if(e.key==='ArrowDown'){sel=Math.min(sel+1,items.length-1)}else if(e.key==='ArrowUp'){sel=Math.max(sel-1,0)}else if(e.key==='Enter'){if(items[sel]||items[0])(items[sel]||items[0]).click();return}else return;items.forEach((li,i)=>li.classList.toggle('sel',i===sel));e.preventDefault()});
+q.addEventListener('input',search);ask.addEventListener('click',()=>window.track&&track('printer_request',{search_term:q.value.trim().slice(0,60)}));q.addEventListener('keydown',e=>{const items=[...res.children];if(e.key==='ArrowDown'){sel=Math.min(sel+1,items.length-1)}else if(e.key==='ArrowUp'){sel=Math.max(sel-1,0)}else if(e.key==='Enter'){if(items[sel]||items[0])(items[sel]||items[0]).click();return}else return;items.forEach((li,i)=>li.classList.toggle('sel',i===sel));e.preventDefault()});
 function pick(){const items=[...res.children];const it=items[sel]||items[0];if(it&&it.onclick)it.click()}
 document.getElementById('qf').addEventListener('submit',e=>{e.preventDefault();pick()});
 q.addEventListener('search',pick);q.addEventListener('keyup',e=>{if(e.key==='Enter')pick()});
@@ -271,6 +331,8 @@ d.querySelectorAll('.js-copy').forEach(function(btn){btn.addEventListener('click
 d.querySelectorAll('button.copy').forEach(function(b){b.onclick=async function(){try{await navigator.clipboard.writeText(b.nextElementSibling.textContent);b.textContent='Copied';setTimeout(function(){b.textContent='Copy'},1500)}catch(e){}}});
 var trk=d.getElementById('reviews-track');
 if(trk){var prev=d.getElementById('rev-prev'),next=d.getElementById('rev-next');if(prev)prev.onclick=function(){trk.scrollBy({left:-350,behavior:'smooth'})};if(next)next.onclick=function(){trk.scrollBy({left:350,behavior:'smooth'})}}
+// close the mobile menu after a tap on one of its links (#search stays on the page) or outside it
+d.addEventListener('click',function(e){var m=d.querySelector('.nav-menu[open]');if(m&&(!m.contains(e.target)||e.target.closest('a')))m.open=false});
 d.querySelectorAll('.js-ba').forEach(function(btn){btn.addEventListener('click',function(){d.querySelectorAll('.js-ba').forEach(function(b){b.classList.remove('active')});btn.classList.add('active');var after=btn.dataset.mode==='after',w=btn.closest('.mac-win');if(!w)return;w.querySelector('.js-ba-name').textContent=after?'Canon MP250 series - macprinterdrivers.com':'Canon MP250 series';w.querySelector('.js-ba-sub').textContent=after?w.dataset.subGood:w.dataset.subBad;var bn=w.querySelector('.js-ba-banner');bn.className='status-banner js-ba-banner '+(after?'good':'bad');bn.textContent=(after?'✓ ':'✕ ')+(after?w.dataset.msgGood:w.dataset.msgBad);w.querySelector('.js-ba-foot').textContent=after?w.dataset.footGood:w.dataset.footBad})});
 })();</script>
 </body></html>
