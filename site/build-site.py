@@ -3,7 +3,7 @@
 
   python3 site/build-site.py
 """
-import json, re, html, datetime, pathlib, collections, sys
+import json, re, html, datetime, pathlib, collections, sys, tarfile
 from html.parser import HTMLParser
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
@@ -98,6 +98,32 @@ INDEXNOW_KEY = "a3007c2aad3307cf8925b08255b5b513"
 # HP LaserJets that keep their firmware in RAM: the PPD names the file to send at power on
 FOO2_PPDS = {p.stem: p.read_text() for p in (ROOT / "pkgroot/Library/Printers/Gutenprint/share/foo2zjs/ppd").glob("*.ppd")}
 FIRMWARE_MODELS = {k for k, v in FOO2_PPDS.items() if "*foo2Firmware:" in v}
+# An hpcups entry like "HP Deskjet f4200 Series" covers printers sold as F4210, F4280, ...; HP lists them in
+# models.dat. The search needs them, or it tells an F4280 owner the printer isn't there.
+def hp_aliases():
+    tar = next((ROOT / "pkgroot/Library/Printers/Gutenprint/share/hplip").glob("hplip-*-hpcups.tar.gz"))
+    with tarfile.open(tar) as t:
+        dat = t.extractfile(tar.name.removesuffix(".tar.gz") + "/data/models/models.dat").read().decode("latin-1")
+    info, section = {}, None
+    for line in dat.splitlines():
+        if line.startswith("["):
+            section = info.setdefault(line.strip("[] "), {})
+        elif "=" in line and section is not None:
+            k, v = line.split("=", 1)
+            section[k.strip()] = v.strip()
+    members = lambda sec: {re.sub(r"^HP | All-in-One.*| Color.*| Printer.*| series$", "", v, flags=re.I) for k, v in sec.items() if re.fullmatch(r"model\d+", k)}
+    # a name HP also sells as a network printer isn't a safe promise (same rule as build/gen-hplip-ppds.py)
+    networked = {n.lower() for sec in info.values() if int(sec.get("io-support") or 0) & ~3 for n in members(sec)}
+    result = {}
+    for m in models:
+        if m["id"].startswith("hplip-"):
+            sec = info[m["name"].removeprefix("HP ").lower().replace(" ", "_")]
+            own = set(m["name"].lower().split())
+            words = {w for n in members(sec) if n.lower() not in networked for w in n.split() if re.search(r"\d{3}", w) and w.lower() not in own}
+            if words:
+                result[m["id"]] = sorted(words)
+    return result
+(DOCS / "search-aliases.json").write_text(json.dumps(hp_aliases(), separators=(",", ":")) + "\n")
 def driver_name(mid):
     return ("brlaser" if mid.startswith("brlaser-") else "SpliX" if mid.startswith("splix-") else "foo2zjs" if mid.startswith("foo2-")
             else "HBPL" if mid.startswith("hbpl1-") else "Brother PostScript" if mid.startswith("brps-")
@@ -547,6 +573,14 @@ def faq_ld(qa):
     return {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in qa]}
 def crumbs_ld(items):
     return {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": i + 1, "name": n, "item": u} for i, (n, u) in enumerate(items)]}
+SEARCH_JS = (ROOT / "site/search.js").read_text().strip()
+# Next to the search box and not in CSS, so a change here doesn't touch every page on the site
+EMPTY_CSS = ("<style>.search-empty{background:var(--band);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-top:10px;font-size:.95rem}"
+             ".search-empty strong{overflow-wrap:anywhere}.search-empty ul{margin:6px 0 0;padding-left:20px}.search-empty li{margin:4px 0}.search-empty:not(.hidden)~.note{display:none}</style>")
+def search_results(t):
+    return f"""<ul id="results"></ul>
+{EMPTY_CSS}<div id="empty" class="search-empty hidden" role="status"><strong>{fill(html.escape(t["search_empty"]), q='<span id="empty-q"></span>')}</strong>
+<ul><li>{html.escape(t["search_empty_tip"])}</li><li>{html.escape(t["search_empty_airprint"])}</li><li><a id="empty-ask" href="{REPO}/issues/new" target="_blank" rel="noopener">{html.escape(t["search_empty_ask"])}</a></li></ul></div>"""
 def search_script(t):
     return f"""<script>
 const BASE={json.dumps(BASE)},ALIAS={json.dumps(ALIAS)};let MODELS=null,sel=-1,st;
@@ -554,20 +588,21 @@ const slug=s=>s.replace(/\\+/g,' plus').toLowerCase().replace(/[^a-z0-9]+/g,'-')
 function modelPath(m){{const w=m.name.split(' ')[0],b=ALIAS[w]||w;return slug(b)+'/'+(slug(m.name.slice((m.name.startsWith(b+' ')?b:w).length))||slug(m.name))}}
 function engineOf(id){{return id.startsWith('brlaser-')?'brlaser':id.startsWith('splix-')?'SpliX':id.startsWith('foo2-')?'foo2zjs':id.startsWith('hbpl1-')?'HBPL':id.startsWith('brps-')?'Brother PostScript':id.startsWith('hplip-')?'hpcups':'Gutenprint'}}
 const q=document.getElementById('q'),res=document.getElementById('results'),ans=document.getElementById('answer');
-const norm=s=>s.toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
-async function load(){{if(!MODELS){{MODELS=await (await fetch('/models.json')).json();MODELS.forEach(m=>{{m.n=norm(m.name+' '+m.id);m.w=new Set(m.n.split(' '))}});}}}}
-function score(m,terms){{let s=0;for(const t of terms){{if(!m.n.includes(t))return 0;s+=(m.w.has(t)?3:1)}}return s+Math.max(0,20-m.name.length)/20}}
-async function search(){{await load();const terms=norm(q.value).split(' ').filter(Boolean);res.innerHTML='';sel=-1;if(!terms.length)return;
- const hits=[];for(const m of MODELS){{const s=score(m,terms);if(s<=0||(hits.length===8&&s<=hits[7][0]))continue;let i=hits.length<8?hits.length:7;while(i>0&&s>hits[i-1][0]){{hits[i]=hits[i-1];i--}}hits[i]=[s,m]}}
- clearTimeout(st);st=setTimeout(()=>window.track&&track('printer_search',{{search_term:q.value.trim().slice(0,60),result_count:hits.length}}),1500);
- if(!hits.length){{res.innerHTML='<li style="cursor:default">'+{json.dumps(html.escape(t['search_nomatch']))}+'</li>';return}}
- for(const [,m] of hits){{const li=document.createElement('li');li.innerHTML=`<strong>${{m.name}}</strong><span>${{engineOf(m.id)}}</span>`;li.onclick=()=>show(m);res.appendChild(li)}}}}
-function show(m){{res.innerHTML='';q.value=m.name; ans.classList.remove('hidden');window.track&&track('printer_select',{{printer_model:m.name}});
+{SEARCH_JS}
+async function load(){{if(!MODELS){{const get=u=>fetch(u).then(r=>r.json()),[m,a]=await Promise.all([get('/models.json'),get('/search-aliases.json').catch(()=>({{}}))]);prepare(m,a);MODELS=m}}}}
+const empty=document.getElementById('empty'),ask=document.getElementById('empty-ask');
+async function search(){{await load();const raw=q.value.trim(),hits=findModels(raw,MODELS);res.innerHTML='';sel=-1;empty.classList.toggle('hidden',!norm(raw)||hits.length>0);if(!norm(raw))return;
+ clearTimeout(st);st=setTimeout(()=>window.track&&track('printer_search',{{search_term:raw.slice(0,60),result_count:hits.length}}),1500);
+ if(!hits.length){{ans.classList.add('hidden');const s=raw.slice(0,60);document.getElementById('empty-q').textContent=s;
+  // only something that looks like a model number is worth a request
+  ask.parentNode.classList.toggle('hidden',!/\\d{{2}}/.test(s));ask.href={json.dumps(REPO)}+'/issues/new?title='+encodeURIComponent('Printer request: '+s)+'&body='+encodeURIComponent('Printer model: '+s+'\\nConnection (USB or Wi-Fi): \\nmacOS version: \\n');return}}
+ for(const m of hits){{const li=document.createElement('li'),a=alias(m,raw);li.innerHTML=`<strong>${{m.name}}${{a?` (${{a}})`:''}}</strong><span>${{engineOf(m.id)}}</span>`;li.onclick=()=>show(m);res.appendChild(li)}}}}
+function show(m){{res.innerHTML='';empty.classList.add('hidden');q.value=m.name; ans.classList.remove('hidden');window.track&&track('printer_select',{{printer_model:m.name}});
  ans.innerHTML=`<h3>✅ {fill(t['search_ok'], name='${m.name}')} · Native arm64 ${{engineOf(m.id)}}</h3>
  <p><a class="btn" href="{PKG_URL}" data-loc="search">⬇ {t['dl_btn']}</a></p>
  <p>{t['search_usb']} <a href="${{BASE}}/${{modelPath(m)}}/">{fill(t['search_more'], name='${m.name}')}</a></p>`;
  history.replaceState(null,'','#'+encodeURIComponent(m.id));ans.scrollIntoView({{behavior:'smooth',block:'center'}})}}
-q.addEventListener('input',search);q.addEventListener('keydown',e=>{{const items=[...res.children];if(e.key==='ArrowDown'){{sel=Math.min(sel+1,items.length-1)}}else if(e.key==='ArrowUp'){{sel=Math.max(sel-1,0)}}else if(e.key==='Enter'){{if(items[sel]||items[0])(items[sel]||items[0]).click();return}}else return;items.forEach((li,i)=>li.classList.toggle('sel',i===sel));e.preventDefault()}});
+q.addEventListener('input',search);ask.addEventListener('click',()=>window.track&&track('printer_request',{{search_term:q.value.trim().slice(0,60)}}));q.addEventListener('keydown',e=>{{const items=[...res.children];if(e.key==='ArrowDown'){{sel=Math.min(sel+1,items.length-1)}}else if(e.key==='ArrowUp'){{sel=Math.max(sel-1,0)}}else if(e.key==='Enter'){{if(items[sel]||items[0])(items[sel]||items[0]).click();return}}else return;items.forEach((li,i)=>li.classList.toggle('sel',i===sel));e.preventDefault()}});
 function pick(){{const items=[...res.children];const it=items[sel]||items[0];if(it&&it.onclick)it.click()}}
 document.getElementById('qf').addEventListener('submit',e=>{{e.preventDefault();pick()}});
 q.addEventListener('search',pick);q.addEventListener('keyup',e=>{{if(e.key==='Enter')pick()}});
@@ -615,7 +650,7 @@ def home_page(l):
 <p class="lead">{fill(t["home_lead"], n=n)}</p>
 <div id="search">
 <form id="qf" onsubmit="return false"><input type="search" id="q" aria-label="{html.escape(t["search_label"], quote=True)}" placeholder="{html.escape(t["search_placeholder"], quote=True)}" autocomplete="off"></form>
-<ul id="results"></ul>
+{search_results(t)}
 <div id="answer" class="search-result hidden"></div>
 <noscript><p class="note" style="margin:.45em 0 .8em">JavaScript is disabled. Browse <a href="/{P(l)}brands/">all supported brands</a> or view the <a href="/supported-printers.txt">plain-text list of all supported printers</a>.</p></noscript>
 <p class="note" style="margin:.45em 0 .8em">{t["search_note"]}</p>
@@ -763,7 +798,7 @@ def apple_page(l):
 <p class="lead">{fill(t["apple_lead"], n=n)}</p>
 <div id="search">
 <form id="qf" onsubmit="return false"><input type="search" id="q" aria-label="{html.escape(t["search_label"], quote=True)}" placeholder="{html.escape(t["search_placeholder"], quote=True)}" autocomplete="off"></form>
-<ul id="results"></ul>
+{search_results(t)}
 <div id="answer" class="search-result hidden"></div>
 <noscript><p class="note" style="margin:.45em 0 .8em">JavaScript is disabled. Browse <a href="/{P(l)}brands/">all supported brands</a> or view the <a href="/supported-printers.txt">plain-text list of all supported printers</a>.</p></noscript>
 <p class="note" style="margin:.45em 0 .8em">{t["search_note"]}</p>
@@ -876,7 +911,7 @@ def fix_page(g):
         search_box = f"""<div id="search" style="margin:18px 0">
 <h2>Check if your printer is supported</h2>
 <form id="qf" onsubmit="return false"><input type="search" id="q" aria-label="{html.escape(t["search_label"], quote=True)}" placeholder="{html.escape(t["search_placeholder"], quote=True)}" autocomplete="off"></form>
-<ul id="results"></ul>
+{search_results(t)}
 <div id="answer" class="search-result hidden"></div>
 <noscript><p class="note" style="margin:.45em 0 .8em">JavaScript is disabled. Browse <a href="/brands/">all supported brands</a> or view the <a href="/supported-printers.txt">plain-text list of all supported printers</a>.</p></noscript>
 <p class="note" style="margin:.45em 0 .8em">{t["search_note"]}</p>
