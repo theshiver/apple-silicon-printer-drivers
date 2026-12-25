@@ -411,7 +411,7 @@ FIX_GUIDES = [
             (
                 "3. Native arm64 HP drivers vs. HP Smart and AirPrint",
                 "<table><thead><tr><th>Option</th><th>Works for old USB HP lasers?</th><th>HP account required?</th><th>Native arm64 (no Rosetta)?</th></tr></thead>"
-                "<tbody><tr><td><strong>Native Apple Silicon package</strong></td><td>Yes ({hp_n} HP models)</td><td>No</td><td>Yes (Gutenprint + foo2zjs)</td></tr>"
+                "<tbody><tr><td><strong>Native Apple Silicon package</strong></td><td>Yes ({hp_n} HP models)</td><td>No</td><td>Yes (Gutenprint, hpcups, foo2zjs and SpliX)</td></tr>"
                 "<tr><td>Built-in AirPrint</td><td>No (network AirPrint models only)</td><td>No</td><td>Yes</td></tr>"
                 "<tr><td>HP Smart / HP Easy Start</td><td>Many legacy models dropped</td><td>Yes (HP Smart)</td><td>Varies by model</td></tr></tbody></table>"
                 "<p>After running the signed <code>.pkg</code> installer, USB printers set up automatically. "
@@ -600,8 +600,7 @@ TIER1_SPECIFIC_NOTES = {
     ),
     "hp/laserjet-1020": (
         "The HP LaserJet 1020 (and 1020 Plus) stores its firmware in volatile RAM. "
-        "After installing, our launchd hotplug helper detects the printer over USB and uploads sihp1020.dl automatically—no third-party Windows VM or manual terminal script needed. "
-        "Wait 5–10 seconds after powering the printer on before sending the first page."
+        "After installing, our launchd hotplug helper detects the printer over USB and uploads sihp1020.dl automatically—no third-party Windows VM or manual terminal script needed."
     ),
     "hp/laserjet-p1005": (
         "The HP LaserJet P1005 is a host-based printer that requires sihpP1005.dl firmware after each power cycle. "
@@ -613,7 +612,7 @@ TIER1_SPECIFIC_NOTES = {
     ),
     "hp/laserjet-p1007": (
         "The HP LaserJet P1007 is a host-based USB monochrome laser (regional variant of the P1005) that loses its firmware whenever powered off and does not support AirPrint or PostScript. "
-        "Our installer includes both the native arm64 foo2xqx filter and a launchd USB hotplug loader that uploads sihpP1005.dl firmware automatically—wait a few seconds after power-on before printing."
+        "Our installer includes both the native arm64 foo2xqx filter and a launchd USB hotplug loader that uploads sihpP1005.dl firmware automatically."
     ),
     "hp/laserjet-pro-p1102": (
         "The HP LaserJet Pro P1102 is a host-based printer whose official HP Easy Start driver often fails on macOS 27 Golden Gate. "

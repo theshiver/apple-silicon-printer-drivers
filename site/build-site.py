@@ -100,6 +100,8 @@ FOO2_PPDS = {p.stem: p.read_text() for p in (ROOT / "pkgroot/Library/Printers/Gu
 FIRMWARE_MODELS = {k for k, v in FOO2_PPDS.items() if "*foo2Firmware:" in v}
 # An hpcups entry like "HP Deskjet f4200 Series" covers printers sold as F4210, F4280, ...; HP lists them in
 # models.dat. The search needs them, or it tells an F4280 owner the printer isn't there.
+# models.dat names no members for some series; add only printers confirmed by USB ID.
+EXTRA_HP_ALIASES = {"hplip-deskjet-1200": {"Ink Advantage 1216"}}  # 03F0:3754, issue #75
 def hp_aliases():
     tar = next((ROOT / "pkgroot/Library/Printers/Gutenprint/share/hplip").glob("hplip-*-hpcups.tar.gz"))
     with tarfile.open(tar) as t:
@@ -120,6 +122,7 @@ def hp_aliases():
             sec = info[m["name"].removeprefix("HP ").lower().replace(" ", "_")]
             own = set(m["name"].lower().split())
             words = {w for n in members(sec) if n.lower() not in networked for w in n.split() if re.search(r"\d{3}", w) and w.lower() not in own}
+            words |= EXTRA_HP_ALIASES.get(m["id"], set())
             if words:
                 result[m["id"]] = sorted(words)
     return result
