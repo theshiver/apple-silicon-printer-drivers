@@ -244,6 +244,60 @@ BRAND_CONTENT = {
              'Search for the number without the last letters first. If it still isn\'t there, like the ML-2850D, <a href="https://github.com/theshiver/apple-silicon-printer-drivers/issues">ask for it on GitHub</a>. Several models here were added that way.'),
         ],
     },
+    "Epson": {
+        "title": "Epson Printer Drivers for Mac: Stylus & Photo on macOS 27",
+        "desc": "Old Epson, new Mac? Free Apple Silicon drivers for {n} Epson printers, from Stylus and WorkForce to Stylus Photo and SureColor. No Rosetta needed.",
+        "h1": "Epson printer drivers for Mac: keep your Stylus printing",
+        "lead": "Some Epsons are too good to retire. Give yours a native Apple Silicon driver, free, and keep the photos and documents coming. {n} models are ready.",
+        "sections": """
+<h2>Made for photos, happy with homework</h2>
+<div class="cards">
+<div><strong>Treat your photos right</strong>Tell the driver what you've loaded, from plain to glossy, luster or matte paper. Nearly every Epson inkjet here has the options.</div>
+<div><strong>Right to the edge</strong>Borderless printing on more than 450 Epson inkjets, straight from the Mac print window.</div>
+<div><strong>From desk to studio</strong>One download runs a little Stylus C88, a WorkForce 610 and a SureColor P800.</div>
+<div><strong>Snap it, print it</strong>Send photos from your iPhone to an older Epson through your Mac. <a href="{base}/print-from-iphone/">See how it works</a></div>
+</div>
+
+<h2>What Mac users say about this project</h2>
+<div class="cards">
+<div><strong>A classic Mac driver developer</strong>“As a developer in the 1990s of classic Mac printer drivers for otherwise unsupported devices, I say: kudos.” <a href="https://www.reddit.com/r/MacOS/comments/1wkofbi/old_printer_says_software_is_not_compatible_with/">Reddit</a></div>
+<div><strong>u/SoulfulDeer on r/MacOS</strong>“Apple breaks the printer, random guy fixes 3670 of them. Classic”</div>
+</div>
+<p>Printing on an Epson again? <a href="https://github.com/theshiver/apple-silicon-printer-drivers/issues">Tell us which one</a>, and your words could be here.</p>
+
+<h2>Which Epson do you have?</h2>
+<ul>
+<li><strong>Everyday Stylus:</strong> <a href="{base}/epson/stylus-tx650/">TX650</a>, <a href="{base}/epson/stylus-nx420/">NX420</a>, <a href="{base}/epson/stylus-nx515/">NX515</a>, <a href="{base}/epson/stylus-sx115/">SX115</a>, <a href="{base}/epson/stylus-cx8300/">CX8300</a>, <a href="{base}/epson/stylus-dx4400/">DX4400</a>, <a href="{base}/epson/stylus-c88/">C88</a></li>
+<li><strong>Photo and pro:</strong> <a href="{base}/epson/stylus-photo-p50/">Stylus Photo P50</a>, <a href="{base}/epson/stylus-photo-r2880/">R2880</a>, <a href="{base}/epson/stylus-photo-r3000/">R3000</a>, <a href="{base}/epson/stylus-pro-3880/">Stylus Pro 3880</a>, <a href="{base}/epson/surecolor-p400/">SureColor P400</a>, <a href="{base}/epson/surecolor-p800/">P800</a></li>
+<li><strong>Ink tank:</strong> <a href="{base}/epson/l120/">L120</a>, <a href="{base}/epson/l310/">L310</a>, <a href="{base}/epson/l1800/">L1800</a>, <a href="{base}/epson/expression-et-2550-ecotank/">EcoTank ET-2550</a>, <a href="{base}/epson/expression-et-2750-ecotank/">ET-2750</a></li>
+<li><strong>Office:</strong> <a href="{base}/epson/workforce-610/">WorkForce 610</a>, <a href="{base}/epson/stylus-office-bx625fwd/">Stylus Office BX625FWD</a></li>
+</ul>
+
+<h2>Get the best out of your Epson</h2>
+
+<h3>Black looks faint or missing</h3>
+<p>Epsons that have been resting often have a dry nozzle. Print a nozzle check from the printer, clean the head if there are gaps, and try again.</p>
+
+<h3>Photos come out dull</h3>
+<p>Match Media Type to the paper in the tray and raise Print Quality. Both are in the print window, under Printer Options.</p>
+
+<h3>You found Epson Printer Drivers v3.3</h3>
+<p>That Apple download <a href="https://support.apple.com/en-us/106433">stops at macOS 11</a>. On a newer Mac, use the driver on this page instead.</p>
+""",
+        "models_h2": "All {n} supported Epson printers",
+        "faq": [
+            ("Is there an Epson Stylus driver for Apple Silicon Macs?",
+             "Yes. This free package has native drivers for Stylus, Stylus Photo, Stylus Office and Stylus Pro models, with no Rosetta involved."),
+            ("Should I use Epson's own driver or this one?",
+             "If Epson offers a current macOS driver for your model, start there, since it comes with extras like ink levels. If your Epson has been left out, this one is for you."),
+            ("Can I print borderless photos?",
+             "Yes, on more than 450 Epson inkjets. Pick your photo paper under Media Type and turn on Borderless in the print window."),
+            ("Does the scanner on my Stylus or WorkForce still work?",
+             "This package handles the printing side. Open Image Capture on your Mac to see if it finds the scanner."),
+            ("Can I print from my iPhone to an old Epson?",
+             'Absolutely. Your Mac passes the job along, so the printer doesn\'t need AirPrint. Keep the Mac awake while you print. <a href="{base}/print-from-iphone/">Set it up</a>'),
+        ],
+    },
 }
 
 
