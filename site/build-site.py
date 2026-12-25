@@ -7,6 +7,7 @@ import json, re, html, datetime, pathlib, collections, sys, tarfile
 from html.parser import HTMLParser
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+from brand_content import BRAND_CONTENT, brand_content, plain
 from fix_guides import FIX_GUIDES, tier1_extra_notes
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -45,6 +46,8 @@ for m in models:
     by_brand[brand_of(m)].append(m)
 # only brands with a handful of models get their own page
 BRANDS = sorted([b for b, l in by_brand.items() if len(l) >= 4], key=lambda b: -len(by_brand[b]))
+if set(BRAND_CONTENT) - (set(BRANDS) - {"Apple"}):  # /apple/ has its own page
+    sys.exit(f"brand_content.py: no brand page for {sorted(set(BRAND_CONTENT) - (set(BRANDS) - {'Apple'}))}")
 POPULAR = ["Canon","Epson","HP","Brother","Samsung","Lexmark","Xerox","Kyocera","Ricoh","Oki","Dell","Sharp","Kodak","Sony","Fujifilm","Panasonic"]
 slug = lambda s: re.sub(r"[^a-z0-9]+", "-", s.replace("+", " plus").lower()).strip("-")
 GUTENPRINT, BRLASER, SPLIX, FOO2, HBPL1, HPLIP = "5.3.5", "6.2.8", "2.0.2", "20200505", "0.1.0", "3.26.6"
@@ -748,8 +751,25 @@ def home_page(l):
 def brand_page(b, l):
     t = T[l]; pre = f"{BASE}/{P(l)}"; ms = sorted(by_brand[b], key=lambda m: m["name"].lower()); n = num(len(ms), l); e = html.escape(b)
     f = lambda k: fill(t[k], b=e, n=n, macos=t["macos"])
-    qa = [(fill(q, b=b, n=n), fill(a, b=b, n=n)) for q, a in t["brand_faq"]]
-    title = fit(fill(t["brand_title"], b=b), fill(t["brand_title_short"], b=b))
+    own = brand_content(b, n, BASE) if l == "en" else {}
+    if "faq" in own:
+        qa = [(q, plain(a)) for q, a in own["faq"]]
+        faq_html = "\n".join(f"<details><summary>{html.escape(q)}</summary><p>{a}</p></details>" for q, a in own["faq"])
+    else:
+        qa = [(fill(q, b=b, n=n), fill(a, b=b, n=n)) for q, a in t["brand_faq"]]
+        faq_html = faq_list(qa)
+    title = own.get("title") or fit(fill(t["brand_title"], b=b), fill(t["brand_title_short"], b=b))
+    if "sections" in own:
+        # the shared CSS highlights the first table row as the recommended one; these tables have no such row
+        sections = f"""<style>.plain-table tbody tr:first-child{{background:none;font-weight:400}}</style>
+<div class="plain-table">
+{own["sections"]}
+</div>"""
+    else:
+        sections = f"""<h2>{f("brand_iphone_h2")}</h2>
+<p>{f("brand_iphone_body")} <a href="{pre}print-from-iphone/">{f("brand_iphone_link")}</a></p>"""
+    h1 = html.escape(own["h1"]) if "h1" in own else f("brand_h1")
+    models_h2 = html.escape(own["models_h2"]) if "models_h2" in own else f("brand_models_h2")
     others = " ".join(f'<a href="{pre}{slug(o)}/">{html.escape(o)}</a>' for o in POPULAR if o in BRANDS and o != b)
     indexed = is_brand_indexed(b, l)
     alts = alts_for(f"{slug(b)}/", INDEXED_LANGS) if (indexed and b in INDEXED_BRANDS_I18N) else None
@@ -765,22 +785,21 @@ def brand_page(b, l):
         fix_note = f'<p class="note">See also: <a href="{BASE}/fix/printer-not-working-after-macos-update/">macOS 27 &amp; 28 printer stopped working fix</a>, <a href="{BASE}/fix/macos-28-printer-drivers/">macOS 28 Rosetta 2 guide</a>, <a href="{BASE}/fix/rosetta-printer-driver-macos-27/">Rosetta vs. native drivers</a>{extra}.</p>'
     body = f"""
 <p class="note"><a href="{pre}">{t["crumb_home"]}</a> › <a href="{pre}brands/">{t["crumb_brands"]}</a> › {e}</p>
-<h1>{f("brand_h1")}</h1>
-<p class="lead">{f("brand_lead")}</p>
+<h1>{h1}</h1>
+<p class="lead">{own.get("lead") or f("brand_lead")}</p>
 {download_card(f("brand_ok"), l)}
 {fix_note}
-<h2>{f("brand_iphone_h2")}</h2>
-<p>{f("brand_iphone_body")} <a href="{pre}print-from-iphone/">{f("brand_iphone_link")}</a></p>
-<h2>{f("brand_models_h2")}</h2>
-<p>{t["brand_models_intro"]}</p>
+{sections}
+<h2>{models_h2}</h2>
+<p>{own.get("models_intro") or t["brand_models_intro"]}</p>
 {model_list(ms)}
 <h2>{t["faq_h2"]}</h2>
-{faq_list(qa)}
+{faq_html}
 {coffee_card(l)}
 <p>{t["other_brands"]} <span class="brands">{others} <a href="{pre}brands/">{t["all_brands_link"]}</a></span></p>
 """
     url = f"{pre}{slug(b)}/"
-    desc = fill(t["brand_desc"], b=b, n=n, macos=t["macos"])
+    desc = own.get("desc") or fill(t["brand_desc"], b=b, n=n, macos=t["macos"])
     indexed_ms = [m for m in ms if model_path(m) in INDEXED_MODELS]
     if indexed_ms:
         primary_ld = {
