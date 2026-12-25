@@ -33,6 +33,13 @@ class BrandContentTest(unittest.TestCase):
     def test_plain_drops_markup(self):
         self.assertEqual(plain('Use <a href="/x/">Tom &amp; Co</a>.'), "Use Tom & Co.")
 
+    def test_brother_driver_table_adds_up(self):
+        ids = [m["id"] for m in json.loads((ROOT / "docs" / "models.json").read_text()) if m["name"].startswith("Brother ")]
+        rows = re.findall(r"<tr><td>[^<]*</td><td>[^<]*</td><td>(\d+)</td>", BRAND_CONTENT["Brother"]["sections"])
+        brlaser = sum(i.startswith("brlaser-") for i in ids)
+        self.assertEqual(int(rows[0]), brlaser)
+        self.assertEqual(sum(map(int, rows)), len(ids))
+
     def test_docs_carry_every_entry(self):
         for brand, entry in BRAND_CONTENT.items():
             with self.subTest(brand=brand):
