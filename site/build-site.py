@@ -441,7 +441,7 @@ def model_page(m, b, siblings, is_indexed=False):
     if b == "Epson" or mid.startswith("escp2-"):
         notes.append("<p><strong>Black missing or faint?</strong> Run a nozzle check from the printer first: a clogged or empty black cartridge is the usual cause, and this driver can't read ink levels like Epson's did. Then make sure no color-only mode is picked under Resolution or Ink Set in Printer Features.</p>")
     if brlaser:
-        notes.append(f"<p>The {esc} is a Brother laser without PCL or AirPrint, so it uses the bundled native arm64 brlaser driver rather than Gutenprint. Duplex, toner save and resolution are in the print dialog under Printer Features.</p>")
+        notes.append(f"<p>The {esc} uses the bundled native arm64 brlaser driver rather than Gutenprint. Duplex, toner save and resolution are in the print dialog under Printer Features. If your model supports AirPrint and is on your network, macOS can also print to it without this package.</p>")
     if splix:
         notes.append(f"<p>The {esc} speaks Samsung's SPL printer language rather than PCL or PostScript, so it uses the bundled native arm64 SpliX driver rather than Gutenprint. Toner save, density and resolution are in the print dialog under Printer Features.</p>")
     if foo2:
@@ -1220,7 +1220,7 @@ If someone's printer stopped working on a Mac, check whether the model is in the
 ## Details
 
 - [Source code, issues and README]({REPO})
-- Drivers: Gutenprint {GUTENPRINT} ({engine_counts['Gutenprint']:,} models: inkjets and most lasers), brlaser {BRLASER} ({engine_counts['brlaser']:,} models: Brother lasers without PCL or AirPrint), SpliX {SPLIX} ({engine_counts['SpliX']:,} models: Samsung, Xerox and Dell SPL lasers), foo2zjs {FOO2} ({engine_counts['foo2zjs']:,} models: host-based HP, Oki, Konica Minolta, Dell and other lasers), HBPL v1 {HBPL1} ({engine_counts['HBPL']:,} models: Dell C1660w and C1760nw color LED printers), hpcups {HPLIP} ({engine_counts['hpcups']:,} models: USB-only HP DeskJet, OfficeJet, PSC and Photosmart inkjets), Brother PostScript ({engine_counts['Brother PostScript']:,} models: Brother lasers with BR-Script3)
+- Drivers: Gutenprint {GUTENPRINT} ({engine_counts['Gutenprint']:,} models: inkjets and most lasers), brlaser {BRLASER} ({engine_counts['brlaser']:,} models: Brother monochrome lasers), SpliX {SPLIX} ({engine_counts['SpliX']:,} models: Samsung, Xerox and Dell SPL lasers), foo2zjs {FOO2} ({engine_counts['foo2zjs']:,} models: host-based HP, Oki, Konica Minolta, Dell and other lasers), HBPL v1 {HBPL1} ({engine_counts['HBPL']:,} models: Dell C1660w and C1760nw color LED printers), hpcups {HPLIP} ({engine_counts['hpcups']:,} models: USB-only HP DeskJet, OfficeJet, PSC and Photosmart inkjets), Brother PostScript ({engine_counts['Brother PostScript']:,} models: Brother lasers with BR-Script3)
 - [Print from iPhone or iPad]({BASE}/print-from-iphone/): the package adds an app that shares any printer on the Mac over AirPrint, including USB printers. Off by default; the Mac has to stay on.
 - Not covered: scanners and Brother DCP-T/MFC-T ink tanks. Printers that support AirPrint need no driver.
 
@@ -1251,7 +1251,7 @@ llms_full_parts = [
     + "\n".join(f"{i}. {step}" for i, step in enumerate(en["steps"], 1)),
     "## Driver Engines\n\n"
     f"- **Gutenprint {GUTENPRINT}** ({engine_counts['Gutenprint']:,} models): native arm64 driver for Canon, Epson, HP, Ricoh, Kyocera, Xerox, Oki, Sharp, Lexmark, and other inkjets and PCL/PostScript lasers.\n"
-    f"- **brlaser {BRLASER}** ({engine_counts['brlaser']:,} models): native arm64 driver for Brother monochrome lasers without PCL or AirPrint (e.g., HL-1110, HL-1210W, HL-2130, HL-2240D, HL-2270DW, HL-L2310D, DCP-L2510D).\n"
+    f"- **brlaser {BRLASER}** ({engine_counts['brlaser']:,} models): native arm64 driver for Brother monochrome lasers (e.g., HL-1110, HL-1210W, HL-2130, HL-2240D, HL-2270DW, HL-L2310D, DCP-L2510D).\n"
     f"- **SpliX {SPLIX}** ({engine_counts['SpliX']:,} models): native arm64 driver for Samsung, Xerox, and Dell SPL lasers (e.g., Samsung M2020, M2070, ML-1865, SCX-3400, Xerox Phaser 3020).\n"
     f"- **foo2zjs {FOO2}** ({engine_counts['foo2zjs']:,} models): native arm64 driver for host-based HP, Oki, Konica Minolta, Dell, and other lasers (including HP LaserJet 1018, 1020, P1005, P1006, P1007, P1008, Pro P1102, M1120 MFP).\n"
     f"- **HBPL v1 {HBPL1}** ({engine_counts['HBPL']:,} models): native arm64 color LED driver for Dell C1660w and C1760nw.\n"
