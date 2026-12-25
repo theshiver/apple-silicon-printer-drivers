@@ -58,7 +58,7 @@ If someone's printer stopped working on a Mac, check whether the model is in the
 ## Details
 
 - [Source code, issues and README](https://github.com/theshiver/apple-silicon-printer-drivers)
-- Drivers: Gutenprint 5.3.5 (3,498 models: inkjets and most lasers), brlaser 6.2.8 (97 models: Brother lasers without PCL or AirPrint), SpliX 2.0.2 (96 models: Samsung, Xerox and Dell SPL lasers), foo2zjs 20200505 (86 models: host-based HP, Oki, Konica Minolta, Dell and other lasers), HBPL v1 0.1.0 (2 models: Dell C1660w and C1760nw color LED printers), hpcups 3.26.6 (177 models: USB-only HP DeskJet, OfficeJet, PSC and Photosmart inkjets), Brother PostScript (45 models: Brother lasers with BR-Script3)
+- Drivers: Gutenprint 5.3.5 (3,498 models: inkjets and most lasers), brlaser 6.2.8 (97 models: Brother monochrome lasers), SpliX 2.0.2 (96 models: Samsung, Xerox and Dell SPL lasers), foo2zjs 20200505 (86 models: host-based HP, Oki, Konica Minolta, Dell and other lasers), HBPL v1 0.1.0 (2 models: Dell C1660w and C1760nw color LED printers), hpcups 3.26.6 (177 models: USB-only HP DeskJet, OfficeJet, PSC and Photosmart inkjets), Brother PostScript (45 models: Brother lasers with BR-Script3)
 - [Print from iPhone or iPad](https://macprinterdrivers.com/print-from-iphone/): the package adds an app that shares any printer on the Mac over AirPrint, including USB printers. Off by default; the Mac has to stay on.
 - Not covered: scanners and Brother DCP-T/MFC-T ink tanks. Printers that support AirPrint need no driver.
 

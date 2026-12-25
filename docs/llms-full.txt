@@ -22,7 +22,7 @@
 ## Driver Engines
 
 - **Gutenprint 5.3.5** (3,498 models): native arm64 driver for Canon, Epson, HP, Ricoh, Kyocera, Xerox, Oki, Sharp, Lexmark, and other inkjets and PCL/PostScript lasers.
-- **brlaser 6.2.8** (97 models): native arm64 driver for Brother monochrome lasers without PCL or AirPrint (e.g., HL-1110, HL-1210W, HL-2130, HL-2240D, HL-2270DW, HL-L2310D, DCP-L2510D).
+- **brlaser 6.2.8** (97 models): native arm64 driver for Brother monochrome lasers (e.g., HL-1110, HL-1210W, HL-2130, HL-2240D, HL-2270DW, HL-L2310D, DCP-L2510D).
 - **SpliX 2.0.2** (96 models): native arm64 driver for Samsung, Xerox, and Dell SPL lasers (e.g., Samsung M2020, M2070, ML-1865, SCX-3400, Xerox Phaser 3020).
 - **foo2zjs 20200505** (86 models): native arm64 driver for host-based HP, Oki, Konica Minolta, Dell, and other lasers (including HP LaserJet 1018, 1020, P1005, P1006, P1007, P1008, Pro P1102, M1120 MFP).
 - **HBPL v1 0.1.0** (2 models): native arm64 color LED driver for Dell C1660w and C1760nw.
@@ -402,7 +402,7 @@ If your printer is USB-only or predates AirPrint (such as the HP LaserJet 1010, 
 
 | Option | Works for old USB HP lasers? | HP account required? | Native arm64 (no Rosetta)? |
 | --- | --- | --- | --- |
-| **Native Apple Silicon package** | Yes (592 HP models) | No | Yes (Gutenprint + foo2zjs) |
+| **Native Apple Silicon package** | Yes (592 HP models) | No | Yes (Gutenprint, hpcups, foo2zjs and SpliX) |
 | Built-in AirPrint | No (network AirPrint models only) | No | Yes |
 | HP Smart / HP Easy Start | Many legacy models dropped | Yes (HP Smart) | Varies by model |
 
