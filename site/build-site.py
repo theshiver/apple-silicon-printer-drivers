@@ -469,6 +469,10 @@ def model_page(m, b, siblings, is_indexed=False):
         (f"Why does my {name} say “The printer software is not compatible with this device”?",
          f"{b}'s Mac driver for the {name} is Intel-only, and macOS 27 Golden Gate marks Intel-only printer drivers as incompatible. Install this package, restart the Mac once, then unplug and re-plug the printer."),
     ]
+    bw = "; for black &amp; white set Color Model to Grayscale."
+    if mid == "bjc-PIXMA-MX885":  # an owner tested each mode, issue #25
+        bw = (f". Automatic, “600x600 DPI” and “300x300 DPI DRAFT” work. Don't choose Grayscale under Color Model or “600x600 DPI DRAFT”: "
+              f"an owner found that <a href=\"{REPO}/issues/25\">the MX885 takes the job but prints nothing</a>.")
     body = f"""
 <p class="note"><a href="{BASE}/">Home</a> › <a href="{brand_url}">{html.escape(brand_label)}</a> › {esc}</p>
 <h1>{esc} driver for Mac</h1>
@@ -480,7 +484,7 @@ def model_page(m, b, siblings, is_indexed=False):
 <h2>Why did my {esc} stop working?</h2>
 <p>{html.escape(b)}'s own Mac driver for this printer was built for Intel Macs only. On Apple Silicon it ran through Rosetta, but macOS 27 Golden Gate marks Intel-only printer drivers as incompatible, so System Settings now says <em>“The printer software is not compatible with this device”</em>. This package replaces it with {driver}{", which macOS uses without any Intel code" if brps else ", compiled natively for Apple Silicon"}.</p>
 {"".join(notes)}{extra_notes}
-<p><strong>Print quality and black &amp; white:</strong> in the print dialog open Printer Features (Printer Options on macOS 27). Quality is under Resolution; for black &amp; white set Color Model to Grayscale. Ink and toner levels can't be shown by open source drivers.</p>
+<p><strong>Print quality and black &amp; white:</strong> in the print dialog open Printer Features (Printer Options on macOS 27). Quality is under Resolution{bw} Ink and toner levels can't be shown by open source drivers.</p>
 <h2>Questions</h2>
 {faq_list(qa)}
 <details><summary>Advanced: set it up from Terminal</summary>

@@ -553,7 +553,7 @@ TIER1_SPECIFIC_NOTES = {
     ),
     "canon/pixma-mp250": (
         "The Canon PIXMA MP250 is a classic USB all-in-one inkjet whose official Canon driver stopped at Intel Macs. "
-        "Restart once after installing if Canon's old driver was ever installed on this Mac, then print to the new “macprinterdrivers.com” queue. Printing only (no scanner driver)."
+        "Restart once after installing if Canon's old driver was ever installed on this Mac, then print to “Canon PIXMA MP250 - CUPS+Gutenprint”. Printing only (no scanner driver)."
     ),
     "canon/pixma-mp495": (
         "The Canon PIXMA MP495 wireless all-in-one inkjet predates AirPrint and prints over USB or Wi-Fi via native arm64 Gutenprint. "
