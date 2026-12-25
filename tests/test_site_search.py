@@ -32,6 +32,7 @@ class SearchTest(unittest.TestCase):
             "HP Deskjet F4280": "HP Deskjet f4200 Series",
             "HP Deskjet D1560": "HP Deskjet d1500 Series",
             "deskjet 1515": "HP Deskjet 1510 Series",
+            "HP DeskJet Ink Advantage 1216": "HP Deskjet 1200 Series",  # added by hand in EXTRA_HP_ALIASES
             # model number stuck to the letters or the brand
             "HL1110": "Brother HL-1110 series",
             "brother dcp7065": "Brother DCP-7065DN",
