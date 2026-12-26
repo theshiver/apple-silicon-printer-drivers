@@ -22,8 +22,8 @@ FIRMWARE = {"HP LaserJet 1000": "sihp1000.dl", "HP LaserJet 1005": "sihp1005.dl"
 # Other names for a model upstream lists twice; the first spelling is the one we keep.
 SKIP = {"Generic-OAKT_Printer", "Generic-ZjStream_Printer", "Minolta-magicolor_2430_DL"}
 BRANDS = {"KONICA MINOLTA": "Konica Minolta", "Fuji Xerox": "Fuji Xerox"}
-# Print dialog names for what cgpdftoraster needs; 1-bit like SpliX, banded for color.
-GRAY = "<</cupsColorSpace 3/cupsColorOrder 0/cupsBitsPerColor 1>>setpagedevice"
+# Print dialog names for what cgpdftoraster needs; 8 bits per color, screened in rastertofoo.c.
+GRAY = "<</cupsColorSpace 3/cupsColorOrder 0/cupsBitsPerColor 8>>setpagedevice"
 CMYK = "<</cupsColorSpace 1/cupsColorOrder 0/cupsBitsPerColor 8>>setpagedevice"
 
 stub = pathlib.Path(tempfile.mkdtemp())

@@ -1,5 +1,6 @@
-"""Regression tests for cupsBytesPerLine validation in build/rastertofoo.c."""
+"""Regression tests for raster validation, gray screening and the firmware wait in build/rastertofoo.c."""
 import os
+import socket
 from pathlib import Path
 import struct
 import subprocess
@@ -96,12 +97,15 @@ STUB_SIDECHANNEL_H = """\
 #ifndef STUB_SIDECHANNEL_H
 #define STUB_SIDECHANNEL_H
 
+#define CUPS_SC_FD 4
+
 typedef enum {
     CUPS_SC_CMD_GET_DEVICE_ID = 4
 } cups_sc_command_t;
 
 typedef enum {
     CUPS_SC_STATUS_OK = 0,
+    CUPS_SC_STATUS_TIMEOUT = 2,
     CUPS_SC_STATUS_NOT_IMPLEMENTED = 4
 } cups_sc_status_t;
 
@@ -130,6 +134,7 @@ struct cups_raster_s {
 static ppd_size_t g_size = { "Letter", 612.0f, 792.0f };
 static ppd_file_t g_ppd = { 1, &g_size };
 static ppd_attr_t g_color_attr = { "foo2Args", "Letter", "-g1024x16 -p1" };
+static ppd_attr_t g_firmware_attr = { "foo2Firmware", "", "test.dl" };
 static ppd_attr_t g_gray_attr = { "foo2GrayArgs", "Letter", "-g1024x16 -p1" };
 
 ppd_file_t *ppdOpenFile(const char *filename)
@@ -145,6 +150,8 @@ ppd_attr_t *ppdFindAttr(ppd_file_t *ppd, const char *name, const char *spec)
         return &g_color_attr;
     if (strcmp(name, "foo2GrayArgs") == 0)
         return &g_gray_attr;
+    if (strcmp(name, "foo2Firmware") == 0 && getenv("STUB_DEVICE"))
+        return &g_firmware_attr;
     return NULL;
 }
 
@@ -156,10 +163,21 @@ void ppdClose(ppd_file_t *ppd)
 cups_sc_status_t cupsSideChannelDoRequest(
     cups_sc_command_t command, char *data, int *datalen, double timeout)
 {
+    /* STUB_DEVICE: one letter per request, the last one repeating: s(ilent), n(o firmware), f(irmware) */
+    static int calls = 0;
+    const char *device = getenv("STUB_DEVICE");
     (void)command;
-    (void)data;
-    (void)datalen;
     (void)timeout;
+    if (device) {
+        size_t last = strlen(device) - 1, i = (size_t)calls++;
+        char c = device[i < last ? i : last];
+        if (c == 's') {
+            usleep(20000);
+            return CUPS_SC_STATUS_TIMEOUT;
+        }
+        *datalen = snprintf(data, (size_t)*datalen, "MFG:HP;MDL:X;%s", c == 'f' ? "FWVER:1;" : "");
+        return CUPS_SC_STATUS_OK;
+    }
     return CUPS_SC_STATUS_NOT_IMPLEMENTED;
 }
 
@@ -290,6 +308,7 @@ class RastertofooValidationTest(unittest.TestCase):
             str(stub_c),
             "-o",
             str(cls.binary),
+            "-lm",
         ]
         res = subprocess.run(cmd, capture_output=True, text=True)
         if res.returncode != 0:
@@ -434,6 +453,67 @@ class RastertofooValidationTest(unittest.TestCase):
         self.assert_accepted(
             "srgb_valid", 1024, 1, 8, 3072, CUPS_ORDER_CHUNKED, CUPS_CSPACE_SRGB
         )
+
+    def test_undersized_gray8_rejected(self):
+        self.assert_rejected_cleanly(
+            "gray8_bpl128", 1024, 1, 8, 128, CUPS_ORDER_CHUNKED, CUPS_CSPACE_K
+        )
+
+    def test_gray8_screen_coverage(self):
+        """White stays clean, black stays solid, and grays print about as dark as asked."""
+        for level in (0, 1, 64, 128, 192, 254, 255):
+            with self.subTest(level=level):
+                ras = make_raster_case(
+                    self.tmp / f"gray8_{level}.ras", 1024, 16, 8, 1024,
+                    CUPS_ORDER_CHUNKED, CUPS_CSPACE_K, level,
+                )
+                res = self.run_filter(ras)
+                self.assertEqual(res.returncode, 0, res.stderr)
+                plane = res.stdout[len(b"P4\n1024 16\n"):]
+                self.assertEqual(len(plane), 1024 * 16 // 8)
+                ink = sum(bin(b).count("1") for b in plane) / (1024 * 16)
+                if level in (0, 255):
+                    self.assertEqual(ink, level / 255)
+                else:
+                    self.assertAlmostEqual(ink, level / 255, delta=0.03)
+
+    def run_with_device(self, device: str, timeout: float = 20):
+        """Run a job on a printer that needs firmware, with a side channel on fd 4."""
+        ras = make_raster_case(
+            self.tmp / "firmware.ras", 1024, 1, 1, 128, CUPS_ORDER_CHUNKED, CUPS_CSPACE_K
+        )
+        ours, theirs = socket.socketpair()
+
+        def side_channel():
+            os.dup2(theirs.fileno(), 4)
+            os.set_inheritable(4, True)
+
+        env = {**os.environ, "PPD": str(self.ppd), "ASAN_OPTIONS": "detect_leaks=0",
+               "STUB_DEVICE": device, "FOO2_LOADER_WAIT": "2"}
+        with ours, theirs:
+            return subprocess.run(
+                [str(self.binary), "1", "user", "title", "1", "", str(ras)],
+                capture_output=True, env=env, close_fds=False,
+                preexec_fn=side_channel, timeout=timeout,
+            )
+
+    def test_page_waits_for_firmware(self):
+        for device in ("f", "nf", "sssf", "ssnf"):
+            with self.subTest(device=device):
+                res = self.run_with_device(device)
+                self.assertEqual(res.returncode, 0, res.stderr)
+                self.assertTrue(res.stdout.startswith(b"P4\n"))
+
+    def test_nothing_sent_without_firmware(self):
+        res = self.run_with_device("n")
+        self.assertEqual(res.returncode, 1)
+        self.assertEqual(res.stdout, b"")
+        self.assertIn(b"ERROR: The printer's firmware isn't running", res.stderr)
+
+    def test_nothing_sent_while_printer_is_off(self):
+        with self.assertRaises(subprocess.TimeoutExpired) as caught:
+            self.run_with_device("s", timeout=3)
+        self.assertFalse(caught.exception.stdout)
 
 
 if __name__ == "__main__":
