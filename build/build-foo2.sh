@@ -37,7 +37,7 @@ for T in foo2zjs foo2xqx foo2lava foo2qpdl foo2hbpl2 foo2hiperc foo2oak foo2slx 
   cc -arch arm64 -mmacosx-version-min=12.0 -o "$OUT/libexec/rastertofoo-$T" "$W/rastertofoo.o" "$W/$T.o" "$W/jbig.o" "$W/jbig_ar.o" -lcups -lcupsimage
   codesign -s - -f "$OUT/libexec/rastertofoo-$T"
 done
-cc $FLAGS -o "$OUT/libexec/foo2-firmware-loader" "$HERE/foo2-firmware-loader.c"
+cc $FLAGS -o "$OUT/libexec/foo2-firmware-loader" "$HERE/foo2-firmware-loader.c" -lcups
 codesign -s - -f "$OUT/libexec/foo2-firmware-loader"
 
 # The firmware images become the .dl stream the printer expects, as upstream's getweb does.

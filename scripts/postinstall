@@ -143,7 +143,8 @@ for f in /etc/cups/ppd/*.ppd; do
     { [ -z "$GPVER" ] || grep -qs "CUPS+Gutenprint v$GPVER\"" "$f"; } && ! grep -qsE 'PageSize\[[0-9]+,[0-9]' "$f" && continue
     ID=$(sed -n 's/^\*StpDriverName:[[:space:]]*"\(.*\)"/\1/p' "$f")
   elif grep -qs "$GP/libexec/rastertofoo-" "$f"; then
-    grep -qs 'ColorModel CMYK.*cupsColorSpace 6' "$f" || continue
+    # 1-bit gray fills the memory of host-based lasers on full-page pictures; the current PPDs use 8-bit
+    grep -qsE 'ColorModel (CMYK.*cupsColorSpace 6|Gray.*cupsBitsPerColor 1>>)' "$f" || continue
     ID=foo2-$(sed -n 's/^\*ModelName: "\(.*\)"/\1/p' "$f" | tr 'A-Z' 'a-z' | sed -E 's/[^a-z0-9]+/-/g; s/^-//; s/-$//')
   else
     continue
