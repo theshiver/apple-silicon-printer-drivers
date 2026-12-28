@@ -678,15 +678,14 @@ esac
         self.assertEqual(requests, [4])
         self.assertTrue(run.stdout.startswith(b"\033%-12345X@PJL JOB"))
 
-    def test_foo2_sends_firmware_before_the_job_after_power_on(self):
-        firmware = (PAYLOAD / "share/foo2zjs/firmware/sihpP1006.dl").read_bytes()
-        run, requests = self.run_filter_against_backend(["MFG:HP;MDL:P1006;", "MFG:HP;MDL:P1006;FWVER:20071220;"], loader_wait=0)
-        self.assertEqual(run.returncode, 0, run.stderr)
-        self.assertEqual(requests, [4, 4])  # ask, confirm
-        self.assertTrue(run.stdout.startswith(firmware))
-        self.assertTrue(run.stdout[len(firmware):].startswith(b"\033%-12345X@PJL JOB"))
+    def test_foo2_fails_the_job_when_the_firmware_never_starts(self):
+        # sent in the job's own USB session, the firmware hangs a real LaserJet 1020
+        run, _ = self.run_filter_against_backend(["MFG:HP;MDL:P1006;"], loader_wait=0)
+        self.assertEqual(run.returncode, 1, run.stderr)
+        self.assertEqual(run.stdout, b"")
+        self.assertIn(b"firmware isn't running", run.stderr)
 
-    def test_foo2_waits_for_the_loader_instead_of_sending_firmware_twice(self):
+    def test_foo2_waits_for_the_loader_before_sending_the_page(self):
         run, requests = self.run_filter_against_backend(
             ["MFG:HP;MDL:P1006;", "MFG:HP;MDL:P1006;", "MFG:HP;MDL:P1006;FWVER:20071220;"])
         self.assertEqual(run.returncode, 0, run.stderr)
@@ -728,7 +727,7 @@ fi
         lines = uploads.read_text().splitlines()
         self.assertEqual(lines, [f'usb://Hewlett-Packard/HP%20LaserJet%201020?serial=ABC|{PAYLOAD / "share/foo2zjs/firmware/sihp1020.dl"}'])
 
-    def run_loader_against_silent_printer(self, upload):
+    def run_loader_against_silent_printer(self, upload, timeout=10):
         """A 1018 that never reports FWVER; upload is what the backend does when sent the file."""
         uploads = self.root / "uploads.log"
         fake_usb = self.bin / "fake-usb"
@@ -740,10 +739,10 @@ else
   {upload}
 fi
 ''')
-        env = {**os.environ, "FOO2_USB_BACKEND": str(fake_usb), "FOO2_CHECK_SECONDS": "0", "FOO2_UPLOAD_TIMEOUT": "1",
+        env = {**os.environ, "FOO2_USB_BACKEND": str(fake_usb), "FOO2_CHECK_SECONDS": "0", "FOO2_UPLOAD_TIMEOUT": str(timeout),
                "FOO2_FIRMWARE_DIR": str(PAYLOAD / "share/foo2zjs/firmware") + "/"}
         run = subprocess.run([str(PAYLOAD / "libexec/foo2-firmware-loader"), "--once"],
-                             env=env, capture_output=True, text=True, timeout=15)
+                             env=env, capture_output=True, text=True, timeout=40)
         self.assertEqual(run.returncode, 0, run.stderr)
         return run.stderr, uploads.read_text().splitlines()
 
@@ -753,7 +752,8 @@ fi
         self.assertIn("giving up", log)
 
     def test_foo2_firmware_loader_stops_a_stuck_upload(self):
-        log, uploads = self.run_loader_against_silent_printer("exec sleep 30")
+        log, uploads = self.run_loader_against_silent_printer(
+            "echo 'INFO: Sending data to printer.' >&2; exec sleep 60", timeout=4)
         self.assertEqual(len(uploads), 1, log)
         self.assertIn("timed out", log)
 

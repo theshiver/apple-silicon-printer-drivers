@@ -22,8 +22,11 @@ FIRMWARE = {"HP LaserJet 1000": "sihp1000.dl", "HP LaserJet 1005": "sihp1005.dl"
 # Other names for a model upstream lists twice; the first spelling is the one we keep.
 SKIP = {"Generic-OAKT_Printer", "Generic-ZjStream_Printer", "Minolta-magicolor_2430_DL"}
 BRANDS = {"KONICA MINOLTA": "Konica Minolta", "Fuji Xerox": "Fuji Xerox"}
-# Print dialog names for what cgpdftoraster needs; 8 bits per color, screened in rastertofoo.c.
-GRAY = "<</cupsColorSpace 3/cupsColorOrder 0/cupsBitsPerColor 8>>setpagedevice"
+# Print dialog names for what cgpdftoraster needs; 1-bit like SpliX, banded for color.
+GRAY = "<</cupsColorSpace 3/cupsColorOrder 0/cupsBitsPerColor 1>>setpagedevice"
+# The firmware printers have about 2 MB of memory, and full-page pictures in that dither overflow it.
+# They get 8 bits, screened in rastertofoo.c: it compresses well, but makes small gray text coarser.
+GRAY_SCREENED = GRAY.replace("cupsBitsPerColor 1", "cupsBitsPerColor 8")
 CMYK = "<</cupsColorSpace 1/cupsColorOrder 0/cupsBitsPerColor 8>>setpagedevice"
 
 stub = pathlib.Path(tempfile.mkdtemp())
@@ -157,7 +160,7 @@ def write_ppd(path, name, ppd):
              f"*DefaultResolution: {dpi}",
              f'*Resolution {dpi}: "<</HWResolution[{res.group(1)} {res.group(2)}]>>setpagedevice"', "*CloseUI: *Resolution"]
     text += ["*OpenUI *ColorModel/Color Mode: PickOne", "*OrderDependency: 10 AnySetup *ColorModel",
-             f"*DefaultColorModel: {'CMYK' if color else 'Gray'}", f'*ColorModel Gray/Grayscale: "{GRAY}"']
+             f"*DefaultColorModel: {'CMYK' if color else 'Gray'}", f'*ColorModel Gray/Grayscale: "{GRAY_SCREENED if name in FIRMWARE else GRAY}"']
     if color:
         text.append(f'*ColorModel CMYK/Color: "{CMYK}"')
     text.append("*CloseUI: *ColorModel")
