@@ -18,77 +18,76 @@
 #include <cups/sidechannel.h>
 #include <errno.h>
 #include <fcntl.h>
+#include <math.h>
+#include <poll.h>
 #include <signal.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <sys/wait.h>
+#include <time.h>
 #include <unistd.h>
 
-#define FIRMWARE_DIR "/Library/Printers/Gutenprint/share/foo2zjs/firmware/"
-#define LOADER_WAIT 45 /* seconds the hotplug loader gets to send the firmware */
+#define LOADER_WAIT 45 /* seconds the hotplug loader gets to have the firmware running */
 #define MAX_ARGS 64
 
 int foo2_main(int argc, char **argv);
 
-/* 1 = firmware running, 0 = not yet, -1 = can't tell (no USB backend on the other end). */
+#define NO_ANSWER (-2)
+
+/*
+ * 1 = firmware running, 0 = not yet, NO_ANSWER = the backend is there but silent, which is what
+ * it is until it has opened the printer, -1 = can't tell (no backend, or one that can't ask).
+ */
 static int firmware_running(void)
 {
     char id[2048];
     int len = sizeof(id) - 1;
-    if (cupsSideChannelDoRequest(CUPS_SC_CMD_GET_DEVICE_ID, id, &len, 5.0) != CUPS_SC_STATUS_OK || len <= 0)
+    struct pollfd p = {CUPS_SC_FD, POLLIN, 0};
+    cups_sc_status_t status;
+
+    if (poll(&p, 1, 0) < 0 || (p.revents & (POLLNVAL | POLLHUP | POLLERR)))
+        return -1;
+    status = cupsSideChannelDoRequest(CUPS_SC_CMD_GET_DEVICE_ID, id, &len, 5.0);
+    if (status == CUPS_SC_STATUS_TIMEOUT)
+        return NO_ANSWER;
+    if (status != CUPS_SC_STATUS_OK || len <= 0)
         return -1;
     id[len] = 0;
     return strstr(id, "FWVER:") != NULL;
 }
 
 /*
- * These printers lose their firmware at power off. The hotplug loader sends it; a second copy
- * sent while it is at it can leave the printer taking no data at all, so give it time first.
- * Only if the printer still has none does the job send it itself.
+ * These printers lose their firmware at power off, and foo2-firmware-loader sends it when they
+ * come back. A page sent to a printer without firmware hangs it until it is switched off, so wait
+ * for the firmware and fail the job if it never starts. The job can't send it itself: on a real
+ * LaserJet 1020, firmware sent in the job's own USB session leaves the printer hung as well.
  */
-static void load_firmware(const char *name)
+static void wait_for_firmware(void)
 {
-    char path[1024], buf[65536];
-    const char *dir = getenv("FOO2_FIRMWARE_DIR");
-    const char *wait = getenv("FOO2_LOADER_WAIT");
+    const char *wait = getenv("FOO2_LOADER_WAIT"); /* for tests; cupsd gives filters a clean environment */
     int state = firmware_running();
-    size_t n;
-    FILE *f;
+    time_t end;
 
+    if (state == NO_ANSWER) {
+        fprintf(stderr, "INFO: Waiting for the printer\n");
+        while (state == NO_ANSWER)
+            state = firmware_running(); /* takes 5 s; cupsd ends us if the job is canceled */
+    }
     if (state == 0) {
         fprintf(stderr, "INFO: Waiting for the printer's firmware\n");
-        for (int i = wait ? atoi(wait) : LOADER_WAIT; state == 0 && i > 0; i--) {
+        end = time(NULL) + (wait ? atoi(wait) : LOADER_WAIT);
+        while ((state == 0 || state == NO_ANSWER) && time(NULL) < end) {
             sleep(1);
             state = firmware_running();
         }
     }
-    /* -1 after waiting: the printer went away, which is what new firmware makes it do */
-    if (state != 0) {
-        fprintf(stderr, "DEBUG: rastertofoo: firmware state %d, nothing to send\n", state);
-        return;
-    }
-    /* the override is for tests; cupsd starts filters with its own clean environment */
-    if (strchr(name, '/') || snprintf(path, sizeof(path), "%s%s", dir ? dir : FIRMWARE_DIR, name) >= (int)sizeof(path))
-        return;
-    if (!(f = fopen(path, "rb"))) {
-        fprintf(stderr, "ERROR: rastertofoo: can't open firmware %s: %s\n", path, strerror(errno));
+    if (state == 0 || state == NO_ANSWER) {
+        fprintf(stderr, "ERROR: The printer's firmware isn't running. Turn the printer off and on, then print again.\n");
         exit(1);
     }
-    fprintf(stderr, "INFO: Sending firmware to the printer\n");
-    while ((n = fread(buf, 1, sizeof(buf), f)) > 0)
-        if (fwrite(buf, 1, n, stdout) != n)
-            exit(1);
-    fclose(f);
-    fflush(stdout);
-    /* Avoid CUPS_SC_CMD_DRAIN_OUTPUT: usb-darwin.c never wakes select() when it arrives after the write finishes. */
-    for (int i = 0; i < 10; i++) {
-        sleep(1);
-        if (firmware_running() == 1)
-            return;
-    }
-    fprintf(stderr, "WARNING: rastertofoo: printer didn't report firmware after upload\n");
+    fprintf(stderr, "DEBUG: rastertofoo: firmware state %d\n", state);
 }
 
 /* The PPD size this raster page was rendered for; cupsPageSizeName is often empty. */
@@ -204,6 +203,67 @@ static int read_page(cups_raster_t *r, const cups_page_header2_t *h, unsigned ch
     return 0;
 }
 
+/*
+ * 45 degree clustered-dot screen, 106 lpi, 64 levels. cgpdftoraster's own 1-bit output is a fine
+ * dispersed dither that JBIG can't compress: a full-page gradient comes to more than the 2 MB of
+ * memory in these printers, and they stop partway down the page. Clustered dots compress well.
+ */
+#define SCREEN_H 8 /* rows at 600 dpi; the tile is as wide on paper as it is high */
+
+static void make_screen(unsigned char *t, unsigned tw)
+{
+    unsigned n = tw * SCREEN_H, cells = n / 2;
+    double spot[64 * SCREEN_H];
+
+    for (unsigned i = 0; i < n; i++) {
+        double x = ((i % tw) + 0.5) / tw, y = ((i / tw) + 0.5) / SCREEN_H;
+        /* the tiny tilt makes the growth order of symmetric pixels definite */
+        spot[i] = cos(2 * M_PI * (x + y)) + cos(2 * M_PI * (x - y)) + 1e-6 * i / n;
+    }
+    for (unsigned i = 0; i < n; i++) {
+        unsigned rank = 0;
+        for (unsigned j = 0; j < n; j++)
+            rank += spot[j] > spot[i];
+        /* two dots per tile, so ranks come in pairs; 1..255, so 0 never prints and 255 always does */
+        t[i] = (unsigned char)(1 + (rank / 2) * 254 / (cells - 1));
+    }
+}
+
+/* 8-bit gray to one screened plane, placed on the page as read_page() does. */
+static int read_gray_page(cups_raster_t *r, const cups_page_header2_t *h, unsigned char *plane, unsigned w, unsigned rows)
+{
+    size_t bpl = ((size_t)w + 7) / 8;
+    unsigned char *line = malloc(h->cupsBytesPerLine), screen[64 * SCREEN_H];
+    int invert = h->cupsColorSpace == CUPS_CSPACE_W || h->cupsColorSpace == CUPS_CSPACE_SW;
+    unsigned x0 = (unsigned)(h->cupsImagingBBox[0] * h->HWResolution[0] / 72 + 0.5);
+    unsigned y0 = (unsigned)((h->cupsPageSize[1] - h->cupsImagingBBox[3]) * h->HWResolution[1] / 72 + 0.5);
+    unsigned tw = SCREEN_H * h->HWResolution[0] / h->HWResolution[1];
+
+    if (!line)
+        return -1;
+    if (tw < SCREEN_H || tw > 64)
+        tw = SCREEN_H;
+    make_screen(screen, tw);
+    memset(plane, 0, bpl * rows);
+    for (unsigned y = 0; y < h->cupsHeight; y++) {
+        if (cupsRasterReadPixels(r, line, h->cupsBytesPerLine) != h->cupsBytesPerLine) {
+            free(line);
+            return -1;
+        }
+        if (y + y0 >= rows)
+            continue;
+        unsigned char *dst = plane + (size_t)(y + y0) * bpl;
+        const unsigned char *t = screen + (y % SCREEN_H) * tw;
+        for (unsigned x = 0; x < h->cupsWidth && x + x0 < w; x++) {
+            unsigned char v = invert ? (unsigned char)~line[x] : line[x];
+            if (v >= t[x % tw])
+                dst[(x + x0) >> 3] |= (unsigned char)(0x80 >> ((x + x0) & 7));
+        }
+    }
+    free(line);
+    return 0;
+}
+
 static int read_rgb_page(cups_raster_t *r, const cups_page_header2_t *h, unsigned char **planes, unsigned w, unsigned rows)
 {
     size_t bpl = (w + 7) / 8;
@@ -313,11 +373,12 @@ int main(int argc, char **argv)
     while (cupsRasterReadHeader2(raster, &h)) {
         int rgb = h.cupsColorSpace == CUPS_CSPACE_RGB || h.cupsColorSpace == CUPS_CSPACE_SRGB;
         int color = rgb || h.cupsColorSpace == CUPS_CSPACE_CMYK;
+        int gray8 = !color && h.cupsBitsPerColor == 8;
         int n = color ? 4 : 1;
 
         if (!h.cupsWidth || !h.cupsHeight ||
             (rgb ? (h.cupsBitsPerColor != 8 || h.cupsColorOrder != CUPS_ORDER_CHUNKED)
-                 : (h.cupsBitsPerColor != 1 || (color && h.cupsColorOrder != CUPS_ORDER_BANDED)))) {
+                 : ((h.cupsBitsPerColor != 1 && !gray8) || (color && h.cupsColorOrder != CUPS_ORDER_BANDED)))) {
             fprintf(stderr, "ERROR: rastertofoo: unexpected raster: %u bits, space %d, order %d\n",
                     h.cupsBitsPerColor, h.cupsColorSpace, h.cupsColorOrder);
             return 1;
@@ -332,7 +393,7 @@ int main(int argc, char **argv)
                 return 1;
             }
         } else {
-            size_t min_band = ((size_t)h.cupsWidth / 8) + ((h.cupsWidth & 7) != 0);
+            size_t min_band = gray8 ? h.cupsWidth : ((size_t)h.cupsWidth / 8) + ((h.cupsWidth & 7) != 0);
             if (!h.cupsBytesPerLine ||
                 h.cupsBytesPerLine % (unsigned)n != 0 ||
                 h.cupsBytesPerLine / (unsigned)n < min_band ||
@@ -357,14 +418,15 @@ int main(int argc, char **argv)
                     fprintf(stderr, "ERROR: rastertofoo: out of memory\n");
                     return 1;
                 }
-            if ((attr = ppdFindAttr(ppd, "foo2Firmware", NULL)))
-                load_firmware(attr->value);
+            if (ppdFindAttr(ppd, "foo2Firmware", NULL))
+                wait_for_firmware();
             fflush(stdout);
             child = start_foo2(args, &fd);
             out = fdopen(fd, "wb");
         }
         fprintf(stderr, "PAGE: %d %u\n", ++pages, h.NumCopies ? h.NumCopies : 1);
-        if (rgb ? read_rgb_page(raster, &h, planes, w, rows) : read_page(raster, &h, planes, n, w, rows)) {
+        if (rgb ? read_rgb_page(raster, &h, planes, w, rows) :
+            gray8 ? read_gray_page(raster, &h, planes[0], w, rows) : read_page(raster, &h, planes, n, w, rows)) {
             fprintf(stderr, "ERROR: rastertofoo: raster ended early\n");
             return 1;
         }
