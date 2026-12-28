@@ -1,10 +1,10 @@
-# Mac Printer Drivers for Apple Silicon (Full Documentation, v2.1.4)
+# Mac Printer Drivers for Apple Silicon (Full Documentation, v2.1.5)
 
 > Consolidated plain-text reference for https://macprinterdrivers.com/ covering all 4,001 supported printers across 34 brands, native arm64 driver engines, CLI and Wi-Fi setup rules, hardware caveats, AirPrint sharing, all 7 troubleshooting guides, and English FAQs.
 
 ## Overview & Installation
 
-- Package version: v2.1.4
+- Package version: v2.1.5
 - Direct installer (.pkg): https://github.com/theshiver/apple-silicon-printer-drivers/releases/latest
 - Homebrew Cask: `brew install --cask theshiver/tap/mac-printer-drivers`
 - Supported macOS versions: macOS 12 or later on Apple Silicon, including macOS 27 Golden Gate, macOS 26 Tahoe and macOS 15 Sequoia, with no Rosetta 2 dependency for macOS 28.
