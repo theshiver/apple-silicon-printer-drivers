@@ -28,13 +28,15 @@ class AirPrintTest(unittest.TestCase):
         lpstat.write_text("""#!/bin/sh
 if [ "$1" = -v ]; then echo "device for $2: socket://127.0.0.1:9/"; exit; fi
 if [ "$1" = -l ]; then echo "printer $3 is idle."; [ "$3" = Office ] && printf '\\tDescription: Office & Co\\n'; exit; fi
-echo "printer Canon_MP250 is idle.  enabled since Wed Nov  4 20:18:50 2026"
-echo "printer Brother_HL disabled since Wed Nov  4 20:18:50 2026 -"
-echo "	reason unknown"
-echo "printer Office is idle.  enabled since Fri Sep 19 14:43:48 2025"
-echo "printer Canon_MP250__Mac_ is idle.  enabled since Fri Sep 19 14:43:48 2025"
+echo "Canon_MP250 accepting requests since Wed Nov  4 20:18:50 2026"
+echo "Brother_HL not accepting requests since Wed Nov  4 20:18:50 2026"
+echo "Office accepting requests since Fri Sep 19 14:43:48 2025"
+echo "Canon_MP250__Mac_ accepting requests since Fri Sep 19 14:43:48 2025"
 """)
         lpstat.chmod(0o755)
+        lpoptions = fake / "lpoptions"
+        lpoptions.write_text("#!/bin/sh\nexit 0\n")
+        lpoptions.chmod(0o755)
         self.calls = self.root / "calls"
         launchctl = fake / "launchctl"
         launchctl.write_text(f'#!/bin/sh\necho "$@" >> "{self.calls}"\n')
@@ -109,8 +111,8 @@ echo "printer Canon_MP250__Mac_ is idle.  enabled since Fri Sep 19 14:43:48 2025
         lpstat.write_text("""#!/bin/sh
 if [ "$1" = -v ]; then echo "device for $2: socket://127.0.0.1:9/"; exit; fi
 if [ "$1" = -l ]; then printf 'printer %s is idle.\\n' "$3"; exit; fi
-printf '%s\\n' 'printer A&B is idle.  enabled since Fri Sep 19 14:43:48 2025'
-printf '%s\\n' 'printer X&Y<Z>\\n&W is idle.  enabled since Fri Sep 19 14:43:48 2025'
+printf '%s\\n' 'A&B accepting requests since Fri Sep 19 14:43:48 2025'
+printf '%s\\n' 'X&Y<Z>\\n&W accepting requests since Fri Sep 19 14:43:48 2025'
 """)
         lpstat.chmod(0o755)
         self.run_share("set", "A&B", r"X&Y<Z>\n&W")
@@ -133,7 +135,7 @@ printf '%s\\n' 'printer X&Y<Z>\\n&W is idle.  enabled since Fri Sep 19 14:43:48 
         lpstat.write_text("""#!/bin/sh
 if [ "$1" = -v ]; then echo "device for $2: socket://127.0.0.1:9/"; exit; fi
 if [ "$1" = -l ]; then printf 'printer %s is idle.\\n' "$3"; exit; fi
-printf '%s\\n' 'printer HP* is idle.  enabled since Fri Sep 19 14:43:48 2025'
+printf '%s\\n' 'HP* accepting requests since Fri Sep 19 14:43:48 2025'
 """)
         lpstat.chmod(0o755)
         workdir = self.root / "cwd"
@@ -160,6 +162,55 @@ printf '%s\\n' 'printer HP* is idle.  enabled since Fri Sep 19 14:43:48 2025'
         self.assertEqual(r.returncode, 0, r.stderr)
         self.assertFalse(plist_path.exists())
         self.assertEqual(self.run_share("shared"), [])
+
+    def test_handles_localized_macos_lpstat_output(self):
+        lpstat = self.root / "commands" / "lpstat"
+        lpstat.write_text("""#!/bin/sh
+if [ "$1" = -a ]; then
+  echo "EPSON_L3210_Series acepta peticiones desde Fri Jan  1 09:40:10 2027"
+  echo "USB_Offline acepta peticiones desde Fri Jan  1 09:40:10 2027"
+  echo "Net_French accepte les requetes depuis Fri Jan  1 09:40:10 2027"
+  exit
+fi
+if [ "$1" = -v ]; then
+  case "$2" in
+    EPSON_L3210_Series) echo "dispositivo para $2: usb://EPSON/L3210%20Series?serial=12345" ;;
+    USB_Offline) echo "dispositivo para $2: usb://EPSON/Offline" ;;
+    Net_French) echo "matériel pour $2 : socket://127.0.0.1:9/" ;;
+  esac
+  exit
+fi
+if [ "$1" = -l ]; then
+  printf 'la impresora %s está inactiva.\\n\\tDescripción: %s\\n' "$3" "$3"
+  exit
+fi
+""")
+        lpstat.chmod(0o755)
+        lpoptions = self.root / "commands" / "lpoptions"
+        lpoptions.write_text("""#!/bin/sh
+case "$2" in
+  EPSON_L3210_Series)
+    echo "device-uri=usb://EPSON/L3210%20Series?serial=12345 printer-info='EPSON L3210 Series' printer-state-reasons=none"
+    ;;
+  USB_Offline)
+    echo "device-uri=usb://EPSON/Offline printer-info=Office printer-state-reasons=offline-report"
+    ;;
+  Net_French)
+    echo "printer-state-reasons=none"
+    ;;
+esac
+""")
+        lpoptions.chmod(0o755)
+        r = subprocess.run([str(self.share), "info"], env=self.env, capture_output=True, text=True)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertEqual(
+            r.stdout.splitlines(),
+            [
+                "EPSON_L3210_Series\tEPSON L3210 Series\t0\t1",
+                "USB_Offline\tOffice\t0\t0",
+                "Net_French\tNet French\t0\t0",
+            ],
+        )
 
     def forward(self, content_type, **ipp):
         lp = self.root / "lp"
