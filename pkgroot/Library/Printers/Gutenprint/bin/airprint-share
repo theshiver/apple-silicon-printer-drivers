@@ -18,15 +18,16 @@ SPOOL="$HOME/Library/Caches/$LABEL"
 DOMAIN="gui/$(id -u)"
 
 # Every queue on this Mac, except one made from our own "<name> (Mac)" announcement: sharing that would loop.
-# LC_ALL=C because lpstat translates the word "printer".
+# macOS lpstat ignores LC_ALL=C and localizes "printer", whereas lpstat -a always starts each line with the queue name.
 printers() {
-  LC_ALL=C lpstat -p 2>/dev/null | awk '$1 == "printer" { print $2 }' | grep -v '__Mac_$'
+  LC_ALL=C lpstat -a 2>/dev/null | awk 'NF > 0 && !/^[[:space:]]/ { print $1 }' | grep -v '__Mac_$'
   return 0
 }
 
-# The name people know from System Settings
+# The name people know from System Settings (printer-info is unlocalized in lpoptions).
 title() {
-  d=$(LC_ALL=C lpstat -l -p "$1" 2>/dev/null | sed -n 's/^[[:space:]]*Description: //p' | sed -E 's/ - (Apple Silicon|macprinterdrivers\.com)$//' | head -1)
+  d=$(lpoptions -p "$1" 2>/dev/null | sed -n -E -e "s/.*printer-info='([^']*)'.*/\1/p" -e 't' -e 's/.*printer-info=([^ ]*).*/\1/p' | sed -E 's/ - (Apple Silicon|macprinterdrivers\.com)$//' | head -1)
+  [ -n "$d" ] || d=$(LC_ALL=C lpstat -l -p "$1" 2>/dev/null | sed -n 's/^[[:space:]]*Description: //p' | sed -E 's/ - (Apple Silicon|macprinterdrivers\.com)$//' | head -1)
   [ -n "$d" ] && printf '%s\n' "$d" || printf '%s\n' "$1" | tr '_' ' '
 }
 
@@ -36,7 +37,8 @@ xml_escape() {
 
 # 1 if this Mac can reach the printer now, as far as it can tell
 reachable() {
-  uri=$(LC_ALL=C lpstat -v "$1" 2>/dev/null | sed 's/^device for [^:]*: //')
+  uri=$(lpoptions -p "$1" 2>/dev/null | sed -n -E -e "s/.*device-uri='([^']*)'.*/\1/p" -e 't' -e 's/.*device-uri=([^ ]*).*/\1/p' | head -1)
+  [ -n "$uri" ] || uri=$(LC_ALL=C lpstat -v "$1" 2>/dev/null | sed 's/^[^:]*:[[:space:]]*//')
   case "$uri" in
     usb:*) if lpoptions -p "$1" 2>/dev/null | grep -q offline-report; then echo 0; else echo 1; fi; return ;;
     ipp://*|ipps://*|http://*|https://*) port=631 ;;
